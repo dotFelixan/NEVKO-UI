@@ -1,4 +1,4 @@
-// Profile items in account menu + "Change Status" submenu | Pair with Hide Profile Button.css
+// Profile items in account menu + "Change Status" submenu + Go Offline / Go Online | Pair with Hide Profile Button.css
 
 ;(() => {
   "use strict"
@@ -168,6 +168,57 @@
     }
   }
 
+  // Go Offline / Go Online (Steam's own item, hidden in the Steam menu by the theme)
+  // Text from Steam's localization (any language), action and state from SteamClient / App
+  const OFFLINE_TEXTS = { offline: ["#Menu_GoOffline", "Go Offline..."], online: ["#Menu_GoOnline", "Go Online..."] }
+
+  function steamWindows() {
+    return [window, window.opener, window.opener?.opener].filter(Boolean)
+  }
+
+  function steamText([token, fallback]) {
+    for (const win of steamWindows()) {
+      try {
+        const text = win.LocalizationManager?.LocalizeString(token) || win.LocalizeString?.(token)
+        if (text && !text.startsWith("#")) return text
+      } catch {}
+    }
+    return fallback
+  }
+
+  function isOfflineMode() {
+    for (const win of steamWindows()) {
+      try {
+        const app = win.App
+        const offline = app?.BIsOfflineMode?.() ?? app?.m_CurrentUser?.bIsOfflineMode
+        if (typeof offline === "boolean") return offline
+      } catch {}
+    }
+    return false
+  }
+
+  function offlineItem(template) {
+    const item = menuItem(template, "", () => {
+      const offline = isOfflineMode()
+      for (const win of steamWindows()) {
+        try {
+          const user = win.SteamClient?.User
+          if (!user) continue
+          offline ? user.GoOnline() : user.GoOffline()
+          return
+        } catch {}
+      }
+    })
+    item.classList.add("nk-offline-item")
+    syncOfflineItem(item)
+    return item
+  }
+
+  function syncOfflineItem(item) {
+    const text = steamText(isOfflineMode() ? OFFLINE_TEXTS.online : OFFLINE_TEXTS.offline)
+    if (item.textContent !== text) item.textContent = text // no change -> no mutation
+  }
+
   function separatorFrom(separator) {
     const copy = separator.cloneNode(true)
     copy.removeAttribute("id")
@@ -254,7 +305,8 @@
     }
 
     view.parked = document.createDocumentFragment()
-    view.parked.append(...[...menu.childNodes].filter(node => !isOurs(node)))
+    // Go Offline sits among Steam items: parked with them, keeps its place
+    view.parked.append(...[...menu.childNodes].filter(node => !isOurs(node) || node.classList.contains("nk-offline-item")))
     markGroups(menu)
 
     afterWindowResize(() => paintWindowLikeMenu(menu, false))
@@ -319,6 +371,12 @@
     menu.prepend(...main, ...status, spacer)
     statusViews.set(menu, { parked: null, main, status, spacer })
 
+    // Go Offline / Go Online: in Steam's last group, before Change Account / Sign Out
+    const steamKids = [...menu.children].filter(el => !isOurs(el))
+    const lastSeparator = steamKids.filter(el => el.matches(SEPARATOR)).pop()
+    const beforeAccount = lastSeparator?.nextElementSibling ?? steamKids[steamKids.length - 2]
+    if (beforeAccount) menu.insertBefore(offlineItem(template), beforeAccount)
+
     // Steam #driver stays last
     const driver = menu.parentElement?.querySelector(DRIVER)
     driver?.parentNode?.append(driver)
@@ -344,6 +402,7 @@
       if (menu.closest(".visible")) { // open menu only: getComputedStyle per item
         markGroups(menu)
         markCurrentStatus(menu)
+        menu.querySelectorAll(":scope > .nk-offline-item").forEach(syncOfflineItem)
       }
       return
     }
