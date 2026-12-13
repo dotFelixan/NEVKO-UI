@@ -1,0 +1,38 @@
+/* Offline Mode Badge: icon only */
+/* Steam writes "Offline Mode" (or "No Connection") in the downloads button: then the status text is its only child */
+/* The button takes the theme's offline color, the text becomes Steam's own "wireless disabled" icon */
+
+._3vCzSrrXZzZjVJFZNg9SGu ._2EQ7ghgqIdjKv9jsQC0Zq9:has(> .ip-YZhijAMZcuRoXBGiye > ._1sCy-pm412Smb0wJx0W-4:only-child) {
+	background-color: var(--status-offline) !important;
+
+	width: 32px !important;
+	min-width: 32px !important;
+	padding: 0 !important;
+}
+._3vCzSrrXZzZjVJFZNg9SGu ._2EQ7ghgqIdjKv9jsQC0Zq9:has(> .ip-YZhijAMZcuRoXBGiye > ._1sCy-pm412Smb0wJx0W-4:only-child):hover {
+	background-color: color-mix(in srgb, var(--status-offline) 85%, white) !important;
+}
+
+/* Text -> icon */
+._2EQ7ghgqIdjKv9jsQC0Zq9 .ip-YZhijAMZcuRoXBGiye > ._1sCy-pm412Smb0wJx0W-4:only-child {
+	font-size: 0 !important;
+	color: #FFFFFF !important;
+	background-color: currentColor;
+
+	width: 20px;
+	height: 20px;
+
+	-webkit-mask-image: url("../../../Patches/Icons/Steam/WirelessDisabled.svg");
+	mask-image: url("../../../Patches/Icons/Steam/WirelessDisabled.svg");
+	-webkit-mask-position: center;
+	mask-position: center;
+	-webkit-mask-repeat: no-repeat;
+	mask-repeat: no-repeat;
+	-webkit-mask-size: 16px;
+	mask-size: 16px;
+}
+._2EQ7ghgqIdjKv9jsQC0Zq9 .ip-YZhijAMZcuRoXBGiye:has(> ._1sCy-pm412Smb0wJx0W-4:only-child) {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}

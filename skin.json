@@ -289,6 +289,28 @@
       }
     },
 
+    "Offline Mode Badge": {
+      "description": "How the downloads button shows Offline Mode (or No Connection) in the header: an icon, Steam's text, or hidden",
+      "default": "Icon",
+      "tab": "UI Personalization",
+	  "section": "Header",
+      "values": {
+        "Icon": {
+          "TargetCss": {
+            "affects": ["^Steam$"],
+            "src": "Main Design/Header/Offline Mode Badge/Icon.css"
+          }
+        },
+        "Text": {},
+        "Hidden": {
+          "TargetCss": {
+            "affects": ["^Steam$"],
+            "src": "Main Design/Header/Offline Mode Badge/Hidden.css"
+          }
+        }
+      }
+    },
+
     "Account Button": {
       "description": "Chooses what the account button in the header shows",
       "default": "Default",

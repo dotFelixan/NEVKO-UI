@@ -30,6 +30,7 @@
     "Emoticon Side Panel": ALPHA,
     "Emoticons in Message Field": ALPHA,
     "Compact Manage Downloads Button": BETA,
+    "Offline Mode Badge": BETA,
     "Fake Device Status": ALPHA,
     "Blur Account Name": UNFINISHED,
   }
