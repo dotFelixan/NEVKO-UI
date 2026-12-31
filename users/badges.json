@@ -1,0 +1,112 @@
+{
+  "version": 2,
+  "defaults": {
+    "nevko": {
+      "icon": "standard/nevko-chan.svg",
+      "description": "NEVKO-UI Supporter"
+    }
+  },
+  "developers": [
+    {
+      "hash": "e5ccb87a75e81d38a67014d5430d8f41a9fe817c991ff2ac4897f53c9a875d05",
+      "icon": "standard/material-dev.svg",
+      "description": "Material Theme Dev"
+    },
+    {
+      "hash": "592faa42a4d67d555c984738083f84ed540c4bec5e0135fd907f8178bcc33130",
+      "icon": "standard/material-contrib.svg",
+      "description": "Material Theme Contributor"
+    },
+    {
+      "hash": "dccee362de939861c64f2f68b576db179797c0bc3eb375fe09b61fb8212fd6a3",
+      "icon": "standard/nevko-dev.svg",
+      "description": "NEVKO-UI Dev",
+      "tooltip": "dotProjects Team"
+    }
+  ],
+  "custom_animated": [],
+  "custom": [
+    {
+      "hash": "371f8cd4c821e4b824e376373d1e71aee39ab3d3a2ac7c25344c72720e92736c",
+      "icon": "custom/twilight.png",
+      "description": "А я читать не умею",
+      "tooltip": "Дружба это власть"
+    },
+    {
+      "hash": "ba89a50d348455552ad612cc775ce95fe42b2db752e5b3a22d095be8eca01b54",
+      "icon": "custom/oneshot.png",
+      "description": "Everlasting Suffering"
+    },
+    {
+      "hash": "8c50671626756e43e9782e51aaac018a046d8ad001fa89d81ea3e230525f6094",
+      "icon": "custom/broccoli.png",
+      "description": "🥦"
+    },
+    {
+      "hash": "3591abd52cab7d5056c66b1e28a3f28d9a1c6849de0949c8a7947807a7c76557",
+      "icon": "custom/glorp.png",
+      "description": "glorp"
+    },
+    {
+      "hash": "370ad55319dfc77f3ac61d4d6a150a06a3017316f920886cef5886abeac2b16a",
+      "icon": "custom/drone.png",
+      "description": "> :3"
+    },
+    {
+      "hash": "7bd120536d3b535e779d970673b239585929b9042fb8006f557305ee0b21887f",
+      "icon": "custom/uruknet.png",
+      "description": "крутая картинка скачать"
+    },
+    {
+      "hash": "d6517f1ae9e212fc6452f391a3a19cee82be0e7b88f258f5ef0010e21c85c505",
+      "icon": "custom/uruknet.png",
+      "description": "крутая картинка скачать второе поколение"
+    },
+    {
+      "hash": "c431c8cda68d1915ac4bc4f4a8409ca613fa1f893edccfa8aa5e403ce60e36be",
+      "icon": "custom/swix.png",
+      "description": "| and if you die, i wanna die with you |"
+    },
+    {
+      "hash": "947492df37ce34a2903f8856baf62f22d4f5a5d53eb169b5f7fc53c4ceaef669",
+      "icon": "custom/music.png",
+      "description": "200 km/h in the wrong lane"
+    },
+    {
+      "hash": "4f63d8581d342fb594922c02c423ba63b63576fde4119b0a93ede09be0712ca5",
+      "icon": "custom/fox.svg",
+      "description": "// キル-ミー // ... // 42 // edgerunner //"
+    },
+    {
+      "hash": "77b32d2896f024bc09f61b863c29a987a20c227732b43f73d473e3eadedb26a4",
+      "icon": "custom/boosty_sub_1.png",
+      "description": "Just a cat"
+    },
+    {
+      "hash": "9e254fcb8dd739a50c01a72444ce6c9cc53d7ab893b5e8542e62d51dee5ce87b",
+      "icon": "custom/boosty_sub_2.png",
+      "description": "Celeste Lover"
+    },
+    {
+      "hash": "54fc9925d2a9ac143d5259d5bf96fcdf1fd44885f39718e95e9e2d38c88637fd",
+      "icon": "custom/boosty_sub_3.png",
+      "description": "Из подвала CSS на трон JS"
+    },
+    {
+      "hash": "8e68139161343d6ec8e348390e48581e383921f2a714663c18970ddc06ee5107",
+      "icon": "custom/boosty_sub_4.png",
+      "description": "Shaw!"
+    },
+    {
+      "hash": "075a80717ddf74e65fc68d4b53c1aacf9ad5b6e5722cefc8a999d4e6ab097a52",
+      "icon": "custom/boosty_sub_5.png",
+      "description": "Bro don't even exist 🙏🙏😭"
+    },
+    {
+      "hash": "d7e37b2b1b60fee56fe6ab4c20404ec3315fc3b2331df026ffd6426bcbcd746c",
+      "icon": "custom/boosty_sub_6.png",
+      "description": "ProphetxQc"
+    }
+  ],
+  "nevko": []
+}
