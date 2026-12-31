@@ -1,38 +1,121 @@
-.ip-YZhijAMZcuRoXBGiye ._3wJnTtcTLEp0R7eQj_mK8Y {
-	display: none;
-}
-._2_FomluqqgQ2Hx8ON3AVep ._1xCcFYWIrJ7W8WRDmGvR3y {
-	display: none;
+/* Compact Download Button: a 32px button with an icon; a download - the game icon and a bar along the bottom. */
+/* Texts of Steam are hidden, Compact Download Button.js shows them in a tooltip and draws the no connection icon */
+
+:root {
+	--nk-compact-downloads: on;
 }
 
-._2VtAqT03BpBsVdmxwptn9D {
-	display: block !important;
+/* Button */
+._3vCzSrrXZzZjVJFZNg9SGu ._2EQ7ghgqIdjKv9jsQC0Zq9 {
+	position: relative;
+	width: 24px; /* + 4px padding on each side (Compact Top Buttons.css) = 32px, as the other buttons */
+	overflow: hidden; /* the bar follows the rounded bottom corners */
 }
-._2VtAqT03BpBsVdmxwptn9D ._1KrJ3sFAqPBN9mfpaNTU5F {
-	margin-top: -2px !important;
-	margin-left: 0px;
-
+._2EQ7ghgqIdjKv9jsQC0Zq9 .ip-YZhijAMZcuRoXBGiye {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 100%;
+	height: 100%;
 	cursor: pointer;
 }
+
+/* Download: the game icon and the bar take no mouse - the hand cursor and the click are the button's, and Steam's */
+/* own tooltip of the icon (the game name) does not open over ours */
+._2EQ7ghgqIdjKv9jsQC0Zq9 ._2VtAqT03BpBsVdmxwptn9D,
+._2EQ7ghgqIdjKv9jsQC0Zq9 ._2VtAqT03BpBsVdmxwptn9D * {
+	pointer-events: none !important;
+}
+._3vCzSrrXZzZjVJFZNg9SGu ._2EQ7ghgqIdjKv9jsQC0Zq9,
+._2EQ7ghgqIdjKv9jsQC0Zq9 .ip-YZhijAMZcuRoXBGiye {
+	cursor: pointer !important;
+}
+
+/* Texts: in the tooltip */
+._2EQ7ghgqIdjKv9jsQC0Zq9 .ip-YZhijAMZcuRoXBGiye > :is(._3wJnTtcTLEp0R7eQj_mK8Y, ._1sCy-pm412Smb0wJx0W-4),
+._2EQ7ghgqIdjKv9jsQC0Zq9 ._1xCcFYWIrJ7W8WRDmGvR3y {
+	display: none !important;
+}
+
+/* Download: the game icon in the middle */
 ._3vCzSrrXZzZjVJFZNg9SGu ._2EQ7ghgqIdjKv9jsQC0Zq9 ._2VtAqT03BpBsVdmxwptn9D {
-	max-width: 16px !important;
-	margin-top: 8px;
+	display: flex !important;
+	align-items: center !important;
+	justify-content: center;
+	width: 100%;
+	max-width: none !important;
+	height: 100%;
+	margin: 0 !important;
 }
-._2_FomluqqgQ2Hx8ON3AVep .wi0pDywRgOCxhG7OqQNaA {
-	border-radius: 0 0 var(--button-radius) var(--button-radius) !important;
+._2VtAqT03BpBsVdmxwptn9D ._1KrJ3sFAqPBN9mfpaNTU5F {
+	margin: 0 !important; /* size: Compact Top Buttons.css (20px, as the other icons) */
+}
+/* Remove Steam's bevel/shadow overlay over the game icon in the Downloads button */
+.DownloadStatus .Icon .LuRRUrZ3xM4-,
+.DownloadStatus .Icon > div:not(:has(img)) {
+	display: none !important;
+	background: none !important;
+	box-shadow: none !important;
+}
 
-	margin-top: 16px;
-	width: 32px;
-	margin-left: -8px;
+/* Download: the bar lies on the very bottom of the button - its bottom follows the rounded corners of the button, */
+/* its top is straight. Steam's boxes around it are not positioned, so it is placed by the button itself */
+._2EQ7ghgqIdjKv9jsQC0Zq9 :is(.ip-YZhijAMZcuRoXBGiye, ._2VtAqT03BpBsVdmxwptn9D) {
+	position: static !important;
 }
-._2_FomluqqgQ2Hx8ON3AVep {
-	margin-top: -10px;
+._2EQ7ghgqIdjKv9jsQC0Zq9 ._2_FomluqqgQ2Hx8ON3AVep {
+	position: absolute !important;
+	left: 0 !important;
+	right: 0 !important;
+	bottom: 0 !important;
+	top: auto !important;
+	width: auto !important;
+	height: 3px !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	overflow: hidden;
+	border-radius: 0 0 var(--button-radius) var(--button-radius);
+}
+._2EQ7ghgqIdjKv9jsQC0Zq9 ._2_FomluqqgQ2Hx8ON3AVep .wi0pDywRgOCxhG7OqQNaA {
+	width: 100% !important;
+	height: 100% !important;
+	margin: 0 !important;
+	border-radius: 0 !important;
+}
+._2EQ7ghgqIdjKv9jsQC0Zq9 ._2_FomluqqgQ2Hx8ON3AVep .wi0pDywRgOCxhG7OqQNaA * {
+	height: 100% !important;
+	border-radius: 0 !important;
 }
 
-._3szjUMH5QeRwtXAsLRcWt9 {
-	background-color: var(--main-background);
+/* No connection / offline: the icon from the script instead of Steam's text */
+.nk-dl-net {
+	display: flex;
+	width: 18px;
+	height: 18px;
+	color: var(--icon-color, var(--text-muted-color));
+}
+.nk-dl-net svg {
+	width: 100%;
+	height: 100%;
 }
 
-._3vCzSrrXZzZjVJFZNg9SGu ._2EQ7ghgqIdjKv9jsQC0Zq9 {
-	width: 24px;
+/* Tooltip: as Steam's own */
+#nk-dl-tip {
+	position: fixed;
+	z-index: 1000;
+	max-width: 320px;
+	padding: 6px 8px;
+	box-sizing: border-box;
+	border-radius: 2px;
+	background-color: var(--tooltip-background);
+	box-shadow: 1px 1px 8px var(--tooltip-shadow), 2px 2px 16px 1px var(--tooltip-shadow);
+	color: var(--tooltip-text);
+	font-size: 13px;
+	white-space: nowrap;
+	pointer-events: none;
+	opacity: 0;
+	transition: opacity .15s;
+}
+#nk-dl-tip[data-shown] {
+	opacity: 1;
 }

@@ -7,8 +7,12 @@
 
 /* Popup Window */
 html.ContextMenuPopup.ContextMenuPopup,
-html.ContextMenuPopup.ContextMenuPopup body {
+html.ContextMenuPopup.ContextMenuPopup body,
+body.ContextMenuPopupBody,
+body.ContextMenuPopupBody #popup_target,
+.ContextMenuPosition.contextMenu {
 	background: transparent !important;
+	box-shadow: none !important;
 }
 
 /* Container */
@@ -20,9 +24,11 @@ html.ContextMenuPopup.ContextMenuPopup body {
 }
 
 /* Menu */
-._2EstNjFIIZm_WUSKm5Wt7n._2EstNjFIIZm_WUSKm5Wt7n {
+._2EstNjFIIZm_WUSKm5Wt7n._2EstNjFIIZm_WUSKm5Wt7n,
+.ContextMenuPosition .contextMenuContents {
+	margin: 0 !important;
 	padding: 6px !important;
-	border-radius: var(--button-radius, 8px);
+	border-radius: var(--button-radius, 8px) !important;
 }
 
 /* Item */
@@ -78,7 +84,9 @@ html.ContextMenuPopup.ContextMenuPopup body {
 /* Group Bottom */
 ._2EstNjFIIZm_WUSKm5Wt7n > ._1n7Wloe5jZ6fSuvV18NNWI.nk-group-last,
 ._2EstNjFIIZm_WUSKm5Wt7n > ._1n7Wloe5jZ6fSuvV18NNWI:has(+ :is(._21GPYlKBCLsHQpTsHw_RL_, .WUOrULWKkGLl3ZUQdDXg8, .IjIBR_wDDi2N77Oz4KAT4)),
-._2EstNjFIIZm_WUSKm5Wt7n > ._1n7Wloe5jZ6fSuvV18NNWI:not(:has(~ ._1n7Wloe5jZ6fSuvV18NNWI)) {
+._2EstNjFIIZm_WUSKm5Wt7n > ._1n7Wloe5jZ6fSuvV18NNWI:not(:has(~ ._1n7Wloe5jZ6fSuvV18NNWI)),
+.contextMenuContents > .contextMenuItem.nk-group-last,
+.contextMenuContents > .contextMenuItem:last-child {
 	border-bottom-left-radius: calc(var(--button-radius, 8px) - 2px);
 	border-bottom-right-radius: calc(var(--button-radius, 8px) - 2px);
 	padding-bottom: 9px;
@@ -94,9 +102,8 @@ html.ContextMenuPopup.ContextMenuPopup body {
 	border-radius: calc(var(--button-radius, 8px) - 2px) !important;
 }
 
-/* Pressed Neighbors (also across one hidden item) */
-._2EstNjFIIZm_WUSKm5Wt7n > ._1n7Wloe5jZ6fSuvV18NNWI:has(+ ._1n7Wloe5jZ6fSuvV18NNWI:not(.ContextMenuAction, .disabled, .d8GPmAyQdRQwoHiPbc8Js):active),
-._2EstNjFIIZm_WUSKm5Wt7n > ._1n7Wloe5jZ6fSuvV18NNWI:has(+ [style*="display: none"] + ._1n7Wloe5jZ6fSuvV18NNWI:not(.ContextMenuAction, .disabled, .d8GPmAyQdRQwoHiPbc8Js):active) {
+/* Pressed Neighbors */
+._2EstNjFIIZm_WUSKm5Wt7n > ._1n7Wloe5jZ6fSuvV18NNWI:has(+ ._1n7Wloe5jZ6fSuvV18NNWI:not(.ContextMenuAction, .disabled, .d8GPmAyQdRQwoHiPbc8Js):active) {
 	border-bottom-left-radius: calc(var(--button-radius, 8px) - 2px);
 	border-bottom-right-radius: calc(var(--button-radius, 8px) - 2px);
 }
@@ -107,14 +114,17 @@ html.ContextMenuPopup.ContextMenuPopup body {
 }
 
 /* Separator = Gap */
-._2EstNjFIIZm_WUSKm5Wt7n > :is(._21GPYlKBCLsHQpTsHw_RL_, .WUOrULWKkGLl3ZUQdDXg8, .IjIBR_wDDi2N77Oz4KAT4) {
+._2EstNjFIIZm_WUSKm5Wt7n > :is(._21GPYlKBCLsHQpTsHw_RL_, .WUOrULWKkGLl3ZUQdDXg8, .IjIBR_wDDi2N77Oz4KAT4),
+.contextMenuContents > hr.Separator,
+.contextMenuContents > hr.nk-steam-submenu-sep {
 	height: 6px;
 	margin: 0;
 	padding: 0;
 	border: none !important;
 	background: transparent;
 }
-._2EstNjFIIZm_WUSKm5Wt7n > :is(._21GPYlKBCLsHQpTsHw_RL_, .WUOrULWKkGLl3ZUQdDXg8, .IjIBR_wDDi2N77Oz4KAT4):is(:first-child, :last-child) {
+._2EstNjFIIZm_WUSKm5Wt7n > :is(._21GPYlKBCLsHQpTsHw_RL_, .WUOrULWKkGLl3ZUQdDXg8, .IjIBR_wDDi2N77Oz4KAT4):is(:first-child, :last-child),
+.contextMenuContents > hr.nk-steam-submenu-sep:is(:first-child, :last-child) {
 	display: none;
 }
 

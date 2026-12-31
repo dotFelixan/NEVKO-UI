@@ -1,0 +1,6 @@
+/* Offline Mode Badge: hidden */
+/* Steam writes "Offline Mode" (or "No Connection") in the downloads button: then the status text is its only child */
+
+._3vCzSrrXZzZjVJFZNg9SGu ._2EQ7ghgqIdjKv9jsQC0Zq9:has(> .ip-YZhijAMZcuRoXBGiye > ._1sCy-pm412Smb0wJx0W-4:only-child) {
+	display: none !important;
+}

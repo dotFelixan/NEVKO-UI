@@ -1,0 +1,5 @@
+/* Option "Menu Rendering: Popup Windows (Experimental)" - Steam's popup windows, on Linux with the Composited flag (Context Menu Renderer.js) */
+:root {
+	--nk-menus-popup: on;
+	--nk-menus-composited: on;
+}

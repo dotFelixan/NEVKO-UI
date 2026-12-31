@@ -6,7 +6,7 @@
 // stays in the page as it is, nothing is built again. It is re-opened only for another chat (the menu belongs to
 // the chat it was opened from), and a still copy of it covers that gap
 
-;(() => {
+;(start => window.NEVKO_TEXT ? start() : addEventListener("nevko-text", start, { once: true }))(() => { // texts: Patches/Translations/Translations.js
   "use strict"
 
   const BUTTON = ".chatEntry .EmoticonPickerButton"
@@ -310,7 +310,7 @@
   function picturesReady(el) {
     const view = el.querySelector(".Picker > .Content")?.getBoundingClientRect()
     if (!view) return true
-    const still = getComputedStyle(document.documentElement).getPropertyValue("--nk-sticker-motion").trim() !== "always"
+    const still = NEVKO_OPTION("--nk-sticker-motion") !== "always"
     return [...el.querySelectorAll(".StickerButton > img")].every(img => {
       const at = img.parentElement.getBoundingClientRect()
       if (at.bottom < view.top || at.top > view.bottom) return true
@@ -431,37 +431,7 @@
   // No room for the panel: a notice in the middle of the chat for a moment, in the language of Steam
   const NOTICE_ID = "nk-emoticons-no-room"
   const NOTICE_MS = 2500
-  const NO_ROOM = {
-    en: "The window is too small for the emoticon side panel",
-    ru: "Окно слишком маленькое для боковой панели эмодзи",
-    uk: "Вікно замале для бічної панелі емодзі",
-    bg: "Прозорецът е твърде малък за страничния панел с емотикони",
-    de: "Das Fenster ist zu klein für die seitliche Emoticon-Leiste",
-    fr: "La fenêtre est trop petite pour le panneau latéral des émoticônes",
-    es: "La ventana es demasiado pequeña para el panel lateral de emoticonos",
-    pt: "A janela é demasiado pequena para o painel lateral de emoticons",
-    "pt-br": "A janela é pequena demais para o painel lateral de emoticons",
-    it: "La finestra è troppo piccola per il pannello laterale delle emoticon",
-    nl: "Het venster is te klein voor het zijpaneel met emoticons",
-    pl: "Okno jest za małe na boczny panel emotikonów",
-    cs: "Okno je příliš malé pro boční panel emotikonů",
-    hu: "Az ablak túl kicsi az oldalsó hangulatjel-panelhez",
-    ro: "Fereastra este prea mică pentru panoul lateral de emoticoane",
-    el: "Το παράθυρο είναι πολύ μικρό για το πλαϊνό πάνελ φατσούλων",
-    da: "Vinduet er for lille til sidepanelet med humørikoner",
-    sv: "Fönstret är för litet för sidopanelen med uttryckssymboler",
-    no: "Vinduet er for lite for sidepanelet med uttrykksikoner",
-    fi: "Ikkuna on liian pieni hymiöiden sivupaneelille",
-    tr: "Pencere, yan ifade paneli için çok küçük",
-    ar: "النافذة صغيرة جدًا للوحة الرموز التعبيرية الجانبية",
-    ja: "ウィンドウが小さすぎるため、エモートのサイドパネルを開けません",
-    ko: "창이 너무 작아 이모티콘 사이드 패널을 열 수 없습니다",
-    "zh-cn": "窗口太小，无法打开表情侧边栏",
-    "zh-tw": "視窗太小，無法開啟表情側邊欄",
-    th: "หน้าต่างเล็กเกินไปสำหรับแผงอีโมติคอนด้านข้าง",
-    vi: "Cửa sổ quá nhỏ để mở bảng biểu tượng cảm xúc bên cạnh",
-    id: "Jendela terlalu kecil untuk panel samping emotikon",
-  }
+  const NO_ROOM = NEVKO_TEXT.emoticonNoRoom
   // Steam names its language in the page: "ru", "pt-BR", "zh-CN"...
   function noRoomText() {
     const lang = (document.documentElement.lang || "en").toLowerCase()
@@ -552,4 +522,4 @@
   document.body
     ? init()
     : document.addEventListener("DOMContentLoaded", init, { once: true })
-})()
+})

@@ -2,11 +2,14 @@
 :root,
 body {
 	/* Secondary */
-	--secondary-background: color-mix(in srgb, var(--main-background) 95%, white);
+	/* Main Background, lighter: #161D25 -> #23262E; follows Main Background */
+	--secondary-background: rgb(from var(--main-background) calc(r + 13) calc(g + 9) calc(b + 9));
+	/* Plaques (friends, chats): the button color as it is drawn on Secondary Background, on any background */
+	--plaque-background: rgb(from var(--secondary-background) calc(r * 0.8 + 21) calc(g * 0.8 + 22) calc(b * 0.8 + 25)); /* = rgba(103, 112, 123, .2) over it, as Steam draws it (#31343E) */
 
 	/* Quick Settings */
-	--quick-settings-background: #171D25;
-	--section-header-background: #23262E;
+	--quick-settings-background: var(--secondary-background); /* was #171D25 */
+	--section-header-background: var(--secondary-background); /* was #23262E */
 
 	/* Menu */
 	--menu-background: #3D4450;
@@ -22,4 +25,17 @@ body {
 	/* Badge Skeleton */
 	--skeleton-color: rgba(255, 255, 255, .06);
 	--skeleton-shine: rgba(255, 255, 255, .16);
+}
+
+/* Default rounding on frame 0: :root ONLY so Rounding Sliders.js (!important on :root) is never shadowed by body */
+:root {
+	--avatar-radius: 50%;
+	--status-radius: 50%;
+	--frame-avatar-radius: 20%;
+	--game-avatar-radius: 20%;
+	--frame-status-radius: 25%;
+	--group-avatar-radius: 25%;
+	--button-radius: 6px;
+	--message-radius: 16px;
+	--card-radius: 10px;
 }

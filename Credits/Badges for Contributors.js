@@ -5,14 +5,26 @@
 
   const DATA_FILE = "Users/Badges/badges-data.js"
   const FALLBACK_BASE = "https://millennium.host/v1/themes/NEVKO-UI-REWRITE/Credits/"
+  const REMOTE_BASE = "https://raw.githubusercontent.com/dotFelixan/NEVKO-UI/badges/"
+  const REMOTE_CDN_BASE = "https://cdn.jsdelivr.net/gh/dotFelixan/NEVKO-UI@badges/"
+  const REMOTE_JSON_URL = REMOTE_BASE + "users/badges.json"
+  const REMOTE_CACHE_KEY = "nevko-badges-remote-v2"
+  const REMOTE_TTL_MS = 3 * 60 * 60 * 1000 // 3 hours
+  const HASH_SALT = "nevko-badge-v1:"
   const STEAM_ID64_BASE = 76561197960265728n
 
   const ACCOUNT_BUTTON = "._3yD46y5pd3zOGR7CzKs0mC"
   const NATIVE_TOOLTIP = "._2FxbHJzYoH024ko7zqcJOf"
 
-  // id -> { id, badge, description, tooltip }
-  let users = new Map()
+  // Legacy plaintext id -> user, v2 sha256 hash -> user
+  let plainUsers = new Map()
+  let hashedUsers = new Map()
   let icons = {}
+  let hasHashedUsers = false
+  const hashCache = new Map() // steamId64 -> sha256 hex
+  const pendingHashes = new Set()
+  let hashRefreshQueued = false
+  let dataLoaded = false
 
 
   // Data
@@ -24,17 +36,77 @@
     return script.src.replace(/[^/]*$/, "")
   }
 
-  function loadData(onReady) {
-    if (window.__nevkoBadgesData) return onReady(window.__nevkoBadgesData)
+  function resolveIconUrl(icon) {
+    const val = String(icon || "").trim()
+    if (!val) return ""
+    if (val.startsWith("<svg") || val.startsWith("data:") || /^https?:\/\//i.test(val)) return val
+    return REMOTE_BASE + val.replace(/^\/+/, "")
+  }
 
+  function readRemoteCache() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(REMOTE_CACHE_KEY) || "null")
+      if (!parsed || typeof parsed !== "object" || !parsed.data) return null
+      return parsed
+    } catch { return null }
+  }
+
+  function writeRemoteCache(data) {
+    try {
+      localStorage.setItem(REMOTE_CACHE_KEY, JSON.stringify({ at: Date.now(), data }))
+    } catch { /* no storage */ }
+  }
+
+  function isV2Data(data) {
+    return !!(data && (data.version >= 2 || data.developers || data.custom_animated || data.custom || data.nevko))
+  }
+
+  function loadFallbackScript(onReady) {
+    if (window.__nevkoBadgesData && !isV2Data(window.__nevkoBadgesData)) return onReady(window.__nevkoBadgesData)
     const script = document.createElement("script")
     script.src = getOwnFolder() + DATA_FILE
     script.onload = () => onReady(window.__nevkoBadgesData)
-    // Failed -> no badges
+    script.onerror = () => onReady(null)
     document.head.appendChild(script)
   }
 
-  // Cached users -> skeleton while data loads
+  async function fetchRemoteBadges() {
+    const controller = typeof AbortController === "function" ? new AbortController() : null
+    const timer = controller ? setTimeout(() => controller.abort(), 6000) : 0
+    try {
+      const res = await fetch(REMOTE_JSON_URL, {
+        cache: "default",
+        signal: controller?.signal
+      })
+      if (!res.ok) return null
+      const json = await res.json()
+      if (!isV2Data(json)) return null
+      writeRemoteCache(json)
+      return json
+    } catch {
+      return null
+    } finally {
+      if (timer) clearTimeout(timer)
+    }
+  }
+
+  function loadData(onReady) {
+    const cached = readRemoteCache()
+    if (cached) {
+      onReady(cached.data)
+      if (Date.now() - (cached.at || 0) < REMOTE_TTL_MS) return
+      fetchRemoteBadges().then(fresh => {
+        if (fresh) onReady(fresh)
+      })
+      return
+    }
+    fetchRemoteBadges().then(fresh => {
+      if (fresh) return onReady(fresh)
+      loadFallbackScript(onReady)
+    })
+  }
+
+  // Cached ids -> skeleton while fallback loads
   const CACHE_KEY = "nevko-badges-known-ids"
 
   function readCache() {
@@ -45,17 +117,95 @@
   }
 
   function writeCache() {
-    try { localStorage.setItem(CACHE_KEY, JSON.stringify([...users.keys()])) } catch { /* no storage */ }
+    try {
+      if (plainUsers.size) localStorage.setItem(CACHE_KEY, JSON.stringify([...plainUsers.keys()]))
+    } catch { /* no storage */ }
+  }
+
+  function queueHashRefresh() {
+    if (hashRefreshQueued) return
+    hashRefreshQueued = true
+    requestAnimationFrame(() => {
+      hashRefreshQueued = false
+      if (!dataLoaded) return
+      checkedNames = new WeakMap()
+      myself = findMyself()
+      refresh()
+    })
+  }
+
+  function requestHash(id) {
+    if (pendingHashes.has(id) || hashCache.has(id) || !globalThis.crypto?.subtle) return
+    pendingHashes.add(id)
+    const bytes = new TextEncoder().encode(HASH_SALT + id)
+    crypto.subtle.digest("SHA-256", bytes).then(buf => {
+      const hex = [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("")
+      hashCache.set(id, hex)
+      pendingHashes.delete(id)
+      if (hashedUsers.has(hex)) queueHashRefresh()
+    }).catch(() => {
+      pendingHashes.delete(id)
+    })
+  }
+
+  function lookupUser(id) {
+    if (!id) return null
+    const key = String(id)
+    const plain = plainUsers.get(key)
+    if (plain) return plain
+    if (!hasHashedUsers) return null
+    const hex = hashCache.get(key)
+    if (hex) return hashedUsers.get(hex) || null
+    requestHash(key)
+    return null
   }
 
   function applyData(data) {
     if (!data) return false
-    icons = data.icons || {}
-    // Regular entries win over legacy
-    users = new Map([
-      ...(data.users_legacy || []).map(user => [user.id, user]),
-      ...(data.users || []).map(user => [user.id, user]),
-    ])
+    const nextPlain = new Map()
+    const nextHashed = new Map()
+    const nextIcons = data.icons ? { ...data.icons } : {}
+
+    if (isV2Data(data)) {
+      const nevkoDef = data.defaults?.nevko || { icon: "standard/nevko-chan.svg", description: "NEVKO-UI Supporter" }
+      // Lowest -> highest priority (developers always wins)
+      const order = ["nevko", "custom", "custom_animated", "developers"]
+      const customExampleSet = new Set()
+      for (const cat of order) {
+        const list = Array.isArray(data[cat]) ? data[cat] : []
+        for (const raw of list) {
+          if (!raw) continue
+          const def = cat === "nevko" ? nevkoDef : null
+          const icon = resolveIconUrl(raw.icon || def?.icon || "")
+          const entry = {
+            id: raw.id ? String(raw.id) : (raw.hash ? String(raw.hash) : ""),
+            hash: raw.hash ? String(raw.hash).toLowerCase() : "",
+            badge: raw.badge || icon,
+            icon,
+            category: cat,
+            description: raw.description || def?.description || "",
+            tooltip: raw.tooltip || ""
+          }
+          if (cat === "custom" && icon) customExampleSet.add(icon)
+          if (raw.id) nextPlain.set(String(raw.id), entry)
+          if (entry.hash) nextHashed.set(entry.hash, entry)
+        }
+      }
+      data.customIcons = [...customExampleSet]
+      window.__nevkoBadgesData = data
+    } else {
+      // Legacy format: regular entries win over legacy
+      for (const user of [...(data.users_legacy || []), ...(data.users || [])]) {
+        if (user?.id) nextPlain.set(String(user.id), user)
+      }
+      window.__nevkoBadgesData = data
+    }
+
+    plainUsers = nextPlain
+    hashedUsers = nextHashed
+    hasHashedUsers = nextHashed.size > 0
+    icons = nextIcons
+    dataLoaded = true
     return true
   }
 
@@ -113,7 +263,7 @@
       } catch { /* broken entry */ }
     }
 
-    return bestAccount ? users.get(toSteamId64(bestAccount)) : null
+    return bestAccount ? lookupUser(toSteamId64(bestAccount)) : null
   }
 
 
@@ -182,10 +332,14 @@
   // CSS beats the fill="" attributes, so the colors are repeated as inline styles
   function pinPaint(svg) {
     if (!svg) return
-    for (const el of [svg, ...svg.querySelectorAll("*")]) {
-      const fallback = el === svg ? "initial" : "inherit"
-      el.style.fill = el.getAttribute("fill") || fallback
-      el.style.stroke = el.getAttribute("stroke") || fallback
+    const elements = [svg]
+    elements.push.apply(elements, svg.querySelectorAll("*"))
+    for (const el of elements) {
+      const fallback = el === svg ? "initial" : "inherit";
+      const fill = el.getAttribute("fill");
+      const stroke = el.getAttribute("stroke");
+      el.style["fill"] = fill || fallback;
+      el.style["stroke"] = stroke || fallback;
     }
   }
 
@@ -201,19 +355,32 @@
       return badge
     }
 
-    const icon = icons[user.badge] || ""
+    const icon = user.icon || icons[user.badge] || ""
     if (icon.trimStart().startsWith("<svg")) {
       badge.innerHTML = withUniqueIds(icon)
       pinPaint(badge.querySelector("svg"))
     } else if (icon) {
       const img = document.createElement("img")
-      img.src = icon
       img.alt = ""
       img.draggable = false
-      // Skeleton until image is ready
-      if (!img.complete) {
+      const tryFallback = () => {
+        if (img.dataset.nkFallback) return
+        img.dataset.nkFallback = "1"
+        if (icon.startsWith(REMOTE_BASE)) {
+          img.src = REMOTE_CDN_BASE + icon.slice(REMOTE_BASE.length)
+        } else if (/^https?:\/\//i.test(icon)) {
+          img.src = icon + (icon.includes("?") ? "&" : "?") + "nk=1"
+        }
+      }
+      img.addEventListener("error", tryFallback, { once: true })
+      img.src = icon
+      // Skeleton until image is ready; if cached as broken (0x0), swap to CDN fallback immediately
+      if (img.complete && img.naturalWidth === 0) {
+        tryFallback()
+      } else if (!img.complete) {
         badge.classList.add(SKELETON)
         img.decode().catch(() => {}).finally(() => {
+          if (img.complete && img.naturalWidth === 0) tryFallback()
           badge.classList.remove(SKELETON)
           reveal(badge)
         })
@@ -246,7 +413,7 @@
   // Site Profile
   function profilePage() {
     const id = window.g_rgProfileData?.steamid || idFromProfileLink(location.pathname)
-    const user = id && users.get(id)
+    const user = id && lookupUser(id)
     const name = document.querySelector(".actual_persona_name")
     if (!user || !name || findBadge(name)) return
     name.append(createBadge(user, { size: "full" }))
@@ -256,7 +423,7 @@
   function comments() {
     for (const link of document.querySelectorAll(".commentthread_comment_author a[data-miniprofile]")) {
       if (link.querySelector("img") || findBadge(link)) continue
-      const user = users.get(toSteamId64(link.dataset.miniprofile))
+      const user = lookupUser(toSteamId64(link.dataset.miniprofile))
       if (user) link.append(createBadge(user))
     }
   }
@@ -278,7 +445,7 @@
         const id = block.dataset.steamid
           || (miniprofile && toSteamId64(miniprofile))
           || idFromProfileLink(link?.getAttribute("href"))
-        const user = id && users.get(id)
+        const user = id && lookupUser(id)
         if (user) appendAfterName(content, createBadge(user))
       }
     }
@@ -334,7 +501,7 @@
 
       if (checked?.text !== text) {
         const id = chatRow ? toSteamId64(chatRow.dataset.nkAccountid) : idFromReactAncestors(name, doc.body)
-        checked = { text, user: users.get(id) }
+        checked = { text, user: lookupUser(id) }
         checkedNames.set(name, checked)
       }
 
@@ -425,7 +592,7 @@
     // Client: SteamID from React | Site: check last hover
     const id = idFromReactAncestors(name, popup)
       || (popupShowsHovered(popup, name) ? hovered.id : null)
-    const user = id ? users.get(id) : null
+    const user = id ? lookupUser(id) : null
 
     // Other user now
     badge?.remove()
@@ -525,11 +692,12 @@
     checkedNames = new WeakMap()
   }
 
-  // Skeletons from cache first
+  // Skeletons from cache first (only when no remote v2 cache exists yet)
   function startFromCache() {
+    if (readRemoteCache()) return
     const ids = readCache()
     if (!ids.length) return
-    users = new Map(ids.map(id => [id, { id, pending: true }]))
+    plainUsers = new Map(ids.map(id => [id, { id, pending: true }]))
     myself = findMyself()
     startWatching()
     refresh()
@@ -539,7 +707,9 @@
     const ok = applyData(data)
     if (started) dropSkeletons()
     if (!ok) {
-      users = new Map() // no data
+      plainUsers = new Map()
+      hashedUsers = new Map()
+      hasHashedUsers = false
       return
     }
     writeCache()

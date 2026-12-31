@@ -15,7 +15,11 @@
 </p>
 
 <p align="center">
-  <img src="github/screenshots/library.webp" alt="Library and header" width="900">
+  <img src="github/screenshots/library.png" alt="Library home and header" width="900">
+</p>
+
+<p align="center">
+  <img src="github/screenshots/game-page.png" alt="Game page (Risk of Rain 2)" width="900">
 </p>
 
 <p align="center">
@@ -46,57 +50,40 @@ That's it, enjoy!
 
 | | |
 | :-- | --: |
-| Header | ~80% |
-| Friends & Chats | ~80% |
-| Library | in progress |
-| Everything else | not started |
+| Header | ~90% |
+| Friends & Chats | ~85% |
+| Library | ~80% |
+| Linux support | yes |
+| Everything else | in progress |
 
 ## Features
 
-Everything below can be turned on and off in the theme settings.
-
-**Friends & Chats**
-- Chat docked to the friends list or in its own window, with a header or tabs
-- Replies that remember the exact message, jump to it on click, work in group chats and on stickers and GIFs
-- Deleted and expired messages stay in the chat, with a list of them in the chat menu.
-- GIF tab in the emoticon menu (Giphy or Klipy), with favorites and history
-- Emoticon menu as a side panel
-- Custom background for every chat
-- Names inside the bubble in group chats
-- Your messages on the right or on the left
-- Emoji style: System, Apple, Google, Twitter or Facebook
-- Emoticon and sticker size, stickers and GIFs animated on hover
-- Chat logs saved as txt files
-- Group chats above or below recent chats
-
-**Header**
-- Text, icons or both on the main buttons
-- Compact download button with a progress bar
-- Account button styles
-- Profile button moved into the account menu
-- Big Picture and SteamVR button
-- Hide window buttons
+Everything below can be turned on and off in the theme settings, with **live interactive previews** and full translations in **30 languages**.
 
 **Library**
-- Hide What's New and Add Shelf
-- Hide parts of the achievements tab
-- No shine on game covers
+- Three Game List styles: **Classic**, **Plaques**, and **Covers** (with options for uninstalled games)
+- Redesigned **Library Home** with stats, filter chips (`Installed`, `Not played`, `Updates`, `Friends playing`), shelf reordering, and a **Last Played Game** hero card (`Big` or `In Row`)
+- Three **Game Page** layouts: **Center**, **Bar**, and **Compact** (normal or mirrored), adjustable banner size, swappable activity column, customizable links, and achievements options
+- Configurable **Library Side Panel** (`Both`, `What's New Only`, `Friends Only`, or `None`) with an option to hide it on the Game Page
+- Faster scrolling and smoother script startup across the Library
 
-**Appearance**
-- Rounding for avatars, group avatars, framed avatars, buttons and messages
-- Modern or legacy online indicator
-- Hide avatar frames
-- Redesigned context menus
-- Button press animation
+**Header**
+- Text, icons, or both on main buttons, plus compact downloads button and account button styles
+- `Switch to Offline Mode...` / `Switch to Online Mode...` in the Steam menu and **`Offline Mode Badge`** (`Icon` / `Text` / `Hidden`)
+- Profile button moved into the account menu, Big Picture / SteamVR button, and hideable window buttons
+- Optional **New Year Event** (falling snow and button snow caps)
 
-**Privacy**
-- Blur account name
-- Blur balance
+**Friends & Chats**
+- Docked or separate chat windows, header or tabs style, replies that jump to the exact message, saved deleted messages, GIF picker (Giphy / Klipy), custom chat backgrounds, emoji styles, and chat logs
 
-**Other**
-- Exact "Last seen" time
-- Skip the age check on store pages
-- Fake device status, so friends see you on Big Picture or on your phone
+**Appearance & Settings**
+- Rounding sliders for avatars, framed avatars, group avatars, buttons, cards, and messages
+- Modern or legacy status indicator, redesigned context menus, and tooltips that work properly above Steam web pages
+- Welcome window on first launch and a quick **Reset All Settings** button
+- Supporter badges loaded remotely from the `badges` branch on GitHub
+
+**Privacy & Other**
+- Blur account name and balance, exact "Last seen" time, skip age verification, and fake device status
 - Badges for [Boosty](https://boosty.to/dotfelixan) supporters and people who helped with the theme (bug reports, fixes, ideas). They show up next to names across the whole client, for everyone who uses NEVKO-UI
 
 ## Found a bug?
@@ -111,6 +98,7 @@ Tell me on [Discord](https://discord.gg/UuAQWZ9HxE) or open an [issue](https://g
 
 **Helped with the code**
 - [motionarium](https://github.com/motionarium), extra buttons and Driver
+- [jonhdiel](https://github.com/jonhdiel), PR #59 (Offline / Online Mode menu item and `Offline Mode Badge`)
 - [Claude](https://claude.ai), scripts and CSS fixes
 
 **Plugin**
@@ -119,5 +107,9 @@ Tell me on [Discord](https://discord.gg/UuAQWZ9HxE) or open an [issue](https://g
 **Inspiration**
 - [Juxtopposed](https://youtu.be/cDY2p1CTkPo), store ideas
 - [УЧ Дизайн](https://youtu.be/k0YCMI2ntjE), most of the design
+
+## License
+
+Released under the [MIT License](LICENSE).
 
 <p align="center"><sub>Made by <a href="https://github.com/dotFelixan">dotFelixan</a></sub></p>

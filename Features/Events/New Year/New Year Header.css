@@ -1,0 +1,109 @@
+/* New Year Event (Variant 1): smooth snow caps on header & settings buttons + soft fading snowfall */
+
+.TopBar {
+	position: relative;
+}
+
+.nk-ny-host {
+	position: relative;
+}
+
+/* Main window snow (covers header + gently drifts down into top of Library) */
+#nk-ny-snow,
+#nk-ny-snow-set {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 100%;
+	pointer-events: none !important;
+	display: block;
+	contain: strict;
+	will-change: transform;
+	transform: translateZ(0);
+}
+
+#nk-ny-snow {
+	height: 260px;
+	z-index: 4;
+}
+
+#nk-ny-snow-set {
+	height: 140px;
+	z-index: 5;
+}
+
+/* Snow caps via ::after so ::before icon masks (e.g. News, Back, Close) stay intact */
+.SuperNavMenu,
+.BottomBar > .AddGameButton,
+#nk-custom-btn,
+.BottomBar > .DownloadStatus,
+.BottomBar > .FriendsButton,
+.TitleBarControls .AnnouncementsButton,
+.TitleBarControls .NotificationButtonContainer,
+.TitleBarControls .AccountMenu,
+.nk-prev-hdr .nk-ph-pill,
+.nk-prev-hdr .nk-ph-btn,
+.nk-prev-hdr .nk-ph-arrow,
+.nk-prev-hdr .nk-ph-acc {
+	position: relative;
+}
+
+/* Wide continuous scalloped snow blanket for pill/long buttons */
+.SuperNavMenu::after,
+.TitleBarControls .AccountMenu::after,
+.nk-prev-hdr .nk-ph-pill:not(.nav-steam)::after,
+.nk-prev-hdr .nk-ph-acc::after {
+	content: "";
+	position: absolute;
+	left: 2px;
+	right: 2px;
+	top: -3px;
+	height: 8px;
+	background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 10' preserveAspectRatio='none'%3E%3Cpath fill='%23F4F9FF' d='M0 7 C4 3 10 2 18 3.5 C26 1 38 1 46 3.5 C56 0.8 70 1.2 78 3.8 C88 1.5 100 1.2 108 3.5 C114 2.5 118 4 120 7 C118 8.8 112 8.2 106 7 C98 9.2 88 8.5 80 7 C70 9.4 58 8.4 48 6.8 C38 9 26 8.8 18 7 C10 9 3 8.6 0 7 Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+	pointer-events: none;
+	z-index: 7;
+}
+
+/* Compact continuous snow cap for square, medium icon, and settings titlebar buttons */
+.BottomBar > .AddGameButton::after,
+#nk-custom-btn::after,
+.BottomBar > .DownloadStatus::after,
+.BottomBar > .FriendsButton::after,
+.TitleBarControls .AnnouncementsButton::after,
+.TitleBarControls .NotificationButtonContainer::after,
+.nk-prev-hdr .nk-ph-btn::after,
+.nk-prev-hdr .nk-ph-arrow::after,
+.MillenniumDesktopSidebar_Title button::after,
+.nk-ny-arrow-cap {
+	content: "";
+	position: absolute;
+	left: 2px;
+	right: 2px;
+	top: -3px;
+	height: 7px;
+	background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 10' preserveAspectRatio='none'%3E%3Cpath fill='%23F4F9FF' d='M0 7 C4 2.5 12 1.8 20 3.6 C28 1.2 38 1.8 44 7 C41 8.8 34 8.5 28 7.1 C22 9 14 8.8 8 7.2 C4 8.6 1 8.4 0 7 Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+	pointer-events: none;
+	z-index: 7;
+}
+
+.nk-ny-arrow-cap {
+	right: auto;
+	display: block;
+	transition: opacity .15s ease-out;
+}
+
+.nk-ny-arrow-cap.is-disabled {
+	opacity: 0.5;
+}
+
+/* Keep DownloadStatus cap unclipped */
+.BottomBar > .DownloadStatus {
+	overflow: visible !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	#nk-ny-snow,
+	#nk-ny-snow-set {
+		display: none !important;
+	}
+}

@@ -1,0 +1,17 @@
+/* Scrollbars: Thin - subtle 6px rounded scrollbars in theme colors */
+
+::-webkit-scrollbar {
+	width: 6px !important;
+	height: 6px !important;
+	display: block !important;
+}
+::-webkit-scrollbar-track {
+	background: transparent !important;
+}
+::-webkit-scrollbar-thumb {
+	background: var(--button-background) !important;
+	border-radius: 999px !important;
+}
+::-webkit-scrollbar-thumb:hover {
+	background: var(--button-hover-background) !important;
+}

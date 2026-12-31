@@ -1,7 +1,7 @@
 // Friends tab list: chat / join buttons instead of double click, parties in one row, group counters
 // Styles: Friends List.css | Friend data comes from Steam's own row component (React props)
 
-;(() => {
+;(start => window.NEVKO_TEXT ? start() : addEventListener("nevko-text", start, { once: true }))(() => { // texts: Patches/Translations/Translations.js
   "use strict"
 
   const LIST = ".friendlistListContainer:not(.rcp-list)"
@@ -13,7 +13,7 @@
   const MENU_CLASS = "_2EstNjFIIZm_WUSKm5Wt7n contextMenuContents"
   const ITEM_CLASS = "_1n7Wloe5jZ6fSuvV18NNWI contextMenuItem"
 
-  const shared = window.opener
+  const shared = (window.NEVKO_SHARED || window.opener || window)
 
 
   // Texts (Steam's own strings)
@@ -117,6 +117,14 @@
   let registry = null
 
   function getRegistry() {
+    if (registry) return registry
+    const api = shared.MILLENNIUM_API || window.MILLENNIUM_API
+    if (typeof api?.findModule === "function") {
+      try {
+        const mod = api.findModule(m => m && typeof m === "object" && Object.values(m).some(v => v && typeof v.GetContextMenuManager === "function"))
+        if (mod) registry = Object.values(mod).find(v => v && typeof v.GetContextMenuManager === "function") || null
+      } catch {}
+    }
     if (registry) return registry
     let req
     try { shared.webpackChunksteamui.push([[Symbol("nk-friends-list")], {}, r => { req = r }]) } catch { return null }
@@ -319,11 +327,13 @@
   function decorateLead(rows) {
     const lead = rows[0]
     const others = rows.slice(1)
-    // src + status classes of each member's avatar
+    // src + status classes + frame of each member's avatar
     const avatars = others.map(row => {
       const holder = row.querySelector(".avatarHolder")
       const status = ["online", "offline", "ingame", "awayOrSnooze"].filter(name => holder?.classList.contains(name)).join(" ")
-      return { src: holder?.querySelector("img.avatar")?.src || "", status }
+      const f = dataOf(row)?.friend
+      const frame = holder?.querySelector(".avatarFrameImg")?.src || f?.miniProfileData?.m_communityData?.avatar_frame || ""
+      return { src: holder?.querySelector("img.avatar")?.src || "", status, frame }
     }).filter(avatar => avatar.src)
     const names = rows.map(row => nameOf(row, dataOf(row)?.friend)).filter(Boolean).join(", ")
 
@@ -335,11 +345,11 @@
         stack.className = "nk-party-avatars"
         holder.append(stack)
       }
-      const signature = avatars.map(avatar => avatar.src + " " + avatar.status).join("|")
+      const signature = avatars.map(avatar => avatar.src + " " + avatar.status + " " + avatar.frame).join("|")
       if (stack.dataset.nkSources !== signature) {
         stack.dataset.nkSources = signature
         // Steam's avatar markup: the theme's status indicator (Modern / Legacy) styles it
-        stack.replaceChildren(...avatars.map(({ src, status }) => {
+        stack.replaceChildren(...avatars.map(({ src, status, frame }) => {
           const copy = document.createElement("div")
           copy.className = `nibodjvvrm86uCfnnAn4g avatarHolder no-drag Medium ${status}`
           const mark = document.createElement("div")
@@ -349,6 +359,16 @@
           img.src = src
           img.draggable = false
           copy.append(mark, img)
+          if (frame) {
+            const frameEl = document.createElement("div")
+            frameEl.className = "avatarFrame nk-fl-avatar-frame"
+            const frameImg = document.createElement("img")
+            frameImg.className = "avatarFrameImg"
+            frameImg.src = frame
+            frameImg.draggable = false
+            frameEl.append(frameImg)
+            copy.append(frameEl)
+          }
           return copy
         }))
       }
@@ -388,7 +408,7 @@
   // Party Statuses Tooltip: the names / hint of a party hovered -> each friend with an avatar and a status
 
   const RU = /^(ru|russian)/i.test(new URLSearchParams(location.search).get("LANGUAGE") || document.documentElement.lang || navigator.language)
-  const PARTY_HINT = RU ? "Наведите, чтобы увидеть активности" : "Hover to see activities"
+  const PARTY_HINT = NEVKO_TEXT.partyHint[RU ? "ru" : "en"]
   const PARTY_TEXT = `.friend[data-nk-party="lead"] .labelHolder`
   let partyTip = null
   let tipLead = null
@@ -448,9 +468,67 @@
     if (lead && tipLead !== lead) showPartyTip(lead)
   }
 
+  // Name of a row: a copy of Steam's text in a span of ours, cut with "..." when the row is short. Steam's own text
+  // stays where it is (hidden by its size, Friends List.css): its node is React's, it must not be moved. The badges,
+  // device icons and buttons after it keep their size
+  const NAME_COPY = "nk-name-text"
+  function copyName(row) {
+    const name = row.querySelector(".statusAndName > .playerName")
+    if (!name) return
+    const text = [...name.childNodes].filter(node => node.nodeType === Node.TEXT_NODE).map(node => node.data).join("")
+    let copy = name.querySelector(`:scope > .${NAME_COPY}`)
+    if (!copy) {
+      copy = document.createElement("span")
+      copy.className = NAME_COPY
+      name.prepend(copy)
+    }
+    if (copy.textContent !== text) copy.textContent = text
+  }
+
+  function ensureFrame(row) {
+    const holder = row.querySelector(".avatarHolder")
+    if (!holder || holder.querySelector(":scope > .avatarFrame, :scope > .nk-fl-avatar-frame")) return
+    const f = dataOf(row)?.friend
+    const mini = f?.miniProfileData
+    if (!mini) return
+    const attach = () => {
+      if (!holder.isConnected || holder.querySelector(":scope > .avatarFrame, :scope > .nk-fl-avatar-frame")) return
+      const url = mini.m_communityData?.avatar_frame
+      if (!url) return
+      const frame = document.createElement("div")
+      frame.className = "avatarFrame nk-fl-avatar-frame"
+      const img = document.createElement("img")
+      img.className = "avatarFrameImg"
+      img.src = url
+      img.draggable = false
+      frame.append(img)
+      holder.append(frame)
+    }
+    if (mini.m_communityData?.avatar_frame) {
+      attach()
+    } else if (!holder.dataset.nkFramePending && typeof mini.EnsureCommunityDataLoaded === "function") {
+      holder.dataset.nkFramePending = "1"
+      try {
+        const res = mini.EnsureCommunityDataLoaded()
+        if (res?.then) {
+          res.then(() => { delete holder.dataset.nkFramePending; attach() })
+             .catch(() => { delete holder.dataset.nkFramePending })
+        } else {
+          delete holder.dataset.nkFramePending
+          attach()
+        }
+      } catch { delete holder.dataset.nkFramePending }
+    }
+  }
+
   function refresh() {
     const list = document.querySelector(LIST)
     if (!list || !list.offsetHeight) return // Chats tab is open
+
+    for (const row of list.querySelectorAll(".friend")) {
+      copyName(row)
+      ensureFrame(row)
+    }
 
     for (const count of list.querySelectorAll(".groupName > .groupCount")) {
       setAttr(count, "data-nk-count", count.textContent.replace(/\D/g, "") || null)
@@ -566,7 +644,7 @@
 
   // Chat opens by the button now
   // Option "Chat on Double Click" (Options/Chat on Double Click.css): it opens the chat, a party asks whose
-  const chatOnDoubleClick = () => getComputedStyle(document.documentElement).getPropertyValue("--nk-chat-dblclick").trim() === "on"
+  const chatOnDoubleClick = () => NEVKO_OPTION("--nk-chat-dblclick") === "on"
 
   function onDoubleClick(event) {
     if (ownEvent) return
@@ -634,9 +712,11 @@
     }
     new MutationObserver(records => {
       // class changes: only friend rows (party brackets), not every hover in the window
-      const relevant = records.some(record => record.type === "childList" || record.target.classList?.contains("friend"))
+      // text: only a name that changed (its copy, copyName)
+      const relevant = records.some(record => record.type === "childList" || record.target.classList?.contains("friend")
+        || (record.type === "characterData" && record.target.parentElement?.matches(".playerName")))
       if (relevant) schedule()
-    }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] })
+    }).observe(document.documentElement, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["class"] })
 
     // Accept Request applies at once: Steam only marks the choice and waits for Confirm, press it for the user
     // (after Steam's own handler; a second press that un-marks the choice does nothing)
@@ -659,4 +739,4 @@
   document.readyState === "loading"
     ? document.addEventListener("DOMContentLoaded", init, { once: true })
     : init()
-})()
+})

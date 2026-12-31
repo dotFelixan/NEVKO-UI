@@ -158,17 +158,16 @@
 	content: "";
 	position: absolute;
 	inset: 0;
-	width: 16px;
-	height: 16px;
+	width: 14px;
+	height: 14px;
 	margin: auto;
 	background: currentColor;
-	/* the arrows of the Quick Access pages */
-	-webkit-mask: url("../../../Patches/Icons/Gamescope/arrow-left.svg") center / contain no-repeat;
-	mask: url("../../../Patches/Icons/Gamescope/arrow-left.svg") center / contain no-repeat;
+	transform: rotate(90deg);
+	-webkit-mask: url("../../../Patches/Icons/Steam Export/Big Picture/Chevron.svg") center / contain no-repeat;
+	mask: url("../../../Patches/Icons/Steam Export/Big Picture/Chevron.svg") center / contain no-repeat;
 }
 .multiChatDialog .nk-tab-nav-next::before {
-	-webkit-mask-image: url("../../../Patches/Icons/Gamescope/arrow-right.svg");
-	mask-image: url("../../../Patches/Icons/Gamescope/arrow-right.svg");
+	transform: rotate(-90deg);
 }
 .multiChatDialog .nk-tab-nav[data-nk-off] {
 	opacity: .35;
@@ -177,6 +176,10 @@
 }
 .multiChatDialog .chatTabSetContainer:not([data-nk-overflow]) > .nk-tab-nav {
 	display: none;
+}
+/* Steam's own list button of the tabs (many tabs): the tabs button of the title bar does it (Chat.js) */
+.multiChatDialog .chatTabSelector {
+	display: none !important;
 }
 
 /* Name */
@@ -308,6 +311,28 @@
 	height: 32px;
 	cursor: pointer;
 }
+.chatWindow .ChatSpeaker .speakerAvatar > img.avatar {
+	width: 100% !important;
+	height: 100% !important;
+	object-fit: cover;
+	display: block;
+}
+.chatWindow .ChatSpeaker .speakerAvatar > .avatarFrame {
+	inset: 0 !important;
+	width: 100% !important;
+	height: 100% !important;
+	display: flex !important;
+	align-items: center;
+	justify-content: center;
+	transform: scale(1.2) !important;
+	transform-origin: center !important;
+}
+.chatWindow .ChatSpeaker .speakerAvatar > .avatarFrame > img.avatarFrameImg {
+	width: 100% !important;
+	height: 100% !important;
+	object-fit: contain;
+	display: block;
+}
 /* Remove Steam's grey frame */
 .chatWindow .ChatSpeaker .avatar {
 	border: none;
@@ -388,7 +413,13 @@ html.nk-chat-times .chatWindow .ChatSpeaker .speakerTimeStamp {
 
 /* Pictures: the bubble shrinks to its content, and a picture has no width of its own (it came out empty) */
 .chatWindow .ChatMessageBlock > .msg .BBCodeImageWrapper {
-	width: 420px; /* Steam caps it inline with the real size of the picture */
+	/* Steam caps it inline with the real size of the picture. In a narrow chat no wider than the messages leave room */
+	/* for: the avatar and the buttons beside the bubble (they lay over the picture, the picture ran out of the card) */
+	width: min(420px, calc(100cqw - 120px));
+}
+/* The list of messages: the width the pictures and videos above go by (one element: no cost on resizing) */
+.chatWindow .chatHistoryScroll {
+	container-type: inline-size;
 }
 .chatWindow .ChatMessageBlock > .msg > .msgText:has(.chatImageContainer) {
 	max-width: 100%;
@@ -1214,8 +1245,8 @@ html {
 }
 
 /* While Steam asks for the invite ("Requesting Info..."): the card's skeleton in its places - avatar, two lines, */
-/* button - so nothing jumps when it comes. Avatar and button: ::before / ::after, the lines: the background of */
-/* the text block (its text and Steam's spinner hidden) */
+/* button - so nothing jumps when it comes. The shine of the theme's skeletons (Patches/Skeleton): avatar and button */
+/* ::before / ::after, the two lines a mask over the text block (its text and Steam's spinner hidden) */
 .chatWindow .msg .ChatMessageInvite.RequestingInfo {
 	display: grid !important;
 	grid-template-columns: 44px minmax(0, 1fr) 84px;
@@ -1231,15 +1262,19 @@ html {
 	border-radius: 0;
 	background: none;
 	box-shadow: none;
-	animation: nk-invite-loading 1.4s ease-in-out infinite;
 }
 .chatWindow .msg .ChatMessageInvite.RequestingInfo > * {
 	display: none;
 }
 .chatWindow .msg .ChatMessageInvite.RequestingInfo::before,
-.chatWindow .msg .ChatMessageInvite.RequestingInfo::after {
+.chatWindow .msg .ChatMessageInvite.RequestingInfo::after,
+.chatWindow .msg .ChatMessageInvite.RequestingInfo > .postedExpiredInvite {
 	content: "";
-	background: var(--button-background);
+	background: linear-gradient(90deg,
+		var(--nk-skeleton-color) 0%,
+		var(--nk-skeleton-shine) 50%,
+		var(--nk-skeleton-color) 100%) 0 0 / 200% 100%;
+	animation: nk-skeleton 1.4s ease-in-out infinite;
 }
 .chatWindow .msg .ChatMessageInvite.RequestingInfo::before {
 	grid-column: 1;
@@ -1251,24 +1286,14 @@ html {
 	display: block;
 	height: 30px;
 	font-size: 0;
-	background:
-		linear-gradient(var(--button-background), var(--button-background)) left top / 70% 10px no-repeat,
-		linear-gradient(var(--button-background), var(--button-background)) left bottom / 92% 14px no-repeat;
+	-webkit-mask:
+		linear-gradient(#000, #000) left top / 70% 10px no-repeat,
+		linear-gradient(#000, #000) left bottom / 92% 14px no-repeat;
 }
 .chatWindow .msg .ChatMessageInvite.RequestingInfo::after {
 	grid-column: 3;
 	height: 32px;
 	border-radius: var(--button-radius);
-}
-@keyframes nk-invite-loading {
-	50% {
-		opacity: .5;
-	}
-}
-@media (prefers-reduced-motion: reduce) {
-	.chatWindow .msg .ChatMessageInvite.RequestingInfo {
-		animation: none;
-	}
 }
 
 /* Scrollbar */
@@ -1294,7 +1319,7 @@ html {
 .multiChatDialog .dropTargetBox {
 	margin: 0;
 	border: none !important;
-	border-radius: 10px; /* as the chat frame */
+	border-radius: var(--card-radius, 10px); /* as the chat frame */
 	background: var(--SystemAccentColor-Transparent);
 	transform: none;
 	transition: opacity .15s;
@@ -1505,7 +1530,7 @@ html {
 .chatWindow .chatVideoContainer video {
 	display: block;
 	/* Steam: as wide as the chat. No wider than the pictures (420px), no taller either - tall videos stay narrow */
-	max-width: min(420px, 100%) !important;
+	max-width: min(420px, 100%, calc(100cqw - 120px)) !important; /* narrow chat: room for the buttons, as pictures */
 	max-height: 420px;
 }
 .chatWindow .chatVideoContainer :is(.BBCodeResizeControl, .BBCodeRestoreControl, .chatImageURL) {
@@ -2659,7 +2684,7 @@ html.nk-tabs-button #nk-chat-header {
 	margin: 8px 15px 0;
 	padding: 0;
 	border: none;
-	border-radius: 10px; /* as the frame of the chat (#nk-chat-bg) */
+	border-radius: var(--card-radius, 10px); /* as the frame of the chat (#nk-chat-bg) */
 	background: var(--nk-solid, var(--button-background));
 	box-shadow: none;
 }
@@ -2878,7 +2903,7 @@ html:not(.nk-emoticons-docked) .multiChatDialog .chatDialogs[data-nk-chat-bg] .c
 	inset-inline-end: 15px;
 }
 #nk-chat-bg {
-	border-radius: 10px; /* fixed: the chat frame does not follow the rounding of buttons */
+	border-radius: var(--card-radius, 10px); /* own slider: Rounding Backgrounds */
 }
 /* Group chat: the picture only between the channel column and the member list (Steam: 200px, folded 46px; the */
 /* channel column stands 2px out of the card, below; members: 220px, folded 46px), its corners rounded there too */
@@ -2896,7 +2921,7 @@ html:not(.nk-emoticons-docked) .multiChatDialog .chatDialogs[data-nk-chat-bg] .c
 }
 /* Messages scrolled under the top corners are cut the same way */
 .chatDialogs[data-nk-chat-bg] .ChatRoomGroupDialog_history {
-	border-radius: 10px 10px 0 0;
+	border-radius: var(--card-radius, 10px) var(--card-radius, 10px) 0 0;
 }
 /* Beside the friends list the chat header starts 5px after the divider's grip, not 15px: the list has its own 15px */
 /* before the grip, and the two together were an empty strip (with a picture the card starts on that line too). */
@@ -4126,4 +4151,39 @@ html:not(.nk-emoticons-docked) .chatDialogs:not([data-nk-chat-bg]) .chatWindow .
 }
 .chatWindow .groupMemberList .friend :is(.ContextMenuButton, .playerNicknameBracket) {
 	display: none;
+}
+
+/* Skeletons (Patches/Skeleton): pictures of the chat while they load, link previews, GIFs being searched */
+/* A picture of a message on its way: a block in its place, Steam's dashed frame and "Loading image" text off */
+.chatImageContainer .LoadingImage {
+	width: 280px;
+	max-width: 100%;
+	height: 160px;
+	padding: 0;
+	box-sizing: border-box;
+	border: none;
+	border-radius: var(--message-radius, 16px);
+	box-shadow: none;
+	color: transparent;
+	background: linear-gradient(90deg,
+		var(--nk-skeleton-color) 0%,
+		var(--nk-skeleton-shine) 50%,
+		var(--nk-skeleton-color) 100%) 0 0 / 200% 100%;
+	animation: nk-skeleton 1.4s ease-in-out infinite;
+}
+.chatImageContainer .LoadingImage a {
+	color: var(--text-muted-color);
+}
+/* A link preview on its way: a block of a preview, Steam's spinner off */
+.ChatMessageOpenGraph_Body:has(> .throbber_center_wrapper) {
+	min-height: 90px;
+	border-radius: var(--button-radius);
+	background: linear-gradient(90deg,
+		var(--nk-skeleton-color) 0%,
+		var(--nk-skeleton-shine) 50%,
+		var(--nk-skeleton-color) 100%) 0 0 / 200% 100%;
+	animation: nk-skeleton 1.4s ease-in-out infinite;
+}
+.ChatMessageOpenGraph_Body > .throbber_center_wrapper {
+	visibility: hidden;
 }

@@ -1,0 +1,97 @@
+/* Animated Avatars: On Hover - freeze by default, animate on hover */
+.nk-aa-img {
+  visibility: hidden !important;
+}
+
+.nk-aa-still {
+  position: absolute !important;
+  inset: 0;
+  display: block !important;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  box-sizing: border-box !important;
+  pointer-events: none !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+/* Mini-profiles cannot be hovered directly, so keep them always animated */
+:is(
+  .miniProfile,
+  .miniProfileContent,
+  .miniprofile_container,
+  .miniprofile_hover,
+  [class*="miniProfile"],
+  [class*="miniprofile_"],
+  .nk-mp-card
+) .nk-aa-img {
+  visibility: visible !important;
+}
+
+:is(
+  .miniProfile,
+  .miniProfileContent,
+  .miniprofile_container,
+  .miniprofile_hover,
+  [class*="miniProfile"],
+  [class*="miniprofile_"],
+  .nk-mp-card
+) .nk-aa-still {
+  display: none !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+
+:is(
+  .avatarHolder,
+  .avatarFrame,
+  .nk-fl-avatar-frame,
+  .nk-cp-av,
+  .nk-cp-av-frame,
+  .friend,
+  .Friend,
+  .favoriteElement,
+  .ChatTab,
+  .chatHeader,
+  .chatHeaderAvatar,
+  .msg,
+  .Message,
+  .AccountMenu,
+  .accountButton,
+  .playerAvatar,
+  .playerAvatarAutoSizeInner,
+  .profile_header,
+  .nk-party-avatars,
+  [class*="ChatRoomGroupAvatar"],
+  [class*="MultiFriendAvatar"]
+):hover .nk-aa-img {
+  visibility: visible !important;
+}
+
+:is(
+  .avatarHolder,
+  .avatarFrame,
+  .nk-fl-avatar-frame,
+  .nk-cp-av,
+  .nk-cp-av-frame,
+  .friend,
+  .Friend,
+  .favoriteElement,
+  .ChatTab,
+  .chatHeader,
+  .chatHeaderAvatar,
+  .msg,
+  .Message,
+  .AccountMenu,
+  .accountButton,
+  .playerAvatar,
+  .playerAvatarAutoSizeInner,
+  .profile_header,
+  .nk-party-avatars,
+  [class*="ChatRoomGroupAvatar"],
+  [class*="MultiFriendAvatar"]
+):hover .nk-aa-still {
+  opacity: 0 !important;
+  visibility: hidden !important;
+}

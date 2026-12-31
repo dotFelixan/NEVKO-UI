@@ -1,7 +1,7 @@
 // Friends / Chats buttons + search field | Styles: Friends Tabs.css
 // Chats tab comes from the Recent Chats plugin; without it a placeholder button says where to get it
 
-;(() => {
+;(start => window.NEVKO_TEXT ? start() : addEventListener("nevko-text", start, { once: true }))(() => { // texts: Patches/Translations/Translations.js
   "use strict"
 
   const TAB_BAR = ".socialTabContainer"
@@ -24,7 +24,7 @@
 
   // Steam's own strings (any language)
   function localize(token, fallback) {
-    for (const win of [window, window.opener]) {
+    for (const win of [window, (window.NEVKO_SHARED || window.opener || window)]) {
       try {
         const text = win?.LocalizationManager?.LocalizeString(token)
         if (text && !text.startsWith("#")) return text
@@ -34,38 +34,7 @@
   }
 
   // No plugin (Steam has no string for this)
-  const INSTALL_TEXTS = {
-    en: "This tab becomes available after you install the “Recent Chats” plugin from steambrew.app",
-    ru: "Вкладка станет доступна после установки плагина «Recent Chats» с steambrew.app",
-    uk: "Вкладка стане доступною після встановлення плагіна «Recent Chats» із steambrew.app",
-    bg: "Разделът ще е достъпен след инсталиране на приставката „Recent Chats“ от steambrew.app",
-    de: "Dieser Tab wird verfügbar, sobald du das Plugin „Recent Chats“ von steambrew.app installierst",
-    fr: "Cet onglet sera disponible après l’installation du plugin « Recent Chats » depuis steambrew.app",
-    es: "Esta pestaña estará disponible tras instalar el plugin «Recent Chats» desde steambrew.app",
-    "es-419": "Esta pestaña estará disponible después de instalar el plugin «Recent Chats» desde steambrew.app",
-    pt: "Este separador fica disponível depois de instalar o plugin «Recent Chats» a partir de steambrew.app",
-    "pt-br": "Esta aba fica disponível depois de instalar o plugin “Recent Chats” em steambrew.app",
-    it: "Questa scheda sarà disponibile dopo aver installato il plugin «Recent Chats» da steambrew.app",
-    nl: "Dit tabblad wordt beschikbaar nadat je de plug-in ‘Recent Chats’ via steambrew.app hebt geïnstalleerd",
-    pl: "Ta karta będzie dostępna po zainstalowaniu wtyczki „Recent Chats” ze steambrew.app",
-    cs: "Tato karta bude dostupná po instalaci pluginu „Recent Chats“ ze steambrew.app",
-    hu: "Ez a lap a „Recent Chats” bővítmény telepítése után érhető el (steambrew.app)",
-    ro: "Această filă devine disponibilă după instalarea pluginului „Recent Chats” de pe steambrew.app",
-    el: "Η καρτέλα θα είναι διαθέσιμη μετά την εγκατάσταση του πρόσθετου «Recent Chats» από το steambrew.app",
-    fi: "Välilehti on käytettävissä, kun asennat ”Recent Chats” -lisäosan osoitteesta steambrew.app",
-    sv: "Fliken blir tillgänglig när du installerar insticksprogrammet ”Recent Chats” från steambrew.app",
-    no: "Fanen blir tilgjengelig når du installerer programtillegget «Recent Chats» fra steambrew.app",
-    da: "Fanen bliver tilgængelig, når du installerer pluginet “Recent Chats” fra steambrew.app",
-    tr: "Bu sekme, steambrew.app üzerinden “Recent Chats” eklentisini yükledikten sonra kullanılabilir",
-    ar: "ستتوفر هذه التبويبة بعد تثبيت إضافة «Recent Chats» من steambrew.app",
-    th: "แท็บนี้จะใช้งานได้หลังติดตั้งปลั๊กอิน “Recent Chats” จาก steambrew.app",
-    vi: "Thẻ này sẽ dùng được sau khi cài plugin “Recent Chats” từ steambrew.app",
-    id: "Tab ini tersedia setelah memasang plugin “Recent Chats” dari steambrew.app",
-    ko: "steambrew.app에서 “Recent Chats” 플러그인을 설치하면 이 탭을 사용할 수 있습니다",
-    ja: "このタブは steambrew.app から「Recent Chats」プラグインをインストールすると利用できます",
-    "zh-cn": "从 steambrew.app 安装“Recent Chats”插件后即可使用此标签页",
-    "zh-tw": "從 steambrew.app 安裝「Recent Chats」外掛後即可使用此分頁",
-  }
+  const INSTALL_TEXTS = NEVKO_TEXT.recentChatsInstall
 
   function installText() {
     const lang = (document.documentElement.lang || navigator.language || "en").toLowerCase()
@@ -77,7 +46,7 @@
 
   // Group chats: from Steam's chat store (the list isn't in the DOM while folded)
   function groupCount() {
-    for (const win of [window, window.opener]) {
+    for (const win of [window, (window.NEVKO_SHARED || window.opener || window)]) {
       try {
         const size = win?.g_FriendsUIApp?.ChatStore?.m_mapChatGroups?.size
         if (typeof size === "number") return size
@@ -126,7 +95,7 @@
 
   // Last message time (unix seconds) from Steam's chat store
   function lastMessageTime(accountId) {
-    for (const win of [window, window.opener]) {
+    for (const win of [window, (window.NEVKO_SHARED || window.opener || window)]) {
       try {
         const chats = win?.g_FriendsUIApp?.ChatStore?.FriendChatStore
         const time = chats?.GetFriendChat(Number(accountId))?.time_last_message
@@ -145,9 +114,20 @@
   ]
   const PLUGIN_UNITS = { s: "minute", m: "minute", h: "hour", d: "day", w: "week", mo: "month", y: "year" }
 
+  const unitFmts = new Map()
+  let relTimeFmt = null
+  let yesterdayCache = null
+  let dateSameYearFmt = null
+  let dateOtherYearFmt = null
+
   function shortUnit(count, unit) {
     try {
-      return new Intl.NumberFormat(LOCALE, { style: "unit", unit, unitDisplay: "narrow" }).format(count)
+      let fmt = unitFmts.get(unit)
+      if (!fmt) {
+        fmt = new Intl.NumberFormat(LOCALE, { style: "unit", unit, unitDisplay: "narrow" })
+        unitFmts.set(unit, fmt)
+      }
+      return fmt.format(count)
     } catch {
       return null
     }
@@ -173,13 +153,19 @@
     const yesterday = new Date(now)
     yesterday.setDate(now.getDate() - 1)
     if (sameDay(date, yesterday)) {
-      const word = new Intl.RelativeTimeFormat(LOCALE, { numeric: "auto" }).format(-1, "day")
-      return word.charAt(0).toUpperCase() + word.slice(1)
+      if (yesterdayCache === null) {
+        relTimeFmt = new Intl.RelativeTimeFormat(LOCALE, { numeric: "auto" })
+        const word = relTimeFmt.format(-1, "day")
+        yesterdayCache = word.charAt(0).toUpperCase() + word.slice(1)
+      }
+      return yesterdayCache
     }
-    const options = date.getFullYear() === now.getFullYear()
-      ? { day: "numeric", month: "short" }
-      : { day: "2-digit", month: "2-digit", year: "2-digit" }
-    return new Intl.DateTimeFormat(LOCALE, options).format(date)
+    if (date.getFullYear() === now.getFullYear()) {
+      if (!dateSameYearFmt) dateSameYearFmt = new Intl.DateTimeFormat(LOCALE, { day: "numeric", month: "short" })
+      return dateSameYearFmt.format(date)
+    }
+    if (!dateOtherYearFmt) dateOtherYearFmt = new Intl.DateTimeFormat(LOCALE, { day: "2-digit", month: "2-digit", year: "2-digit" })
+    return dateOtherYearFmt.format(date)
   }
 
   function timeText(wrapper, pluginText) {
@@ -316,7 +302,7 @@
 
   // Friends' messages + 1 for each group with Steam's unread dot (muted groups have none)
   function unreadTotal() {
-    for (const win of [window, window.opener]) {
+    for (const win of [window, (window.NEVKO_SHARED || window.opener || window)]) {
       try {
         const store = win?.g_FriendsUIApp?.ChatStore
         const count = store?.FriendChatStore?.GetUnreadFriendMessageCount()
@@ -372,7 +358,7 @@
   // Millennium lists loaded plugins in SharedJSContext: true / false, null = unknown
   function pluginLoaded() {
     try {
-      const list = window.opener?.PLUGIN_LIST
+      const list = (window.NEVKO_SHARED || window.opener || window)?.PLUGIN_LIST
       if (!list) return null
       return Object.keys(list).some(name => /recent[-_ ]?chats/i.test(name))
     } catch {
@@ -507,7 +493,7 @@
     }
     defaultTabDone = true
     const root = document.documentElement
-    const chats = getComputedStyle(root).getPropertyValue("--nk-default-tab").trim().replace(/["']/g, "") === "chats"
+    const chats = NEVKO_OPTION("--nk-default-tab").replace(/["']/g, "") === "chats"
     if (chats === root.hasAttribute(PLUGIN_OPEN)) return
     closingChats = true // the click passes our own guard of the open Chats tab
     try { tab.click() } finally { closingChats = false }
@@ -544,4 +530,4 @@
   document.readyState === "loading"
     ? document.addEventListener("DOMContentLoaded", init, { once: true })
     : init()
-})()
+})

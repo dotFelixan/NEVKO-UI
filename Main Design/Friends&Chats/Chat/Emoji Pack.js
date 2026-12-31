@@ -69,7 +69,7 @@
 
   // "apple", "google", ... from the option, "" = the system font
   function emojiSet() {
-    const value = getComputedStyle(document.documentElement).getPropertyValue("--nk-emoji-set").trim().replace(/["']/g, "")
+    const value = (window.NEVKO_OPTION?.("--nk-emoji-set") ?? getComputedStyle(document.documentElement).getPropertyValue("--nk-emoji-set").trim()).replace(/["']/g, "")
     return SETS.includes(value) ? value : ""
   }
 
@@ -248,8 +248,13 @@
     box.append(row)
     box.addEventListener("mousedown", event => event.preventDefault()) // the message field keeps the cursor
     box.addEventListener("click", event => {
-      const name = event.target instanceof Element && event.target.closest(".Item")?.querySelector("img.emoticon")?.dataset.emoticon
-      if (name) cellOf(name)?.click()
+      const item = event.target instanceof Element ? event.target.closest(".Item") : null;
+      const image = item ? item.querySelector("img.emoticon") : null;
+      const name = image ? image.getAttribute("data-emoticon") : null;
+      if (name) {
+        const cell = cellOf(name)
+        if (cell) cell.click()
+      }
     })
     content.prepend(box)
     return true
@@ -409,10 +414,10 @@
   const TAG_BASE = 0xE0000
 
   // Option "Emoticons in Message Field" (off: Options/No Field Emoticons.css)
-  const fieldEmoticonsOn = () => getComputedStyle(document.documentElement).getPropertyValue("--nk-field-emoticons").trim() !== "off"
+  const fieldEmoticonsOn = () => (window.NEVKO_OPTION?.("--nk-field-emoticons") ?? getComputedStyle(document.documentElement).getPropertyValue("--nk-field-emoticons").trim()) !== "off"
 
   function emoticonStore() {
-    for (const win of [window, window.opener]) {
+    for (const win of [window, (window.NEVKO_SHARED || window.opener || window)]) {
       try {
         const store = win?.g_FriendsUIApp?.ChatStore?.m_EmoticonStore
         if (store) return store
@@ -423,7 +428,7 @@
 
   // Only emoticons the account has: "10:30:15" or ":D:" stay text (Steam keeps the names in lower case)
   function ownedEmoticons() {
-    for (const win of [window, window.opener]) {
+    for (const win of [window, (window.NEVKO_SHARED || window.opener || window)]) {
       try {
         const store = win?.g_FriendsUIApp?.ChatStore?.m_EmoticonStore
         if (store?.m_setEmoticonOwned?.size) return store.m_setEmoticonOwned
@@ -667,7 +672,7 @@
   const STICKER = ".Picker .StickerButton > img"
   const STILL_CLASS = "nk-sticker-still"
   const STILL_ATTR = "data-nk-still" // on the picture that has its copy
-  const stillOn = () => getComputedStyle(document.documentElement).getPropertyValue("--nk-sticker-motion").trim() !== "always"
+  const stillOn = () => (window.NEVKO_OPTION?.("--nk-sticker-motion") ?? getComputedStyle(document.documentElement).getPropertyValue("--nk-sticker-motion").trim()) !== "always"
 
   function drawStill(img) {
     if (!img.complete || !img.naturalWidth) return // drawn when it loads

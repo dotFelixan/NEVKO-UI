@@ -1,0 +1,16 @@
+/* Swap the 3 buttons (Home, Collections, Filter) with the Search bar */
+.jsz9DAW75D8- {
+	grid-template-columns: 1fr 32px 32px 32px !important;
+}
+.jsz9DAW75D8- .SearchInput {
+	grid-area: 1 / 1 !important;
+}
+.jsz9DAW75D8- .HomeBox {
+	grid-area: 1 / 2 !important;
+}
+.jsz9DAW75D8- .CollectionsButton {
+	grid-area: 1 / 3 !important;
+}
+.jsz9DAW75D8- .AdvancedSearchContainer {
+	grid-area: 1 / 4 !important;
+}

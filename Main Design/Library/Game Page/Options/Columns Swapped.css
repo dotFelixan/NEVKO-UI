@@ -1,0 +1,46 @@
+/* Game page columns: Activity Right - swaps Activity with the right column (Review, Friends, Achievements, etc.) */
+
+html .Ts7QPz3pNsA- .ColumnContainer {
+	display: grid !important;
+	grid-template-columns: minmax(0, 33%) minmax(0, 1fr) !important;
+	grid-template-rows: auto 1fr !important;
+	column-gap: 8px !important;
+	row-gap: 0 !important;
+	align-items: start !important;
+}
+html .Ts7QPz3pNsA- .ColumnContainer > .RightColumn {
+	grid-column: 1 !important;
+	grid-row: 1 / -1 !important;
+	float: none !important;
+	width: 100% !important;
+	max-width: none !important;
+	margin: 0 !important;
+	box-sizing: border-box !important;
+}
+html .Ts7QPz3pNsA- .ColumnContainer > .SpotlightLeftColumn {
+	grid-column: 2 !important;
+	grid-row: 1 !important;
+	float: none !important;
+	width: 100% !important;
+	max-width: none !important;
+	margin: 0 !important;
+	box-sizing: border-box !important;
+}
+html .Ts7QPz3pNsA- .ColumnContainer > .LeftColumn {
+	grid-column: 2 !important;
+	grid-row: 2 !important;
+	float: none !important;
+	width: 100% !important;
+	max-width: none !important;
+	margin: 0 !important;
+	box-sizing: border-box !important;
+}
+html .Ts7QPz3pNsA- .ColumnContainer > .LeftColumn :is(.ActivityFeedContainer, .CommunityContentContainer) {
+	width: 100% !important;
+	max-width: none !important;
+	box-sizing: border-box !important;
+}
+/* Loading skeleton matches swapped columns */
+._2OOzYVWIHaKXm6_7sscT9i:not([data-nk-ready]) > .nk-gp-wait {
+	grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) !important;
+}

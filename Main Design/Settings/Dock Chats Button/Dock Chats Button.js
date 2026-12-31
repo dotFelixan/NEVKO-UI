@@ -3,10 +3,10 @@
 // The two windows talk through localStorage (same origin), the Settings window may not be open yet
 // Styles: Dock Chats Button.css
 
-;(() => {
+;(start => window.NEVKO_TEXT ? start() : addEventListener("nevko-text", start, { once: true }))(() => { // texts: Patches/Translations/Translations.js
   "use strict"
 
-  const CONDITION = "Dock chats to the friends list" // = name of the option in skin.json
+  const CONDITION = "Dock Chats to Friends List" // = name of the option in skin.json
   const BUTTON_CLASS = "nk-dock-open"
   const HIDDEN_ATTR = "data-nk-dock-hidden"
   const SPOTLIGHT_KEY = "nevko-settings-spotlight"
@@ -20,8 +20,7 @@
   const ACTIVE_TAB = ".PagedSettingsDialog_PageListItem.Active"
   const FRIENDS_URL = "steam://settings/friends"
 
-  const RU = (document.documentElement.lang || navigator.language || "").toLowerCase().startsWith("ru")
-  const BUTTON_TEXT = RU ? "Открыть в настройках Steam" : "Open in Steam settings"
+  const BUTTON_TEXT = NEVKO_TEXT.pick ? NEVKO_TEXT.pick(NEVKO_TEXT.dockChatsButton) : NEVKO_TEXT.dockChatsButton.en
 
 
   // Millennium window: the button
@@ -46,7 +45,7 @@
       event.stopPropagation()
       try { localStorage.setItem(SPOTLIGHT_KEY, JSON.stringify({ name: "dock", at: Date.now() })) } catch { /* no storage: no flash */ }
       // The main window has no SteamClient.URL: the shared window (opener) does
-      const urls = [window, window.opener].map(win => { try { return win?.SteamClient?.URL } catch { return null } }).find(api => api?.ExecuteSteamURL)
+      const urls = [window, (window.NEVKO_SHARED || window.opener || window)].map(win => { try { return win?.SteamClient?.URL } catch { return null } }).find(api => api?.ExecuteSteamURL)
       urls?.ExecuteSteamURL(FRIENDS_URL)
     })
     toggle.after(button)
@@ -56,6 +55,7 @@
   const NOTE_ONLY = ["Save Deleted Messages"]
 
   function scanFields() {
+    if (!document.querySelector(".MillenniumDesktopSidebar")) return
     for (const field of document.querySelectorAll(`[data-condition="${CONDITION}"]`)) placeButton(field)
     for (const name of NOTE_ONLY) {
       for (const field of document.querySelectorAll(`[data-condition="${name}"]`)) {
@@ -109,17 +109,47 @@
   }
 
 
+  // Hide Steam Settings rows whose options moved into NEVKO UI's interactive Header preview
+  const HIDDEN_STEAM_SETTINGS = new Set(["start_page"])
+
+  function hideSteamSettingsRows() {
+    for (const row of document.querySelectorAll(".Field, [class*='Field_'], .PanelSectionRow")) {
+      if (row.dataset.nkSettingHidden) continue
+      const fk = Object.keys(row).find(k => k.startsWith("__reactFiber"))
+      if (!fk) continue
+      for (let f = row[fk], i = 0; f && i < 10; f = f.return, i++) {
+        const s = f.memoizedProps?.setting
+        if (s && HIDDEN_STEAM_SETTINGS.has(s)) {
+          row.dataset.nkSettingHidden = s
+          row.style.setProperty("display", "none", "important")
+          break
+        }
+      }
+    }
+  }
+
+  function rafThrottle(fn) {
+    let pending = false
+    return () => {
+      if (pending) return
+      pending = true
+      requestAnimationFrame(() => { pending = false; fn() })
+    }
+  }
+
   function start() {
     if (document.documentElement.classList.contains(SETTINGS_WINDOW)) {
       addEventListener("storage", event => { if (event.key === SPOTLIGHT_KEY && event.newValue) spotlight() })
       addEventListener("focus", spotlight)
       spotlight()
+      hideSteamSettingsRows()
+      new MutationObserver(rafThrottle(hideSteamSettingsRows)).observe(document.body, { childList: true, subtree: true })
       return
     }
     scanFields()
-    new MutationObserver(scanFields).observe(document.body, { childList: true, subtree: true })
+    new MutationObserver(rafThrottle(scanFields)).observe(document.body, { childList: true, subtree: true })
   }
 
   if (document.body) start()
   else addEventListener("DOMContentLoaded", start, { once: true })
-})()
+})

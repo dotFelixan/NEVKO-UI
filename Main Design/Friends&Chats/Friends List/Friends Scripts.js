@@ -1,6 +1,6 @@
 // Friends header: request / add friend buttons next to nickname, status menu on click, tooltips, status classes on <html>
 
-;(() => {
+;(start => window.NEVKO_TEXT ? start() : addEventListener("nevko-text", start, { once: true }))(() => { // texts: Patches/Translations/Translations.js
   "use strict"
 
   const ANCHOR = ".AvatarAndUser"
@@ -45,17 +45,7 @@
     return table[lang] ?? table[lang.split("-")[0]] ?? table.en
   }
 
-  const CHANGE_STATUS = translate({
-    en: "Change Status", ru: "Сменить статус", uk: "Змінити статус",
-    bg: "Промяна на статуса", cs: "Změnit stav", da: "Skift status",
-    nl: "Status wijzigen", fi: "Vaihda tila", fr: "Changer le statut",
-    de: "Status ändern", el: "Αλλαγή κατάστασης", hu: "Állapot módosítása",
-    it: "Cambia stato", no: "Endre status", pl: "Zmień status",
-    pt: "Alterar estado", "pt-br": "Alterar status", ro: "Schimbă starea",
-    es: "Cambiar estado", sv: "Ändra status", tr: "Durumu Değiştir",
-    vi: "Thay đổi trạng thái", id: "Ubah Status", th: "เปลี่ยนสถานะ",
-    ja: "ステータスを変更", ko: "상태 변경", "zh-cn": "更改状态", "zh-tw": "變更狀態",
-  })
+  const CHANGE_STATUS = translate(NEVKO_TEXT.changeStatus)
 
   // Plain statuses, no rich presence
   const PLAIN_STATUSES = new Set([
@@ -668,4 +658,4 @@
   document.readyState === "loading"
     ? document.addEventListener("DOMContentLoaded", init, { once: true })
     : init()
-})()
+})

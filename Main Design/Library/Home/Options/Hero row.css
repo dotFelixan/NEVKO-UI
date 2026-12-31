@@ -1,0 +1,4 @@
+/* Library home: the last game in the row of recent games, no big card */
+:root {
+	--nk-home-hero: row;
+}

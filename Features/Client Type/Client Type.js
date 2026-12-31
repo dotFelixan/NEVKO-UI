@@ -13,10 +13,10 @@
   const RETRY_EVERY = 1000 // ms, the friends store appears after login
   const MAX_TRIES = 120
 
-  const shared = window.opener
+  const shared = (window.NEVKO_SHARED || window.opener || window)
   if (!shared) return
 
-  const chosenFlags = () => FLAGS[getComputedStyle(document.documentElement).getPropertyValue("--nk-client-type").trim()] || 0
+  const chosenFlags = () => FLAGS[(window.NEVKO_OPTION?.("--nk-client-type") ?? getComputedStyle(document.documentElement).getPropertyValue("--nk-client-type").trim())] || 0
 
   // Every status message of the client gets the flags that are wanted now. The function is made in Steam's own
   // context: it must live on when this window is closed

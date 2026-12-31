@@ -1,0 +1,8 @@
+/* Hides custom mini-profile background images and animated videos */
+
+.miniprofile_container .miniprofile_background,
+.miniprofile_container .miniprofile_backgroundblur,
+.miniprofile_container .miniprofile_movie,
+.miniprofile_container video.miniprofile_movie {
+	display: none !important;
+}

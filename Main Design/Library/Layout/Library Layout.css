@@ -1,0 +1,1204 @@
+/* Library Layout */
+
+:root {
+	--nk-lib-gap: 15px;
+	--nk-lib-card: var(--secondary-background); /* follows Main Background (Backgrounds Code.css) */
+	--nk-lib-radius: var(--card-radius, 10px);
+}
+
+/* Window */
+.vkanknXlxnc- {
+	padding: 0 var(--nk-lib-gap) 8px;
+	background: var(--main-background);
+	box-sizing: border-box;
+}
+/* Right panel open: it is flat (as the friends list), its rows keep the 15px to the window edge */
+html:not(.nk-lib-right-off) .vkanknXlxnc- {
+	padding-right: 0;
+}
+
+/* Cards */
+.uht8-6ZJUF0-,
+.OnJ8dHEJeWk- {
+	background: var(--nk-lib-card) !important;
+	border-radius: var(--nk-lib-radius);
+	overflow: hidden;
+}
+.uht8-6ZJUF0- {
+	min-width: 32px;
+	/* the filters pane of the game list opens out of the card, over the middle one */
+	position: relative;
+	z-index: 3;
+	overflow: visible !important;
+}
+
+/* Dividers = gaps */
+.O6-bj2KvXcU-,
+.nk-lib-split {
+	flex: 0 0 var(--nk-lib-gap);
+	width: var(--nk-lib-gap) !important;
+	background: none !important;
+	cursor: col-resize;
+}
+.O6-bj2KvXcU-,
+.nk-lib-split {
+	position: relative;
+}
+.O6-bj2KvXcU-::after,
+.nk-lib-split::after {
+	content: "" !important;
+	display: block !important;
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	width: 4px;
+	height: 20px;
+	margin: -10px 0 0 -2px;
+	/* three dots, as in the chat */
+	background: radial-gradient(circle, var(--text-muted-color) 2px, transparent 2.5px) center / 4px 8px repeat-y;
+	opacity: .5;
+	transition: opacity .15s;
+}
+.O6-bj2KvXcU-:is(:hover, :active)::after,
+.nk-lib-split:hover::after,
+html.nk-lib-resizing .nk-lib-split::after {
+	opacity: 1;
+}
+
+/* Toggle buttons */
+.nk-lib-toggle {
+	flex: 0 0 32px;
+	width: 32px;
+	height: 32px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border: none;
+	border-radius: var(--button-radius);
+	background: var(--button-background);
+	color: var(--text-muted-color);
+	cursor: pointer;
+}
+.nk-lib-toggle:hover {
+	background: var(--button-hover-background);
+	color: var(--text-bright-color);
+}
+.nk-lib-toggle::before {
+	content: "";
+	width: 20px;
+	height: 20px;
+	background: currentColor;
+	-webkit-mask: url("../../../Patches/Icons/Gamescope/arrow-left.svg") center / contain no-repeat;
+	mask: url("../../../Patches/Icons/Gamescope/arrow-left.svg") center / contain no-repeat;
+}
+.nk-lib-toggle[data-dir="right"]::before {
+	-webkit-mask-image: url("../../../Patches/Icons/Gamescope/arrow-right.svg");
+	mask-image: url("../../../Patches/Icons/Gamescope/arrow-right.svg");
+}
+
+/* Collapsed rail */
+.nk-lib-rail {
+	display: none;
+	height: 100%;
+	padding-top: 8px;
+	justify-content: center;
+	cursor: pointer;
+}
+html.nk-lib-left-off .uht8-6ZJUF0- {
+	flex: 0 0 32px !important;
+	width: 32px !important;
+}
+html.nk-lib-left-off .uht8-6ZJUF0- > .jsz9DAW75D8-,
+html.nk-lib-left-off .O6-bj2KvXcU- {
+	display: none !important;
+}
+html.nk-lib-left-off .uht8-6ZJUF0- > .nk-lib-rail,
+html.nk-lib-right-off .nk-lib-side > .nk-lib-rail {
+	display: flex;
+}
+html.nk-lib-left-off .uht8-6ZJUF0- {
+	margin-right: var(--nk-lib-gap);
+}
+.nk-lib-rail > .nk-lib-toggle {
+	background: none;
+}
+
+/* Right panel */
+.nk-lib-side {
+	flex: 0 0 var(--nk-lib-side-width, 320px);
+	contain: size; /* content must not stretch the library */
+	width: var(--nk-lib-side-width, 320px);
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+html.nk-lib-right-off .nk-lib-side {
+	flex-basis: 48px;
+	width: 48px;
+}
+html.nk-lib-right-off .nk-lib-side > :not(.nk-lib-rail),
+html.nk-lib-right-off .nk-lib-split {
+	display: none;
+}
+html.nk-lib-right-off .nk-lib-side {
+	margin-left: var(--nk-lib-gap);
+}
+/* Collapsed right sidebar (Variant B): matched to compact left Game List rail (48px, 32px plaques, 4px gap) */
+.nk-lib-rail-right {
+	box-sizing: border-box;
+	flex-direction: column;
+	align-items: center;
+	gap: 8px;
+	padding: 8px 0 !important;
+	border-radius: var(--card-radius, 10px);
+	background: var(--secondary-background);
+	cursor: default;
+}
+.nk-lib-rail-right .nk-lib-toggle {
+	flex: none;
+	width: 32px;
+	height: 32px;
+	border-radius: var(--button-radius);
+	background: var(--button-background);
+}
+.nk-lib-rail-right .nk-lib-toggle:hover {
+	background: var(--button-hover-background);
+}
+.nk-lib-rail-sep {
+	flex: none;
+	width: 32px;
+	height: 1px;
+	background: var(--button-background);
+}
+.nk-lib-rail-friends {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 4px;
+	overflow-y: auto;
+	overflow-x: hidden;
+	width: 100%;
+	padding: 0;
+}
+.nk-lib-rail-friends::-webkit-scrollbar {
+	display: none;
+}
+.nk-lib-rail-friends:empty {
+	display: none;
+}
+.nk-lib-rail-av {
+	position: relative;
+	flex: none;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	padding: 0;
+	border: none;
+	border-radius: var(--button-radius);
+	background: var(--button-background);
+	color: var(--text-bright-color);
+	font-size: 11px;
+	font-weight: 700;
+	cursor: pointer;
+	overflow: visible;
+	transition: background-color .15s ease-out;
+}
+.nk-lib-rail-av:hover {
+	background: var(--button-hover-background);
+}
+.nk-lib-rail-av img {
+	display: block;
+	width: 22px;
+	height: 22px;
+	object-fit: cover;
+	border-radius: var(--avatar-radius, 4px);
+}
+.nk-lib-rail-dot {
+	position: absolute;
+	right: 2px;
+	bottom: 2px;
+	width: 10px;
+	height: 10px;
+	border-radius: var(--status-radius, 50%);
+	background: var(--status-playing);
+	border: 2px solid var(--secondary-background);
+	box-sizing: border-box;
+}
+.nk-lib-rail-dot.afk {
+	background: var(--status-playing-afk);
+}
+@container style(--nk-status-indicator: legacy) {
+	.nk-lib-rail-dot {
+		visibility: hidden;
+	}
+	.nk-lib-rail-av img {
+		outline: 1px solid var(--status-playing);
+		outline-offset: 0;
+	}
+	.nk-lib-rail-av.afk img,
+	.nk-lib-rail-av:has(.nk-lib-rail-dot.afk) img {
+		outline: 1px dashed var(--status-playing-afk);
+	}
+	.nk-lib-rail-av:not(:has(img)) {
+		outline: 1px solid var(--status-playing);
+		outline-offset: -1px;
+	}
+	.nk-lib-rail-av.afk:not(:has(img)),
+	.nk-lib-rail-av:has(.nk-lib-rail-dot.afk):not(:has(img)) {
+		outline: 1px dashed var(--status-playing-afk);
+	}
+}
+@container style(--nk-status-indicator: modern) {
+	.nk-lib-rail-dot {
+		visibility: visible;
+	}
+	.nk-lib-rail-av img,
+	.nk-lib-rail-av:not(:has(img)) {
+		outline: none;
+	}
+}
+.nk-lib-rail-more {
+	flex: none;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 24px;
+	padding: 0 4px;
+	border: none;
+	border-radius: var(--button-radius);
+	background: var(--button-background);
+	color: var(--text-muted-color);
+	font-size: 11px;
+	font-weight: 700;
+	cursor: pointer;
+	transition: background-color .15s ease-out, color .15s ease-out;
+}
+.nk-lib-rail-more:hover {
+	background: var(--button-hover-background);
+	color: var(--text-bright-color);
+}
+.nk-lib-rail-bottom {
+	margin-top: auto;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 8px;
+}
+.nk-lib-rail-news {
+	flex: none;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	padding: 0;
+	border: none;
+	border-radius: var(--button-radius);
+	background: var(--button-background);
+	color: var(--text-muted-color);
+	cursor: pointer;
+	transition: background-color .15s ease-out, color .15s ease-out;
+}
+.nk-lib-rail-news:hover {
+	background: var(--button-hover-background);
+	color: var(--text-bright-color);
+}
+.nk-lib-rail-news::before {
+	content: "";
+	width: 15px;
+	height: 15px;
+	background: currentColor;
+	-webkit-mask: url("../../../Patches/Icons/Steam/StoreNews.svg") center / contain no-repeat;
+	mask: url("../../../Patches/Icons/Steam/StoreNews.svg") center / contain no-repeat;
+}
+html.nk-lib-resizing,
+html.nk-lib-resizing * {
+	cursor: col-resize !important;
+	user-select: none !important;
+}
+
+/* Tabs */
+.nk-lib-tabs {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 0 var(--nk-lib-gap) 0 0;
+	padding: 8px;
+	border-radius: var(--nk-lib-radius) var(--nk-lib-radius) 0 0;
+	background: var(--nk-lib-card);
+}
+.nk-lib-tabs::after {
+	content: "";
+	flex: 0 0 100%;
+	height: 1px;
+	background: var(--button-background);
+}
+.nk-lib-tab {
+	flex: 1;
+	height: 32px;
+	border: none;
+	border-radius: var(--button-radius);
+	background: var(--button-background);
+	color: var(--text-muted-color);
+	font: inherit;
+	font-size: 14px;
+	font-weight: 700;
+	cursor: pointer;
+}
+.nk-lib-tab:hover {
+	background: var(--button-hover-background);
+	color: var(--text-bright-color);
+}
+.nk-lib-tab.active {
+	background: var(--SystemAccentColor-Transparent);
+	color: var(--SystemAccentColor);
+}
+.nk-lib-tab.active:hover {
+	background: var(--SystemAccentColor-Transparent-Alt);
+	color: var(--SystemAccentColor);
+}
+.nk-lib-body {
+	flex: 1;
+	min-height: 0;
+	overflow-y: auto;
+	padding: 0 var(--nk-lib-gap) 8px 0;
+}
+
+/* Panes */
+.nk-lib-pane {
+	display: none;
+}
+.nk-lib-body[data-tab="news"] > [data-pane="news"],
+.nk-lib-body[data-tab="friends"] > [data-pane="friends"] {
+	display: block;
+}
+.nk-lib-pane[data-pane="news"]:empty::before {
+	content: attr(data-empty);
+	display: block;
+}
+.nk-lib-pane[data-pane="news"]:empty::before,
+.nk-lib-empty {
+	padding: 24px 8px;
+	text-align: center;
+	color: var(--text-muted-color);
+	font-size: 13px;
+}
+
+/* News: carousel as a vertical list */
+.nk-lib-pane ._17uEBe5Ri8TMsnfELvs8-N {
+	height: auto !important;
+	overflow: visible !important;
+	padding: 0 !important;
+}
+.nk-lib-pane .PageableContainer {
+	display: flex !important;
+	flex-direction: column !important;
+	width: auto !important;
+	height: auto !important;
+	margin: 0 !important;
+	padding: 0 !important;
+}
+.nk-lib-pane .HeaderPageControls {
+	order: 99 !important;
+	position: sticky !important;
+	bottom: 0 !important;
+	z-index: 4 !important;
+	display: flex !important;
+	flex-direction: column !important;
+	align-items: stretch !important;
+	justify-content: center !important;
+	gap: 8px !important;
+	margin: 0 -8px !important;
+	padding: 8px !important;
+	background: var(--nk-lib-card) !important;
+	border-top: none !important;
+}
+.nk-lib-pane .HeaderPageControls::before {
+	content: "";
+	flex: none;
+	height: 1px;
+	width: 100%;
+	background: var(--button-background);
+}
+.nk-lib-pane .HeaderPageControls > :not(:has(.SettingsButton)):not(.SettingsButton) {
+	display: none !important;
+}
+.nk-lib-pane .HeaderPageControls > :has(.SettingsButton) {
+	width: 100% !important;
+	margin: 0 !important;
+	padding: 0 !important;
+}
+.nk-lib-pane .HeaderPageControls .SettingsButton {
+	display: flex !important;
+	align-items: center !important;
+	justify-content: center !important;
+	gap: 8px !important;
+	width: 100% !important;
+	height: 32px !important;
+	padding: 0 12px !important;
+	margin: 0 !important;
+	box-sizing: border-box !important;
+	border-radius: var(--button-radius) !important;
+	background: var(--button-background) !important;
+	color: var(--text-muted-color) !important;
+	font-size: 12px !important;
+	font-weight: 700 !important;
+	cursor: pointer !important;
+	transition: background-color .15s ease-out, color .15s ease-out !important;
+}
+.nk-lib-pane .HeaderPageControls .SettingsButton:hover {
+	background: var(--button-hover-background) !important;
+	color: var(--text-bright-color) !important;
+}
+.nk-lib-pane .HeaderPageControls .SettingsButton > svg {
+	display: none !important;
+}
+.nk-lib-pane .HeaderPageControls .SettingsButton::before {
+	content: "";
+	flex: none;
+	width: 15px;
+	height: 15px;
+	background: currentColor;
+	-webkit-mask: url("../../../Patches/Icons/Steam Export/Big Picture/Settings.svg") center / contain no-repeat;
+	mask: url("../../../Patches/Icons/Steam Export/Big Picture/Settings.svg") center / contain no-repeat;
+}
+.nk-lib-pane .HeaderPageControls .SettingsButton[data-nk-label]::after {
+	content: attr(data-nk-label);
+}
+.nk-lib-pane .BoxCarousel {
+	width: auto !important;
+	height: auto !important;
+	overflow: visible !important;
+}
+.nk-lib-pane .BoxCarouselContents {
+	flex-direction: column !important;
+	gap: 15px;
+	width: auto !important;
+	transform: none !important;
+	overflow: visible !important; /* Steam pages it with scrollLeft */
+	-webkit-mask-image: none !important; /* edge fade of the carousel */
+	margin: 0 !important;
+	padding: 0 !important;
+}
+
+.nk-lib-body::-webkit-scrollbar {
+	width: 0;
+}
+
+
+/* News card: date plaque, image, title, summary, game */
+.nk-lib-pane {
+	--nk-news-bg: var(--plaque-background); /* as the plaques of the friends list */
+}
+.nk-lib-pane :is(._17uEBe5Ri8TMsnfELvs8-N, .PageableContainer, .BoxCarousel, .BoxCarouselContents) {
+	background: none !important;
+	box-shadow: none !important;
+}
+.nk-lib-pane .BoxCarouselContents {
+	gap: 4px !important;
+}
+.nk-lib-pane .PartnerEventRowCapsule {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 6px;
+	flex: none !important;
+	width: 100% !important;
+	height: auto !important;
+	margin: 0 !important;
+	padding: 8px 8px 10px;
+	box-sizing: border-box;
+	border-radius: var(--nk-lib-radius);
+	background: var(--nk-news-bg) !important;
+	text-align: center;
+	cursor: pointer;
+}
+.nk-lib-pane :is(.EventTime, .EventSummaryType, .EventOptions) {
+	display: none !important;
+}
+.nk-lib-pane .PartnerEventRowCapsule_Container,
+.nk-lib-pane .EventSummaryContainer {
+	display: contents !important;
+}
+.nk-lib-pane .PartnerEventRowCapsule_MainImageContainer {
+	position: relative;
+	order: 1;
+	width: 100% !important;
+	height: auto !important;
+	border-radius: var(--button-radius);
+	overflow: hidden;
+}
+.nk-lib-pane .PartnerEventRowCapsule_Container,
+.nk-lib-pane .PartnerEventRowCapsule_Container:hover {
+	--news-row-image-transform: none !important;
+	--news-row-image-filter: none !important;
+	--news-row-image-opacity: 1 !important;
+	--news-row-summary-bg: transparent !important;
+}
+.nk-lib-pane .PartnerEventRowCapsule_MainImage {
+	display: block;
+	width: 100% !important;
+	height: auto !important;
+	aspect-ratio: 280 / 158;
+	object-fit: cover;
+	transform: none !important;
+	filter: none !important;
+	opacity: 1 !important;
+}
+/* Hide Steam's hover three-dots button (right-click provides the same menu) */
+.nk-lib-pane .elUsDdX4Q6k- {
+	display: none !important;
+}
+.nk-lib-pane .PartnerEventRowCapsule_TextCtn {
+	order: 2;
+	width: 100%;
+	height: auto !important;
+}
+.nk-lib-pane .Event_Title,
+.nk-lib-pane .PartnerEventRowCapsule_TextTitle {
+	width: 100% !important;
+	margin: 0 !important;
+	color: var(--text-bright-color);
+	font-size: 14px;
+	line-height: 18px;
+	text-align: center;
+	-webkit-line-clamp: 2;
+}
+.nk-lib-pane .EventSummaryText {
+	order: 3;
+	display: -webkit-box !important;
+	-webkit-line-clamp: 2 !important;
+	max-height: none !important;
+	min-height: 32px;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+	width: 100% !important;
+	height: auto !important;
+	margin: 0 !important;
+	transform: none !important;
+	opacity: 1 !important;
+	filter: none !important; /* Steam blurs it until hover */
+	color: var(--text-muted-color);
+	font-size: 12px;
+	line-height: 16px;
+}
+/* Timed event date range (Variant B: flat accent pill below description) */
+.nk-lib-pane .EventTimeSpan {
+	position: static !important;
+	order: 4 !important;
+	display: block !important;
+	width: 100% !important;
+	box-sizing: border-box !important;
+	margin: 4px 0 0 !important;
+	padding: 5px 8px !important;
+	border: none !important;
+	border-radius: var(--button-radius) !important;
+	background: var(--SystemAccentColor-Transparent) !important;
+	color: var(--SystemAccentColor) !important;
+	font-size: 11px !important;
+	font-weight: 700 !important;
+	line-height: 14px !important;
+	text-align: center !important;
+	transform: none !important;
+	opacity: 1 !important;
+}
+.nk-lib-pane .EventTimeSpan * {
+	color: inherit !important;
+	background: transparent !important;
+	font-size: inherit !important;
+	font-weight: inherit !important;
+	line-height: inherit !important;
+}
+/* Game: a plaque of the card's color cut into the bottom of the image */
+.nk-lib-pane .PartnerEventRowCapsule {
+	container-type: inline-size;
+}
+.nk-lib-pane .PartnerEventRowCapsule_TextCtn ~ * {
+	position: absolute;
+	top: calc(10px + 100cqw * 158 / 280); /* bottom of the image: padding + its height, seated flush */
+	left: 50%;
+	z-index: 1;
+	max-width: calc(100cqw - 24px);
+	margin: 0 !important;
+	transform: translate(-50%, -100%);
+}
+.nk-lib-pane .GameIconAndName {
+	display: flex !important;
+	align-items: center !important;
+	gap: 6px !important;
+	max-width: calc(100cqw - 24px) !important;
+	margin: 0 !important;
+	padding: 4px 10px 3px !important;
+	box-sizing: border-box !important;
+	border-radius: var(--button-radius) var(--button-radius) 0 0 !important;
+	background: var(--nk-news-bg) !important;
+	color: var(--text-muted-color) !important;
+	--news-game-name-color: var(--text-muted-color) !important;
+	--news-game-icon-filter: none !important;
+	font-size: 12px !important;
+	font-weight: 700 !important;
+	line-height: 16px !important;
+	transform: translate(-50%, -100%) !important;
+	transition: color .15s ease-out !important;
+}
+.nk-lib-pane .GameIconAndName > :last-child {
+	min-width: 0;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+.nk-lib-pane .GameIconAndName:hover {
+	color: var(--text-bright-color) !important;
+	--news-game-name-color: var(--text-bright-color) !important;
+	--news-game-icon-filter: none !important;
+	background: var(--nk-news-bg) !important;
+	background-color: var(--nk-news-bg) !important;
+	transform: translate(-50%, -100%) !important;
+}
+.nk-lib-pane .GameIconAndName * {
+	background-color: transparent !important;
+	font-size: 12px !important;
+	line-height: 16px !important;
+	filter: none !important;
+}
+.nk-lib-pane .GameIconAndName img {
+	flex-shrink: 0;
+	width: 16px !important;
+	height: 16px !important;
+	border-radius: 3px;
+}
+
+/* Date: a plaque of the card's color cut into the top of the image */
+.nk-news-date {
+	position: absolute;
+	top: 8px;
+	left: 50%;
+	z-index: 1;
+	padding: 2px 10px 4px;
+	transform: translateX(-50%);
+	border-radius: 0 0 var(--button-radius) var(--button-radius);
+	background: var(--nk-news-bg);
+	color: var(--text-muted-color);
+	font-size: 12px;
+	font-weight: 700;
+	white-space: nowrap;
+	pointer-events: none;
+}
+
+/* Friends in game: as in the friends list (Friends List.css) */
+/* Group header: "In Game · 5", chevron on the right */
+.nk-lib-group-head,
+.nk-lib-game-head {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	height: 28px;
+	color: var(--text-muted-color);
+	font-size: 13px;
+	font-weight: 700;
+	cursor: pointer;
+}
+.nk-lib-group-head::after,
+.nk-lib-game-head::after {
+	content: "";
+	flex-shrink: 0;
+	width: 16px;
+	height: 16px;
+	margin-left: auto;
+	background-color: var(--text-muted-color);
+	-webkit-mask: url("../../../Patches/Icons/Gamescope/arrow-up.svg") center / contain no-repeat;
+	transition: background-color .1s ease-in-out, transform .2s ease-out;
+}
+.nk-lib-group-head:hover::after,
+.nk-lib-game-head:hover::after {
+	background-color: var(--text-bright-color);
+}
+.nk-lib-group-head.collapsed::after,
+.nk-lib-game-head.collapsed::after {
+	transform: rotate(180deg);
+}
+.nk-lib-group-name {
+	min-width: 0;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+.nk-lib-count {
+	flex-shrink: 0;
+	color: var(--text-muted-color);
+}
+
+/* Game card: friends in the same game on one plaque */
+.nk-lib-game {
+	margin-bottom: 4px; /* a list: 4px, as the game list */
+	padding: 2px 0 4px;
+	border-radius: var(--button-radius);
+	background: var(--plaque-background);
+}
+.nk-lib-game-head {
+	height: 34px;
+	padding: 0 10px;
+	color: var(--status-playing);
+}
+.nk-lib-game-head > img {
+	flex-shrink: 0;
+	width: 20px;
+	height: 20px;
+	border-radius: 4px;
+}
+
+/* Friend plaque */
+.nk-lib-friend {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-height: 52px;
+	margin-bottom: 4px;
+	padding: 8px 12px 8px 8px;
+	box-sizing: border-box;
+	border-radius: var(--button-radius);
+	background: var(--plaque-background);
+	cursor: default;
+	transition: background-color .15s ease-out;
+}
+.nk-lib-game > .nk-lib-friend {
+	min-height: 48px;
+	margin: 0 4px;
+	padding: 6px 8px 6px 6px;
+	background: transparent;
+}
+.nk-lib-friend:hover {
+	background: var(--status-playing-tint);
+}
+.nk-lib-friend.away:hover {
+	background: var(--status-playing-afk-tint);
+}
+.nk-lib-friend .avatarHolder {
+	position: relative;
+	flex: 0 0 36px;
+	width: 36px;
+	height: 36px;
+	cursor: pointer;
+}
+.nk-lib-friend .avatarHolder > .avatarStatus {
+	position: absolute !important;
+	inset: auto 0 0 auto !important;
+	z-index: 2;
+	width: 10px !important;
+	height: 10px !important;
+	margin: 0 !important;
+	transform: none !important;
+	border-radius: var(--status-radius);
+	outline: solid 2px var(--main-background);
+}
+.nk-lib-friend .avatarHolder .avatar {
+	width: 36px;
+	height: 36px;
+}
+/* Follow Legacy / Modern Status Indicator without depending on Steam's hashed classes */
+@container style(--nk-status-indicator: legacy) {
+	.nk-lib-friend .avatarHolder > .avatarStatus {
+		visibility: hidden !important;
+	}
+	.nk-lib-friend .avatarHolder .avatar {
+		outline: 1px solid var(--status-playing);
+		outline-offset: 0;
+	}
+	.nk-lib-friend.away .avatarHolder .avatar,
+	.nk-lib-friend.awayOrSnooze .avatarHolder .avatar {
+		outline: 1px dashed var(--status-playing-afk);
+	}
+	.nk-lib-friend .avatarHolder:has(> .nk-lib-avatar-frame) .avatar {
+		outline: unset !important;
+	}
+}
+@container style(--nk-status-indicator: modern) {
+	.nk-lib-friend .avatarHolder > .avatarStatus {
+		visibility: visible !important;
+		background: var(--status-playing) !important;
+	}
+	.nk-lib-friend.away .avatarHolder > .avatarStatus,
+	.nk-lib-friend.awayOrSnooze .avatarHolder > .avatarStatus {
+		background: var(--status-playing-afk) !important;
+	}
+	.nk-lib-friend .avatarHolder .avatar {
+		outline: unset !important;
+	}
+}
+.nk-lib-friend .avatarHolder > .nk-lib-avatar-frame {
+	position: absolute;
+	inset: -11%;
+	width: 122%;
+	height: 122%;
+	pointer-events: none;
+	z-index: 1;
+}
+.nk-lib-friend .avatarHolder > .nk-lib-avatar-frame > .avatarFrameImg {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+}
+.nk-lib-friend-text {
+	flex: 1;
+	min-width: 0;
+}
+.nk-lib-friend-name,
+.nk-lib-friend-status {
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+.nk-lib-friend-name {
+	color: var(--status-playing);
+	font-size: 13px;
+	font-weight: 700;
+	line-height: 19px;
+}
+.nk-lib-friend.away .nk-lib-friend-name {
+	color: var(--status-playing-afk, var(--status-playing));
+}
+.nk-lib-friend-status {
+	color: var(--status-playing);
+	font-size: 12px;
+	line-height: 16px;
+}
+
+/* Chat button */
+.nk-lib-chat {
+	flex: 0 0 32px;
+	width: 32px;
+	height: 32px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border: none;
+	border-radius: var(--button-radius);
+	background: var(--button-background);
+	cursor: pointer;
+}
+.nk-lib-chat::before {
+	content: "";
+	width: 16px;
+	height: 16px;
+	background-color: var(--text-muted-color);
+	-webkit-mask: url("../../../Patches/Icons/Steam/ChatBubble.svg") center / contain no-repeat;
+	transition: background-color .1s ease-in-out;
+}
+.nk-lib-chat:hover::before {
+	background-color: var(--text-bright-color);
+}
+
+/* Divider dragged past the minimum: the panel fades, it folds on release */
+._9sPoVBFyE_vE87mnZJ5aB,
+.nk-lib-side {
+	transition: opacity .15s ease-out;
+}
+.nk-lib-closing {
+	opacity: .4;
+}
+
+/* Hover: smooth both ways, as the rest of the theme */
+:is(.nk-lib-tab, .nk-lib-toggle, .nk-lib-chat) {
+	transition: background-color .15s ease-out, color .15s ease-out;
+}
+
+/* Game list: Steam's gradient inside the card off, the card's color (Secondary Background) shows */
+._3x1HklzyDs4TEjACrRO2tB {
+	background: var(--nk-lib-card) !important;
+}
+
+/* Right panel: the lists (news, friends) joined with the tabs on one card, as the game list */
+.nk-lib-body {
+	margin: 0 var(--nk-lib-gap) 0 0;
+	padding: 0 8px !important;
+	border-radius: 0 0 var(--nk-lib-radius) var(--nk-lib-radius);
+	background: var(--nk-lib-card);
+}
+.nk-lib-body > .nk-lib-pane {
+	padding: 0;
+}
+/* Game list: the inner container has the card's color too - its corners follow the card */
+._3x1HklzyDs4TEjACrRO2tB {
+	border-radius: var(--nk-lib-radius);
+}
+/* Game icon in the plaque: Steam's 20px box with a 16px picture at its top - match .GameIcon directly so hover tooltip node doesn't shift it to :nth-child(2) */
+.nk-lib-pane .GameIconAndName > .GameIcon {
+	flex: none !important;
+	width: 16px !important;
+	height: 16px !important;
+	margin: 0 !important;
+}
+.nk-lib-pane .GameIconAndName > .GameIcon img {
+	position: static !important;
+}
+.nk-lib-pane .GameIconAndName > .HoverPositionOuter {
+	position: absolute !important;
+	pointer-events: none !important;
+	width: 0 !important;
+	height: 0 !important;
+	padding: 0 !important;
+	margin: 0 !important;
+}
+.nk-lib-pane .GameIconAndName > :last-child {
+	line-height: 18px;
+}
+
+/* Option "Library Side Panel": one tab only - the other is not shown (Library Layout.js opens the one left) */
+html[data-nk-side-tabs="news"] .nk-lib-tab[data-tab="friends"],
+html[data-nk-side-tabs="friends"] .nk-lib-tab[data-tab="news"] {
+	display: none;
+}
+/* No panel: the middle card reaches the window side */
+html[data-nk-side-tabs="none"] ._3xRRJfD2xy95i9NhJxLTp0.Container {
+	padding-right: var(--nk-lib-gap) !important;
+}
+
+/* What's New lives only in the right panel: with the panel off (option) or without the What's New tab it is not */
+/* shown on the home page either */
+._17uEBe5Ri8TMsnfELvs8-N:not(.nk-lib-pane *) {
+	display: none !important;
+}
+
+/* Friends tab: filter buttons (icons, names in the tooltip) and the search in one row (Library Layout.js) */
+.nk-lib-friends-bar {
+	position: relative;
+	display: flex;
+	gap: 8px;
+	margin-bottom: 8px;
+}
+.nk-lib-friends-chips {
+	display: flex;
+	gap: 8px;
+}
+.nk-lib-friends-chip {
+	flex: none;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	padding: 0;
+	border: none;
+	border-radius: var(--button-radius);
+	background: var(--plaque-background);
+	color: var(--text-muted-color);
+	cursor: pointer;
+	transition: background-color .15s ease-out, color .15s ease-out;
+}
+.nk-lib-friends-chip:hover {
+	background: var(--button-hover-background);
+	color: var(--text-bright-color);
+}
+.nk-lib-friends-chip.active {
+	background: var(--SystemAccentColor-Transparent-Alt2);
+	color: var(--SystemAccentColor);
+}
+.nk-lib-friends-chip.active:hover {
+	background: var(--SystemAccentColor-Transparent);
+	color: var(--SystemAccentColor);
+}
+.nk-lib-friends-chip::before {
+	content: "";
+	width: 16px;
+	height: 16px;
+	background: currentColor;
+	-webkit-mask: url("../../../Patches/Icons/Steam Export/Big Picture/Friends.svg") center / contain no-repeat;
+}
+.nk-lib-friends-chip[data-filter="myGames"]::before {
+	-webkit-mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Games.svg");
+}
+.nk-lib-friends-chip[data-filter="joinable"]::before {
+	-webkit-mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Coop.svg");
+}
+.nk-lib-friends-search {
+	flex: 1;
+	min-width: 0;
+	height: 32px;
+	padding: 0 34px 0 14px;
+	box-sizing: border-box;
+	border: none;
+	border-radius: 16px;
+	outline: none;
+	background: var(--plaque-background);
+	color: var(--text-bright-color);
+	font: inherit;
+	font-size: 13px;
+}
+.nk-lib-friends-search::placeholder {
+	color: var(--text-muted-color);
+}
+/* Magnifier on the right of the search */
+.nk-lib-friends-bar::after {
+	content: "";
+	position: absolute;
+	top: 8px;
+	right: 12px;
+	width: 16px;
+	height: 16px;
+	background: var(--text-muted-color);
+	-webkit-mask: url("../../../Patches/Icons/Steam Export/Big Picture/Search.svg") center / contain no-repeat;
+	pointer-events: none;
+}
+/* Tooltip of the filter buttons, as Steam's */
+#nk-side-tip {
+	position: fixed;
+	z-index: 1000;
+	padding: 6px 8px;
+	border-radius: 2px;
+	background-color: var(--tooltip-background);
+	box-shadow: 1px 1px 8px var(--tooltip-shadow), 2px 2px 16px 1px var(--tooltip-shadow);
+	color: var(--tooltip-text);
+	font-size: 13px;
+	white-space: nowrap;
+	pointer-events: none;
+	opacity: 0;
+	transition: opacity .15s;
+}
+#nk-side-tip[data-shown] {
+	opacity: 1;
+}
+
+/* News skeleton while Steam starts (Library Layout.js): cards of the size of the real ones */
+.nk-news-skeleton {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+.nk-news-skeleton-card {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 8px 8px 10px;
+	border-radius: var(--nk-lib-radius);
+	background: var(--plaque-background);
+}
+.nk-news-skeleton-art {
+	aspect-ratio: 16 / 9;
+}
+.nk-news-skeleton-line {
+	height: 12px;
+	margin: 0 12px;
+	border-radius: 6px;
+}
+.nk-news-skeleton-art + .nk-news-skeleton-line {
+	height: 16px;
+	margin-top: 4px;
+}
+.nk-news-skeleton-short {
+	width: 50%;
+	align-self: center;
+}
+
+/* Friends skeleton while Steam starts (Library Layout.js): game cards with their friends, real sizes */
+.nk-friends-skeleton-head {
+	width: 55%;
+	height: 14px;
+	margin: 10px;
+	border-radius: 7px;
+}
+.nk-friends-skeleton-row {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-height: 52px;
+	margin-bottom: 4px;
+	padding: 8px 12px 8px 8px;
+	box-sizing: border-box;
+	border-radius: var(--button-radius);
+	background: var(--plaque-background);
+}
+.nk-friends-skeleton-avatar {
+	flex: none;
+	width: 36px;
+	height: 36px;
+	border-radius: var(--avatar-radius, 50%);
+}
+.nk-friends-skeleton-line {
+	width: 60%;
+	height: 12px;
+	border-radius: 6px;
+}
+
+/* Game list: its width in px (Library Layout.js), the same at any window size; while Steam's divider is dragged
+   Steam's own width; folded: the rail (32px) */
+html.nk-lib-left-px:not(.nk-lib-left-off) ._3xRRJfD2xy95i9NhJxLTp0:not(._2ZP8eOoQ1-pME4-pF91qSt) > ._9sPoVBFyE_vE87mnZJ5aB {
+	width: min(var(--nk-lib-left-width), 50%) !important;
+}
+html.nk-lib-left-px:not(.nk-lib-left-off) .vkanknXlxnc-:not(.IsResizingLeftList) > .uht8-6ZJUF0- {
+	width: min(var(--nk-lib-left-width), 50%) !important;
+	flex: 0 0 min(var(--nk-lib-left-width), 50%) !important;
+}
+
+/* Library columns (consolidated from Release Library.css) */
+.vkanknXlxnc- {
+	display: flex !important;
+	flex-direction: row !important;
+}
+.vkanknXlxnc- > .uht8-6ZJUF0- {
+	display: flex !important;
+	flex-direction: column !important;
+	align-items: stretch !important;
+}
+.uht8-6ZJUF0- > .jsz9DAW75D8- {
+	display: grid !important;
+	flex: 0 0 auto !important;
+	width: 100% !important;
+	min-width: 0 !important;
+}
+.uht8-6ZJUF0- > .nk-gl {
+	display: block !important;
+	flex: 1 1 auto !important;
+	width: 100% !important;
+	min-width: 0 !important;
+	margin: 0 !important;
+}
+.uht8-6ZJUF0- > .nk-gl .nk-gl-scroll {
+	width: 100% !important;
+}
+.uht8-6ZJUF0- .nk-gl {
+	position: relative !important;
+	z-index: 4 !important;
+	pointer-events: auto !important;
+}
+.uht8-6ZJUF0- .nk-gl-scroll {
+	pointer-events: auto !important;
+}
+
+/* Swapped side panels: Game List on the right, Side Panel on the left (synced with Library Home preview) */
+html.nk-lib-swapped .vkanknXlxnc- {
+	flex-direction: row-reverse !important;
+	padding: 0 var(--nk-lib-gap) 8px 0 !important;
+}
+html.nk-lib-swapped[data-nk-side-tabs="none"] .vkanknXlxnc-,
+html.nk-lib-swapped.nk-lib-right-off .vkanknXlxnc- {
+	padding: 0 var(--nk-lib-gap) 8px !important;
+}
+html.nk-lib-swapped.nk-lib-left-off .uht8-6ZJUF0- {
+	margin-right: 0 !important;
+	margin-left: var(--nk-lib-gap) !important;
+}
+html.nk-lib-swapped .nk-lib-tabs,
+html.nk-lib-swapped .nk-lib-body {
+	margin: 0 0 0 var(--nk-lib-gap) !important;
+}
+html.nk-lib-swapped.nk-lib-right-off .nk-lib-side {
+	margin-left: 0 !important;
+	margin-right: var(--nk-lib-gap) !important;
+}
+html.nk-lib-swapped .nk-lib-toggle::before {
+	-webkit-mask-image: url("../../../Patches/Icons/Gamescope/arrow-right.svg");
+	mask-image: url("../../../Patches/Icons/Gamescope/arrow-right.svg");
+}
+html.nk-lib-swapped .nk-lib-toggle[data-dir="right"]::before {
+	-webkit-mask-image: url("../../../Patches/Icons/Gamescope/arrow-left.svg");
+	mask-image: url("../../../Patches/Icons/Gamescope/arrow-left.svg");
+}
+/* Skip expensive hover/hit-testing inside center panel while dragging a divider */
+html.nk-lib-resizing .OnJ8dHEJeWk- {
+	pointer-events: none !important;
+}

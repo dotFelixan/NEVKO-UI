@@ -2,7 +2,7 @@
 // Time from friendStore (client), else from Steam text
 // 12/24h detected from page clock, else locale
 
-;(() => {
+;(start => window.NEVKO_TEXT ? start() : addEventListener("nevko-text", start, { once: true }))(() => { // texts: Patches/Translations/Translations.js
   "use strict"
 
   const IS_WEB = /(^|\.)(steampowered|steamcommunity)\.com$/.test(location.hostname)
@@ -30,46 +30,14 @@
   const LOCALE = detectLocale()
   const pick = table => table[LOCALE] ?? table[LOCALE.split("-")[0]] ?? table.en
 
-  const PREFIX = pick({
-    ru: "Был(а) в сети:", uk: "Був(ла) в мережі:", bg: "Бил(а) онлайн:",
-    en: "Last seen:", de: "Zuletzt gesehen:", fr: "Vu(e) le :",
-    es: "Visto(a) el:", pt: "Visto(a) em:", it: "Visto(a) il:",
-    nl: "Laatst gezien:", pl: "Ostatnio widziany(a):", cs: "Naposledy viděn(a):",
-    sk: "Naposledy videný(á):", hu: "Utoljára látva:", ro: "Văzut(ă) ultima dată:",
-    hr: "Zadnji put viđen(a):", da: "Sidst set:", fi: "Nähty viimeksi:",
-    sv: "Senast sedd:", no: "Sist sett:", el: "Τελευταία εμφάνιση:",
-    ar: "آخر ظهور:", tr: "Son görülme:", th: "เห็นล่าสุด:",
-    vi: "Lần cuối thấy:", id: "Terakhir dilihat:", ja: "最終確認:",
-    ko: "마지막으로 본 시간:", zh: "最后上线时间：", "zh-Hant": "最後上線：",
-  })
+  const PREFIX = pick(NEVKO_TEXT.lastSeenPrefix)
 
   // Word between date and time
-  const AT = pick({
-    ru: "в", uk: "о", bg: "в", en: "at", de: "um", fr: "à", es: "a las",
-    pt: "às", it: "alle", nl: "om", pl: "o", cs: "v", sk: "o", hu: "",
-    ro: "la", hr: "u", da: "kl.", fi: "klo", sv: "kl.", no: "kl.", el: "στις",
-    ar: "في", tr: "saat", th: "", vi: "lúc", id: "pukul", ja: "", ko: "", zh: "",
-  })
+  const AT = pick(NEVKO_TEXT.lastSeenAt)
 
-  const TODAY = pick({
-    ru: "Сегодня в", uk: "Сьогодні о", bg: "Днес в", en: "Today at", de: "Heute um",
-    fr: "Aujourd'hui à", es: "Hoy a las", pt: "Hoje às", it: "Oggi alle",
-    nl: "Vandaag om", pl: "Dzisiaj o", cs: "Dnes v", sk: "Dnes o", hu: "Ma",
-    ro: "Astăzi la", hr: "Danas u", da: "I dag kl.", fi: "Tänään klo",
-    sv: "Idag kl.", no: "I dag kl.", el: "Σήμερα στις", ar: "اليوم في",
-    tr: "Bugün saat", th: "วันนี้", vi: "Hôm nay lúc", id: "Hari ini pukul",
-    ja: "今日", ko: "오늘", zh: "今天",
-  })
+  const TODAY = pick(NEVKO_TEXT.lastSeenToday)
 
-  const YESTERDAY = pick({
-    ru: "Вчера в", uk: "Учора о", bg: "Вчера в", en: "Yesterday at", de: "Gestern um",
-    fr: "Hier à", es: "Ayer a las", pt: "Ontem às", it: "Ieri alle",
-    nl: "Gisteren om", pl: "Wczoraj o", cs: "Včera v", sk: "Včera o", hu: "Tegnap",
-    ro: "Ieri la", hr: "Jučer u", da: "I går kl.", fi: "Eilen klo",
-    sv: "Igår kl.", no: "I går kl.", el: "Χθες στις", ar: "أمس في",
-    tr: "Dün saat", th: "เมื่อวาน", vi: "Hôm qua lúc", id: "Kemarin pukul",
-    ja: "昨日", ko: "어제", zh: "昨天",
-  })
+  const YESTERDAY = pick(NEVKO_TEXT.lastSeenYesterday)
 
 
   // Parse Steam Text
@@ -142,7 +110,15 @@
     }
   }
 
-  let use24h = isLocale24h()
+  let use24h = window.__nkTimeFormat === "24h" ? true : window.__nkTimeFormat === "12h" ? false : isLocale24h()
+  window.addEventListener("nevko-time-format", e => {
+    const mode = e?.detail || window.__nkTimeFormat
+    if (mode === "24h" || mode === "12h") {
+      use24h = mode === "24h"
+      if (clock.timer) clearInterval(clock.timer)
+      reformatAll()
+    }
+  })
 
   // Element with only time | 3 same hits in a row, 1 min timeout -> locale
   const H24_TIME = /^(1[3-9]|2[0-3]):[0-5]\d$/
@@ -254,7 +230,7 @@
     lastSeenByAvatar = new Map()
 
     try {
-      for (const { persona } of window.opener?.friendStore?.allFriends || []) {
+      for (const { persona } of (window.NEVKO_SHARED || window.opener || window)?.friendStore?.allFriends || []) {
         const hash = persona?.m_strAvatarHash ?? persona?.avatarHash
         if (hash && typeof persona.m_rtLastSeenOnline === "number") {
           lastSeenByAvatar.set(hash.toLowerCase(), persona)
@@ -470,6 +446,10 @@
     watchDocuments()
     setInterval(watchDocuments, 1000)
 
+    if (window.__nkTimeFormat === "24h" || window.__nkTimeFormat === "12h") {
+      use24h = window.__nkTimeFormat === "24h"
+      return
+    }
     const found = sampleClockFormat()
     if (found !== null) use24h = found
     clock.timer = setInterval(detectClockFormat, 3000)
@@ -478,4 +458,4 @@
   document.readyState === "loading"
     ? document.addEventListener("DOMContentLoaded", init, { once: true })
     : init()
-})()
+})

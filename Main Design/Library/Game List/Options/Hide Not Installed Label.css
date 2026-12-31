@@ -1,0 +1,4 @@
+/* Game list: no "Not installed" label (Game List.js reads the marker) */
+:root {
+	--nk-gl-off-label: hide;
+}

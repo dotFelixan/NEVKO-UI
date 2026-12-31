@@ -1,0 +1,14 @@
+/* Game page links: icons only, the name in the tooltip (Game Page.js). A link with no known icon keeps its name */
+/* html: stronger than the hidden icon of Game Page.css, which Millennium loads after this file */
+html .DgVQapkBmhAW6oPY5rPZo ._7k4qmaN8SUMvv6u-L81uk[data-nk-link]:not([data-nk-link=""]) ._1b6LYWVijW-9E4YV0keDWZ::before {
+	display: block;
+}
+.DgVQapkBmhAW6oPY5rPZo ._7k4qmaN8SUMvv6u-L81uk[data-nk-link]:not([data-nk-link=""]) ._1b6LYWVijW-9E4YV0keDWZ > * {
+	display: none;
+}
+/* Icons only: a square button, the icon in its middle */
+html .DgVQapkBmhAW6oPY5rPZo ._7k4qmaN8SUMvv6u-L81uk[data-nk-link]:not([data-nk-link=""]) ._1b6LYWVijW-9E4YV0keDWZ {
+	justify-content: center;
+	width: 44px;
+	padding: 0 !important;
+}

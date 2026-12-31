@@ -1,6 +1,11 @@
 /* Option "My Messages Side: Right" - own bubbles on the right without avatar and name, as in Telegram (base: Chat.css). */
 /* Avatars of the others: the option "Chat Avatars" */
 
+:root {
+	--nk-dm-block-pl: 0;
+	--nk-dm-speaker-disp: none;
+}
+
 .chatWindow .ChatMessageBlock:has(> .isCurrentUser) {
 	align-items: flex-end;
 	padding: 0;

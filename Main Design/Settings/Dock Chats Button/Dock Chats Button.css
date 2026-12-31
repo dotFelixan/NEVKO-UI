@@ -1,6 +1,8 @@
 /* Millennium theme settings: button instead of the switch of "Dock chats to the friends list" (Dock Chats Button.js) */
 /* Its look is Steam's dropdown (same classes), without the arrow */
-[data-nk-dock-hidden] {
+[data-nk-dock-hidden],
+.MillenniumDesktopSidebar_EditorContent [data-nk-dock-hidden],
+.MillenniumDesktopSidebar_EditorContent .Toggle[data-nk-dock-hidden] {
 	display: none !important;
 }
 .nk-dock-open {

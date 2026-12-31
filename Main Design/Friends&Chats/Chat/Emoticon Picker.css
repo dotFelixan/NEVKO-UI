@@ -13,6 +13,11 @@
 	border: none;
 	border-radius: var(--button-radius, 8px);
 }
+/* Popup picker background matches preview (--secondary-background), keeping docked side panel transparent */
+html:not(.nk-emoticons-docked) .contextMenu:has(> .contextMenuContents .Picker) > .contextMenuContents,
+html.nk-emoticons-docked .contextMenu:has(> .contextMenuContents .Picker):not([data-nk-emoticons]) > .contextMenuContents {
+	background: var(--secondary-background) !important;
+}
 
 /* Layout: tabs | search over the list */
 .contextMenu .Picker {

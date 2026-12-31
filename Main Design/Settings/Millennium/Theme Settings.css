@@ -1,0 +1,6111 @@
+/* NEVKO-UI Settings Redesign inside .MillenniumDesktopSidebar_Editor */
+
+.MillenniumDesktopSidebar {
+	top: 0 !important;
+	bottom: 0 !important;
+	right: 0 !important;
+	left: 0 !important;
+	margin: auto !important;
+	width: min(1120px, 94vw) !important;
+	min-width: min(980px, 94vw) !important;
+	max-width: 96vw !important;
+	--sidebar-width: min(1120px, 94vw) !important;
+	height: min(740px, 88vh) !important;
+	border-radius: var(--card-radius, 10px) !important;
+	background: var(--main-background) !important;
+	overflow: hidden !important;
+	box-shadow: 0 24px 64px rgba(0, 0, 0, .55) !important;
+	flex-direction: column !important;
+	transition: none !important;
+	animation: none !important;
+	transform: none !important;
+	pointer-events: auto !important;
+}
+/* Remove dark dimming and let clicks pass through behind Library / Theme Settings */
+.MillenniumDesktopSidebar.nk-set-closing {
+	opacity: 0 !important;
+	visibility: hidden !important;
+	pointer-events: none !important;
+	transition: none !important;
+}
+.MillenniumDesktopSidebar.nk-set-closing * {
+	visibility: hidden !important;
+	transition: none !important;
+}
+.MillenniumDesktopSidebar_Overlay {
+	background: transparent !important;
+	backdrop-filter: none !important;
+	pointer-events: none !important;
+}
+
+.MillenniumDesktopSidebar_Title {
+	flex: none !important;
+	display: flex !important;
+	align-items: center !important;
+	gap: 10px !important;
+	height: 48px !important;
+	min-height: 48px !important;
+	padding: 0 15px !important;
+	margin: 0 !important;
+	background: var(--main-background) !important;
+	border: none !important;
+	box-shadow: none !important;
+	box-sizing: border-box !important;
+	font-size: 15px !important;
+	font-weight: 700 !important;
+	color: var(--text-bright-color) !important;
+	cursor: default !important;
+	user-select: none !important;
+}
+.MillenniumDesktopSidebar_Title > div:first-child {
+	order: 1 !important;
+	display: flex !important;
+	align-items: center !important;
+	height: 100% !important;
+	margin: 0 auto 0 0 !important;
+	padding: 0 !important;
+	line-height: 1 !important;
+}
+.MillenniumDesktopSidebar_TitleButtons {
+	order: 2 !important;
+	display: flex !important;
+	align-items: center !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	height: 100% !important;
+}
+/* Inside NEVKO-UI settings: swap Back and Close (Close on left, Title, Back on right) */
+.MillenniumDesktopSidebar_Title:has([data-icon-name="KaratLeft"]) > button.nk-set-close {
+	order: 0 !important;
+}
+.MillenniumDesktopSidebar_Title:has([data-icon-name="KaratLeft"]) > .MillenniumDesktopSidebar_TitleButtons {
+	order: 3 !important;
+}
+.MillenniumDesktopSidebar_Title button,
+.MillenniumDesktopSidebar_Title .DialogButton,
+.nk-set-close {
+	position: relative !important;
+	top: 0 !important;
+	transform: none !important;
+	display: inline-flex !important;
+	align-items: center !important;
+	justify-content: center !important;
+	width: 28px !important;
+	height: 28px !important;
+	min-width: 28px !important;
+	min-height: 28px !important;
+	padding: 0 !important;
+	margin: 0 !important;
+	border: none !important;
+	border-radius: var(--button-radius, 6px) !important;
+	background: var(--button-background) !important;
+	color: var(--text-muted-color) !important;
+	box-shadow: none !important;
+	opacity: 1 !important;
+	visibility: visible !important;
+	line-height: 1 !important;
+	align-self: center !important;
+	cursor: pointer !important;
+	transition: background-color .15s ease-out, color .15s ease-out !important;
+}
+.MillenniumDesktopSidebar_Title button[data-icon-name="KaratLeft"] > svg {
+	display: none !important;
+}
+.MillenniumDesktopSidebar_Title button[data-icon-name="KaratLeft"]::before {
+	content: "" !important;
+	position: static !important;
+	opacity: 1 !important;
+	visibility: visible !important;
+	flex: none !important;
+	width: 14px !important;
+	height: 14px !important;
+	background: currentColor !important;
+	transform: rotate(90deg) !important;
+	-webkit-mask: url("../../../Patches/Icons/Steam Export/Big Picture/Chevron.svg") center / contain no-repeat !important;
+	mask: url("../../../Patches/Icons/Steam Export/Big Picture/Chevron.svg") center / contain no-repeat !important;
+}
+/* Millennium Settings gear button on the library settings list keeps its own SVG */
+.MillenniumDesktopSidebar_Title button[data-icon-name="Settings"]::before {
+	content: none !important;
+	display: none !important;
+}
+.MillenniumDesktopSidebar_Title button[data-icon-name="Settings"] > svg {
+	display: block !important;
+	width: 16px !important;
+	height: 16px !important;
+	margin: 0 !important;
+	padding: 0 !important;
+}
+.MillenniumDesktopSidebar_Title button.nk-set-close {
+	order: 3 !important;
+	margin: 0 !important;
+	background: var(--button-background) !important;
+	color: var(--text-muted-color) !important;
+	display: inline-flex !important;
+	align-items: center !important;
+	justify-content: center !important;
+}
+.MillenniumDesktopSidebar_Title button.nk-set-close:hover {
+	background: var(--button-hover-background) !important;
+	color: var(--text-bright-color) !important;
+}
+.MillenniumDesktopSidebar_Title button.nk-set-close::before {
+	content: "" !important;
+	position: absolute !important;
+	inset: 7px !important;
+	background-color: currentColor !important;
+	-webkit-mask: url("../../../Patches/Icons/Steam/Close.svg") center / contain no-repeat !important;
+	mask: url("../../../Patches/Icons/Steam/Close.svg") center / contain no-repeat !important;
+}
+.MillenniumDesktopSidebar_Title button.nk-set-close > svg {
+	display: none !important;
+}
+.MillenniumDesktopSidebar_Title button:hover,
+.MillenniumDesktopSidebar_Title .DialogButton:hover,
+.nk-set-close:hover {
+	background: var(--button-hover-background) !important;
+	color: var(--text-bright-color) !important;
+}
+
+/* Corner resize handle */
+.nk-set-resize {
+	position: absolute;
+	right: 0;
+	bottom: 0;
+	width: 16px;
+	height: 16px;
+	cursor: nwse-resize;
+	z-index: 20;
+}
+.MillenniumDesktopSidebar_Content {
+	flex: 1 1 auto !important;
+	min-height: 0 !important;
+	height: calc(100% - 48px) !important;
+	max-height: calc(100% - 48px) !important;
+	display: flex !important;
+	flex-direction: column !important;
+	padding: 0 !important;
+	overflow: hidden !important;
+	box-sizing: border-box !important;
+	background: var(--main-background) !important;
+}
+.MillenniumDesktopSidebar_Editor {
+	flex: 1 1 auto !important;
+	min-height: 0 !important;
+	height: 100% !important;
+	max-height: 100% !important;
+	display: grid !important;
+	grid-template-columns: 216px minmax(0, 1fr) !important;
+	grid-template-rows: minmax(0, 1fr) !important;
+	gap: 15px !important;
+	padding: 0 15px 8px !important;
+	box-sizing: border-box !important;
+	background: var(--main-background) !important;
+	overflow: hidden !important;
+}
+/* Hide old tab dropdown visually but keep it in DOM so our sidebar drives it natively */
+.MillenniumDesktopSidebar_EditorHeader {
+	position: fixed !important;
+	left: -9999px !important;
+	top: -9999px !important;
+	width: 1px !important;
+	height: 1px !important;
+	opacity: 0 !important;
+	pointer-events: none !important;
+	overflow: hidden !important;
+}
+
+/* Left sidebar */
+.nk-set-side {
+	position: relative;
+	grid-column: 1;
+	grid-row: 1;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 10px;
+	border-radius: var(--card-radius, 10px);
+	background: var(--secondary-background);
+	height: 100%;
+	max-height: 100%;
+	min-height: 0;
+	overflow: hidden;
+	box-sizing: border-box;
+}
+.nk-set-brand {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 6px;
+	padding: 10px 8px 6px;
+	background: transparent;
+	text-align: center;
+}
+.nk-set-logo {
+	width: 96px;
+	height: 96px;
+	border-radius: 24px;
+	background: transparent;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+	user-select: none;
+	-webkit-user-drag: none;
+}
+.nk-set-logo-inner {
+	width: 100%;
+	height: 100%;
+	border-radius: 24px;
+	background: var(--button-background);
+	color: var(--SystemAccentColor);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	pointer-events: none;
+	transition: opacity .12s ease-out;
+}
+.nk-set-logo:hover .nk-set-logo-inner {
+	opacity: .92;
+}
+.nk-set-logo.is-tap .nk-set-logo-inner {
+	animation: nk-logo-tap .18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes nk-logo-tap {
+	0% { transform: scale(1); }
+	40% { transform: scale(0.92); }
+	100% { transform: scale(1); }
+}
+.nk-events-modal {
+	width: min(490px, 100%);
+	box-shadow: none;
+}
+.nk-events-modal-title {
+	gap: 8px;
+}
+.nk-events-bug-ico {
+	width: 16px;
+	height: 16px;
+	flex: none;
+	background-color: var(--text-muted-color);
+	-webkit-mask: url("../../../Patches/Icons/Steam Export/Big Picture/BugReport.svg") center / contain no-repeat;
+	mask: url("../../../Patches/Icons/Steam Export/Big Picture/BugReport.svg") center / contain no-repeat;
+}
+.nk-events-body {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+.nk-events-sec {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+.nk-events-sec-lbl {
+	font-size: 12px;
+	font-weight: 700;
+	color: var(--text-muted-color);
+	padding: 0 2px;
+}
+.nk-events-list {
+	background: var(--secondary-background);
+	border-radius: var(--card-radius, 10px);
+	overflow: hidden;
+}
+.nk-events-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 14px;
+	padding: 12px 14px;
+}
+.nk-events-row + .nk-events-row {
+	position: relative;
+}
+.nk-events-row + .nk-events-row::before {
+	content: "";
+	position: absolute;
+	top: 0;
+	left: 14px;
+	right: 14px;
+	height: 1px;
+	background: var(--button-background);
+}
+.nk-events-txt {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+}
+.nk-events-name {
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--text-bright-color);
+	line-height: 1.25;
+}
+.nk-events-desc {
+	font-size: 11.5px;
+	color: var(--text-muted-color);
+	line-height: 1.35;
+}
+/* Authentic Steam Toggle (38x22 rail, 22x22 white knob, accent fill) */
+.nk-steam-toggle {
+	position: relative;
+	width: 38px;
+	height: 22px;
+	padding: 0;
+	border: none;
+	border-radius: 16px;
+	background: transparent;
+	cursor: pointer;
+	flex: none;
+}
+.nk-steam-toggle-rail {
+	position: relative;
+	display: block;
+	width: 38px;
+	height: 22px;
+	border-radius: 9001px;
+	background: rgba(255, 255, 255, 0.15);
+	overflow: hidden;
+}
+.nk-steam-toggle-rail::before {
+	content: "";
+	position: absolute;
+	inset: 0 auto 0 0;
+	width: 0;
+	background: var(--SystemAccentColor, #006eff);
+	transition: width .15s ease-out;
+}
+.nk-steam-toggle.is-on .nk-steam-toggle-rail::before {
+	width: 38px;
+}
+.nk-steam-toggle-knob {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 22px;
+	height: 22px;
+	border-radius: 9001px;
+	background: #FFFFFF;
+	box-shadow: 0 0 5px rgba(0, 0, 0, 0.35);
+	transform: translateX(0);
+	transition: transform .15s ease-out;
+}
+.nk-steam-toggle.is-on .nk-steam-toggle-knob {
+	transform: translateX(16px);
+}
+.nk-set-logo svg {
+	width: 68px;
+	height: 68px;
+	display: block;
+	pointer-events: none;
+	user-select: none;
+}
+.nk-set-title {
+	font-size: 14px;
+	font-weight: 800;
+	letter-spacing: 1.2px;
+	line-height: 1.1;
+	color: var(--text-bright-color);
+}
+.nk-set-sep {
+	height: 1px;
+	margin: 2px 10px;
+	background: var(--button-background);
+	flex: none;
+}
+.nk-set-nav {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+.nk-set-nav-btn {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	height: 34px;
+	padding: 0 10px;
+	border: none;
+	border-radius: var(--button-radius);
+	background: var(--button-background);
+	color: var(--text-muted-color);
+	font: inherit;
+	font-size: 13px;
+	font-weight: 600;
+	cursor: pointer;
+	text-align: left;
+	transition: background-color .15s ease-out, color .15s ease-out;
+}
+.nk-set-nav-btn:hover {
+	background: var(--button-hover-background);
+	color: var(--text-bright-color);
+}
+.nk-set-nav-btn.active {
+	background: var(--SystemAccentColor-Transparent);
+	color: var(--SystemAccentColor);
+}
+.nk-set-nav-btn.active:hover {
+	background: var(--SystemAccentColor-Transparent-Alt);
+}
+.nk-set-nav-btn::before {
+	content: "";
+	flex: none;
+	width: 17px;
+	height: 17px;
+	background: currentColor;
+	-webkit-mask-position: center;
+	-webkit-mask-size: contain;
+	-webkit-mask-repeat: no-repeat;
+	mask-position: center;
+	mask-size: contain;
+	mask-repeat: no-repeat;
+}
+.nk-set-nav-btn[data-tab="General"]::before {
+	-webkit-mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Settings.svg");
+	mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Settings.svg");
+}
+.nk-set-nav-btn[data-tab="UI Personalization"]::before {
+	-webkit-mask-image: url("../../../Patches/Icons/Gamescope/layers.svg");
+	mask-image: url("../../../Patches/Icons/Gamescope/layers.svg");
+}
+.nk-set-nav-btn[data-tab="Chats"]::before {
+	-webkit-mask-image: url("../../../Patches/Icons/Steam/ChatBubble.svg");
+	mask-image: url("../../../Patches/Icons/Steam/ChatBubble.svg");
+}
+.nk-set-nav-btn[data-tab="Privacy"]::before {
+	width: 20px;
+	height: 20px;
+	margin: 0 -1.5px;
+	-webkit-mask-image: url("../../../Patches/Icons/Gamescope/shield.svg");
+	mask-image: url("../../../Patches/Icons/Gamescope/shield.svg");
+}
+.nk-set-nav-btn[data-tab="Colors"]::before {
+	width: 14px;
+	height: 14px;
+	margin: 0 1.5px;
+	-webkit-mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/EyeDropper.svg");
+	mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/EyeDropper.svg");
+}
+.nk-set-foot {
+	margin-top: auto;
+	padding-top: 6px;
+	display: grid;
+	grid-template-columns: 24px 1fr 24px;
+	align-items: center;
+	gap: 4px;
+}
+.nk-set-foot-spacer {
+	width: 24px;
+	height: 24px;
+}
+.nk-set-reset-all {
+	position: relative;
+	width: 24px;
+	height: 24px;
+	padding: 0;
+	border: none;
+	border-radius: var(--button-radius, 6px);
+	background: transparent;
+	color: var(--text-muted-color);
+	cursor: pointer;
+	opacity: .75;
+	transition: background-color .15s ease-out, color .15s ease-out, opacity .15s ease-out;
+}
+.nk-set-reset-all:hover,
+.nk-set-reset-all.is-open {
+	background: var(--button-background);
+	color: var(--text-bright-color);
+	opacity: 1;
+}
+.nk-set-reset-all::before {
+	content: "";
+	position: absolute;
+	inset: 5px;
+	background-color: currentColor;
+	-webkit-mask: url("../../../Patches/Icons/Steam Export/Big Picture/Refresh.svg") center / contain no-repeat;
+	mask: url("../../../Patches/Icons/Steam Export/Big Picture/Refresh.svg") center / contain no-repeat;
+}
+.nk-set-version {
+	font-size: 11px;
+	font-weight: 600;
+	color: var(--text-muted-color);
+	text-align: center;
+	opacity: .75;
+}
+.nk-reset-pop {
+	position: absolute;
+	left: 10px;
+	right: 10px;
+	bottom: 42px;
+	z-index: 60;
+	background: var(--main-background);
+	border-radius: var(--card-radius, 10px);
+	padding: 12px;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	box-shadow: none;
+	box-sizing: border-box;
+}
+.nk-reset-pop-title {
+	font-size: 13px;
+	font-weight: 700;
+	line-height: 1.25;
+	color: var(--text-bright-color);
+}
+.nk-reset-pop-desc {
+	margin: 0;
+	font-size: 11.5px;
+	line-height: 1.4;
+	color: var(--text-muted-color);
+}
+.nk-reset-pop-btns {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 6px;
+	padding-top: 2px;
+}
+.nk-reset-pop-btn {
+	height: 30px;
+	padding: 0 10px;
+	border: none;
+	border-radius: var(--button-radius, 6px);
+	background: var(--button-background);
+	color: var(--text-muted-color);
+	font-family: inherit;
+	font-size: 12.5px;
+	font-weight: 600;
+	white-space: nowrap;
+	cursor: pointer;
+	transition: background-color .15s ease-out, color .15s ease-out, opacity .15s ease-out;
+}
+.nk-reset-pop-btn:hover:not(:disabled) {
+	background: var(--button-hover-background);
+	color: var(--text-bright-color);
+}
+.nk-reset-pop-btn:disabled {
+	opacity: .5;
+	cursor: default;
+}
+
+/* Right content column: single clean vertical scroller, no horizontal overflow */
+.MillenniumDesktopSidebar_EditorContent {
+	grid-column: 2 !important;
+	grid-row: 1 !important;
+	min-width: 0 !important;
+	min-height: 0 !important;
+	overflow-y: auto !important;
+	overflow-x: hidden !important;
+	padding: 0 !important;
+	margin: 0 !important;
+	box-sizing: border-box !important;
+	display: flex !important;
+	flex-direction: column !important;
+	gap: 8px !important;
+	background: transparent !important;
+}
+.MillenniumDesktopSidebar_EditorContent > .DialogBody,
+.MillenniumDesktopSidebar_EditorContent > .SettingsDialogBodyFade {
+	flex: none !important;
+	height: auto !important;
+	min-height: 0 !important;
+	overflow: visible !important;
+	padding: 0 !important;
+	margin: 0 !important;
+	background: transparent !important;
+	-webkit-mask-image: none !important;
+	mask-image: none !important;
+	display: flex !important;
+	flex-direction: column !important;
+	gap: 4px !important;
+	animation: none !important;
+	transition: none !important;
+}
+.MillenniumDesktopSidebar_EditorContent::-webkit-scrollbar {
+	display: none !important;
+	width: 0 !important;
+}
+
+/* Live preview hidden for now (targeted previews will be added per option) */
+.nk-set-preview {
+	display: none !important;
+}
+.nk-set-mock {
+	background: var(--main-background);
+	border-radius: calc(var(--card-radius, 10px) - 2px);
+	padding: 8px;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+.nk-set-mock-bar {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	height: 22px;
+}
+.nk-set-mock-pill {
+	height: 20px;
+	padding: 0 8px;
+	border-radius: var(--button-radius, 6px);
+	background: var(--SystemAccentColor-Transparent);
+	color: var(--SystemAccentColor);
+	font-size: 10.5px;
+	font-weight: 700;
+	display: inline-flex;
+	align-items: center;
+}
+.nk-set-mock-pill.ghost {
+	background: var(--button-background);
+	color: var(--text-muted-color);
+}
+.nk-set-mock-spacer {
+	flex: 1;
+}
+.nk-set-mock-dotbtn {
+	width: 22px;
+	height: 20px;
+	border-radius: var(--button-radius, 6px);
+	background: var(--button-background);
+}
+.nk-set-mock-body {
+	display: grid;
+	grid-template-columns: 112px minmax(0, 1fr);
+	gap: 8px;
+}
+.nk-set-mock-list {
+	background: var(--secondary-background);
+	border-radius: var(--button-radius, 6px);
+	padding: 5px;
+	display: flex;
+	flex-direction: column;
+	gap: 3px;
+}
+.nk-set-mock-row {
+	height: 16px;
+	border-radius: 4px;
+	background: var(--button-background);
+	display: flex;
+	align-items: center;
+	gap: 5px;
+	padding: 0 5px;
+	font-size: 9.5px;
+	color: var(--text-muted-color);
+}
+.nk-set-mock-row.sel {
+	background: var(--SystemAccentColor-Transparent);
+	color: var(--SystemAccentColor);
+}
+.nk-set-mock-sq {
+	width: 8px;
+	height: 8px;
+	border-radius: 2px;
+	background: currentColor;
+	opacity: .75;
+	flex: none;
+}
+.nk-set-mock-cover {
+	position: relative;
+	height: 62px;
+	border-radius: var(--button-radius, 6px);
+	background: linear-gradient(135deg, #2d3e55 0%, #1c2430 55%, #2b223d 100%);
+	overflow: hidden;
+}
+.nk-set-mock-friends {
+	position: absolute;
+	left: 6px;
+	bottom: 6px;
+	height: 18px;
+	padding: 2px;
+	border-radius: var(--button-radius, 6px);
+	background: var(--secondary-background);
+	display: flex;
+	align-items: center;
+}
+.nk-set-mock-av {
+	width: 14px;
+	height: 14px;
+	border-radius: var(--avatar-radius, 4px);
+	background: var(--status-playing, #60c578);
+}
+.nk-set-mock-av + .nk-set-mock-av {
+	margin-left: -4px;
+	background: var(--status-playing-afk, #7daf93);
+	box-shadow: 0 0 0 1.5px var(--secondary-background);
+}
+.nk-set-mock-copies {
+	position: absolute;
+	right: 6px;
+	bottom: 6px;
+	height: 18px;
+	padding: 0 6px;
+	border-radius: var(--button-radius, 6px);
+	background: var(--secondary-background);
+	color: var(--text-bright-color);
+	font-size: 9.5px;
+	font-weight: 700;
+	display: inline-flex;
+	align-items: center;
+}
+
+/* Section headers styled to match Game List .nk-gl-header (32px row, 13px bold, normal case, no collapse) */
+.MillenniumDesktopSidebar_EditorContent .SettingsDialogSubHeader {
+	display: flex !important;
+	align-items: center !important;
+	text-align: left !important;
+	height: 32px !important;
+	min-height: 32px !important;
+	line-height: 32px !important;
+	font-size: 13px !important;
+	font-weight: 700 !important;
+	text-transform: none !important;
+	letter-spacing: normal !important;
+	color: var(--text-muted-color) !important;
+	background: transparent !important;
+	border: none !important;
+	box-shadow: none !important;
+	padding: 0 4px !important;
+	margin: 14px 0 2px !important;
+	width: auto !important;
+}
+.MillenniumDesktopSidebar_EditorContent > .DialogBody > .SettingsDialogSubHeader:first-child {
+	margin-top: 6px !important;
+}
+/* Separate flat option blocks with 4px gap matching left Game List */
+.MillenniumDesktopSidebar_EditorContent > .DialogBody {
+	gap: 4px !important;
+	overflow-anchor: none !important;
+}
+.MillenniumDesktopSidebar_EditorContent .Field,
+.MillenniumDesktopSidebar_EditorContent [class*="Field_"],
+.MillenniumDesktopSidebar_EditorContent .PanelSectionRow {
+	position: relative !important;
+	display: flex !important;
+	align-items: center !important;
+	background: var(--secondary-background) !important;
+	border-radius: var(--card-radius, 10px) !important;
+	padding: 12px 14px !important;
+	margin: 0 !important;
+	box-sizing: border-box !important;
+	box-shadow: none !important;
+	border: none !important;
+}
+.MillenniumDesktopSidebar_EditorContent .FieldLabel,
+.MillenniumDesktopSidebar_EditorContent [class*="FieldLabel_"] {
+	font-size: 13.5px !important;
+	font-weight: 700 !important;
+	color: var(--text-bright-color) !important;
+	line-height: 1.25 !important;
+}
+.MillenniumDesktopSidebar_EditorContent .FieldDescription,
+.MillenniumDesktopSidebar_EditorContent [class*="FieldDescription"] {
+	font-size: 12px !important;
+	font-weight: 400 !important;
+	color: var(--text-muted-color) !important;
+	line-height: 1.35 !important;
+	margin-top: 2px !important;
+}
+
+/* Segmented buttons (Variant A, 2-3 options) — vertically centered, larger hit area */
+.nk-set-dd-hidden {
+	display: none !important;
+}
+/* Hide any custom inline grid left on a React-reused .Field node belonging to the previous tab (0ms, zero leak!) */
+.MillenniumDesktopSidebar_EditorContent[data-nk-tab="ui personalization"] [data-nk-owner-tab]:not([data-nk-owner-tab="ui personalization"]),
+.MillenniumDesktopSidebar_EditorContent[data-nk-tab="chats"] [data-nk-owner-tab]:not([data-nk-owner-tab="chats"]),
+.MillenniumDesktopSidebar_EditorContent[data-nk-tab="general"] [data-nk-owner-tab]:not([data-nk-owner-tab="general"]),
+.MillenniumDesktopSidebar_EditorContent[data-nk-tab="privacy"] [data-nk-owner-tab]:not([data-nk-owner-tab="privacy"]),
+.MillenniumDesktopSidebar_EditorContent[data-nk-tab="colors"] [data-nk-owner-tab]:not([data-nk-owner-tab="colors"]),
+.MillenniumDesktopSidebar_EditorContent[data-nk-tab="цвета"] [data-nk-owner-tab]:not([data-nk-owner-tab="цвета"]) {
+	display: none !important;
+}
+.MillenniumDesktopSidebar_EditorContent .FieldRightColumn:has(.Toggle),
+.MillenniumDesktopSidebar_EditorContent [class*="FieldRightColumn"]:has(.Toggle) {
+	display: flex !important;
+	align-items: center !important;
+	justify-content: flex-end !important;
+	height: auto !important;
+	min-height: 0 !important;
+	margin-top: 0 !important;
+	margin-bottom: 0 !important;
+	padding-top: 0 !important;
+	padding-bottom: 0 !important;
+}
+.MillenniumDesktopSidebar_EditorContent .FieldChildrenWithIcon:not([data-nk-dock-hidden]),
+.MillenniumDesktopSidebar_EditorContent .FieldChildrenInner:not([data-nk-dock-hidden]),
+.MillenniumDesktopSidebar_EditorContent .DialogToggle_Field:not([data-nk-dock-hidden]),
+.MillenniumDesktopSidebar_EditorContent .DialogToggleField_Control:not([data-nk-dock-hidden]),
+.MillenniumDesktopSidebar_EditorContent [class*="ToggleField_Control"]:not([data-nk-dock-hidden]),
+.MillenniumDesktopSidebar_EditorContent [class*="Toggle_"]:not([data-nk-dock-hidden]),
+.MillenniumDesktopSidebar_EditorContent .Toggle:not([data-nk-dock-hidden]) {
+	display: inline-flex !important;
+	align-items: center !important;
+	align-self: center !important;
+	justify-content: center !important;
+	margin-top: 0 !important;
+	margin-bottom: 0 !important;
+	padding-top: 0 !important;
+	padding-bottom: 0 !important;
+	top: 0 !important;
+	transform: none !important;
+}
+.MillenniumDesktopSidebar_EditorContent .FieldLabelRow,
+.MillenniumDesktopSidebar_EditorContent [class*="FieldLabelRow"] {
+	display: flex !important;
+	align-items: center !important;
+	justify-content: space-between !important;
+	gap: 12px !important;
+	width: 100% !important;
+	min-height: 0 !important;
+}
+.MillenniumDesktopSidebar_EditorContent .FieldLabel,
+.MillenniumDesktopSidebar_EditorContent [class*="FieldLabel_"] {
+	display: flex !important;
+	align-items: center !important;
+	margin: 0 !important;
+	padding: 0 !important;
+}
+/* Neutral Variant B Window Buttons editor (shown = normal button, hidden = dimmed) */
+.nk-wb-editor {
+	display: inline-flex;
+	align-items: center;
+	align-self: center;
+	gap: 6px;
+	flex: none;
+}
+.nk-wb-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	padding: 0;
+	border: none;
+	border-radius: var(--button-radius);
+	background: var(--button-background);
+	color: var(--text-bright-color);
+	cursor: pointer;
+	transition: background-color .15s ease-out, opacity .15s ease-out, color .15s ease-out;
+}
+.nk-wb-btn:hover {
+	background: var(--button-hover-background);
+}
+.nk-wb-btn.off {
+	opacity: .35;
+	color: var(--text-muted-color);
+}
+.nk-wb-btn svg {
+	width: 12px;
+	height: 12px;
+	display: block;
+}
+
+/* Segmented buttons (2-3 options) — exact .nk-lib-tab style, pure var(--button-radius), no outer box */
+.nk-set-seg {
+	display: inline-flex;
+	align-items: center;
+	align-self: center;
+	gap: 6px;
+	padding: 0;
+	margin: 0 !important;
+	background: transparent;
+	flex: none;
+}
+.nk-set-seg > button {
+	height: 32px;
+	padding: 0 14px;
+	border: none;
+	border-radius: var(--button-radius);
+	background: var(--button-background);
+	color: var(--text-muted-color);
+	font: inherit;
+	font-size: 13px;
+	font-weight: 700;
+	line-height: 1;
+	cursor: pointer;
+	white-space: nowrap;
+	transition: background-color .15s ease-out, color .15s ease-out;
+}
+.nk-set-seg > button:hover {
+	background: var(--button-hover-background);
+	color: var(--text-bright-color);
+}
+.nk-set-seg > button.active {
+	background: var(--SystemAccentColor-Transparent);
+	color: var(--SystemAccentColor);
+}
+.nk-set-seg > button.active:hover {
+	background: var(--SystemAccentColor-Transparent-Alt);
+	color: var(--SystemAccentColor);
+}
+
+/* Dropdown button (4+ or long options) — matches NEVKO-UI flat .nk-lib-tab button (also guards against React wiping className) */
+.MillenniumDesktopSidebar_EditorContent .DialogDropDown.nk-set-dd-accent,
+.MillenniumDesktopSidebar_EditorContent .DialogDropDown:not(.nk-set-dd-hidden):not(:has(+ .nk-set-seg)) {
+	display: inline-flex !important;
+	align-items: center !important;
+	align-self: center !important;
+	justify-content: space-between !important;
+	height: 32px !important;
+	min-height: 32px !important;
+	padding: 0 12px !important;
+	margin: 0 !important;
+	border: none !important;
+	border-radius: var(--button-radius) !important;
+	background: var(--button-background) !important;
+	color: var(--text-light-color) !important;
+	font-size: 13px !important;
+	font-weight: 700 !important;
+	line-height: 1 !important;
+	box-shadow: none !important;
+	width: auto !important;
+	min-width: 112px !important;
+	gap: 8px !important;
+	transition: background-color .15s ease-out, color .15s ease-out !important;
+}
+.MillenniumDesktopSidebar_EditorContent .DialogDropDown.nk-set-dd-accent:hover,
+.MillenniumDesktopSidebar_EditorContent .DialogDropDown:not(.nk-set-dd-hidden):not(:has(+ .nk-set-seg)):hover {
+	background: var(--button-hover-background) !important;
+	color: var(--text-bright-color) !important;
+}
+.MillenniumDesktopSidebar_EditorContent .DialogDropDown.nk-set-dd-accent .DialogDropDown_CurrentDisplay,
+.MillenniumDesktopSidebar_EditorContent .DialogDropDown:not(.nk-set-dd-hidden):not(:has(+ .nk-set-seg)) .DialogDropDown_CurrentDisplay {
+	color: inherit !important;
+	line-height: 1 !important;
+}
+.MillenniumDesktopSidebar_EditorContent .DialogDropDown.nk-set-dd-accent .DialogDropDown_Arrow,
+.MillenniumDesktopSidebar_EditorContent .DialogDropDown:not(.nk-set-dd-hidden):not(:has(+ .nk-set-seg)) .DialogDropDown_Arrow {
+	display: inline-flex !important;
+	align-items: center !important;
+	position: static !important;
+	transform: none !important;
+	margin: 0 !important;
+}
+.MillenniumDesktopSidebar_EditorContent .DialogDropDown.nk-set-dd-accent .DialogDropDown_Arrow svg,
+.MillenniumDesktopSidebar_EditorContent .DialogDropDown:not(.nk-set-dd-hidden):not(:has(+ .nk-set-seg)) .DialogDropDown_Arrow svg {
+	fill: var(--text-muted-color) !important;
+	color: var(--text-muted-color) !important;
+	width: 12px !important;
+	height: 12px !important;
+}
+/* Keep replaced dropdowns hidden even if React rewrites className */
+.MillenniumDesktopSidebar_EditorContent .nk-gl-style-row .DialogDropDown,
+.MillenniumDesktopSidebar_EditorContent .Field:has(.nk-wb-bar) .DialogDropDown,
+.MillenniumDesktopSidebar_EditorContent .DialogDropDown:has(+ .nk-set-seg) {
+	display: none !important;
+}
+
+/* Inline exteraGram-style live preview inside Chats -> Messages */
+.nk-set-chat-wrap {
+	padding: 10px 12px;
+	background: var(--secondary-background);
+	border-radius: var(--card-radius, 10px);
+	box-sizing: border-box;
+}
+.nk-set-chat-prev {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 12px 14px;
+	margin-bottom: 0;
+	background: var(--main-background);
+	border-radius: var(--card-radius, 10px);
+	box-sizing: border-box;
+	overflow: hidden;
+}
+.nk-cp-row {
+	display: flex;
+	align-items: flex-end;
+	gap: 8px;
+	min-width: 0;
+}
+.nk-cp-row.deleted {
+	margin-top: -3px;
+}
+.nk-set-chat-prev.my-right .nk-cp-row.outgoing {
+	justify-content: flex-end;
+}
+.nk-set-chat-prev.my-right .nk-cp-row.outgoing .nk-cp-av,
+.nk-set-chat-prev.my-right .nk-cp-row.outgoing .nk-cp-name {
+	display: none;
+}
+.nk-set-chat-prev.no-avatars .nk-cp-av,
+.nk-set-chat-prev.no-avatars .nk-cp-av-spacer {
+	display: none;
+}
+.nk-cp-av,
+.nk-cp-av-spacer {
+	width: 30px;
+	height: 30px;
+	flex: none;
+}
+.nk-cp-av {
+	position: relative;
+	border-radius: var(--avatar-radius, 50%);
+	background: var(--button-background);
+	color: var(--SystemAccentColor);
+	overflow: hidden;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+.nk-cp-av.has-frame {
+	overflow: visible;
+	background: transparent;
+	border-radius: var(--frame-avatar-radius, var(--avatar-radius, 50%));
+}
+.nk-cp-av img.nk-cp-av-img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	display: block;
+	border-radius: inherit;
+}
+.nk-cp-av.has-frame img.nk-cp-av-img {
+	border-radius: var(--frame-avatar-radius, var(--avatar-radius, 50%));
+}
+.nk-cp-av-frame {
+	position: absolute;
+	inset: -10%;
+	width: 120%;
+	height: 120%;
+	pointer-events: none;
+	z-index: 1;
+}
+.nk-cp-av-frame > img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+}
+.nk-cp-av.is-logo svg {
+	width: 20px;
+	height: 20px;
+	display: block;
+}
+.nk-cp-col {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+	max-width: 78%;
+}
+.nk-cp-name {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	font-size: 11px;
+	font-weight: 600;
+	color: var(--text-muted-color);
+	padding: 0 4px;
+	min-width: 0;
+}
+.nk-cp-name-txt {
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.nk-cp-badge {
+	display: inline-flex;
+	align-items: center;
+	align-self: center;
+	justify-content: center;
+	flex: none;
+	width: 16px;
+	height: 16px;
+	margin: 0 4px 0 5px;
+	overflow: visible;
+	transform: translateY(0.5px);
+}
+.nk-cp-badge > svg,
+.nk-cp-badge > img {
+	width: 16px;
+	height: 16px;
+	display: block;
+	object-fit: contain;
+	overflow: visible;
+}
+.nk-cp-bubble {
+	display: inline-flex;
+	align-items: flex-end;
+	gap: 8px;
+	width: fit-content;
+	padding: 7px 11px;
+	border-radius: var(--message-radius, 16px);
+	background: var(--button-background);
+	color: var(--text-bright-color);
+	font-size: 13px;
+	line-height: 18px;
+	box-sizing: border-box;
+	transition: border-radius .12s ease-out, opacity .15s ease-out;
+}
+.nk-cp-bubble.out {
+	background: var(--SystemAccentColor-Transparent);
+	color: var(--text-bright-color);
+}
+.nk-set-chat-prev.hide-deleted .nk-cp-row.deleted {
+	display: none;
+}
+.nk-set-chat-prev.fade-deleted .nk-cp-row.deleted .nk-cp-bubble {
+	opacity: .6;
+}
+.nk-cp-text {
+	min-width: 0;
+}
+.nk-cp-time {
+	display: inline-flex;
+	align-items: center;
+	flex: none;
+	font-size: 10.5px;
+	line-height: 12px;
+	margin-bottom: -2px;
+	color: var(--text-muted-color);
+	user-select: none;
+}
+.nk-cp-time.expired::before {
+	content: "";
+	display: inline-block;
+	width: 11px;
+	height: 11px;
+	margin-inline-end: 4px;
+	background: currentColor;
+	-webkit-mask: url("../../../Patches/Icons/Steam/Clock.svg") center / contain no-repeat;
+	mask: url("../../../Patches/Icons/Steam/Clock.svg") center / contain no-repeat;
+}
+
+/* Locked / incompatible setting state + localized conflict notice */
+.MillenniumDesktopSidebar_EditorContent .nk-set-locked {
+	opacity: .45 !important;
+	cursor: not-allowed !important;
+}
+.MillenniumDesktopSidebar_EditorContent .nk-set-locked * {
+	cursor: not-allowed !important;
+}
+.nk-set-conflict-toast {
+	position: fixed;
+	left: 50%;
+	top: 50%;
+	z-index: 999999;
+	max-width: 280px;
+	padding: 6px 8px;
+	border-radius: 2px;
+	background-color: var(--tooltip-background);
+	box-shadow: 1px 1px 8px var(--tooltip-shadow), 2px 2px 16px 1px var(--tooltip-shadow);
+	color: var(--tooltip-text);
+	font-size: 13px;
+	font-weight: normal;
+	line-height: 1.35;
+	text-align: center;
+	pointer-events: none;
+	user-select: none;
+	opacity: 0;
+	transform: translate(-50%, -50%);
+	transition: opacity .25s;
+}
+.nk-set-conflict-toast.is-modal-center {
+	position: absolute;
+}
+.nk-set-conflict-toast.show {
+	opacity: 1;
+}
+
+/* Shared inline live preview container (flat NEVKO-UI style, no layout jump transitions) */
+.nk-set-inline-prev {
+	padding: 12px 14px;
+	background: var(--secondary-background);
+	border-radius: var(--card-radius, 10px);
+	box-sizing: border-box;
+	overflow: hidden;
+}
+
+/* General -> Users (Variant A: 3 realistic friend-list plaques) + Last Seen + Fake Device Status */
+.nk-ua-grid {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 8px;
+}
+.nk-ua-card {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	background: var(--main-background);
+	border-radius: var(--button-radius);
+	padding: 9px 10px;
+	min-width: 0;
+}
+.nk-prev-lastseen {
+	display: flex;
+	justify-content: center;
+}
+.nk-mp-card {
+	position: relative;
+	width: 100%;
+	max-width: none;
+	border-radius: 4px;
+	background: #14171d;
+	overflow: hidden;
+	display: flex;
+	flex-direction: column;
+}
+.nk-mp-media {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+	pointer-events: none;
+	background-size: cover;
+	background-position: center;
+}
+.nk-mp-media video {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	display: block;
+	opacity: .9;
+}
+.nk-mp-media::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: rgba(0, 0, 0, .18);
+}
+.nk-mp-body {
+	position: relative;
+	z-index: 2;
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	width: 100%;
+	padding: 22px 22px 18px;
+	box-sizing: border-box;
+}
+.nk-mp-av {
+	width: 68px !important;
+	height: 68px !important;
+	flex: none;
+	overflow: visible !important;
+}
+.nk-mp-meta {
+	display: flex;
+	flex-direction: column;
+	gap: 3px;
+	min-width: 0;
+}
+.nk-mp-name {
+	display: inline-flex;
+	align-items: center;
+	font-size: 18px;
+	font-weight: 400;
+	color: var(--status-offline, #898989);
+	white-space: nowrap;
+	overflow: visible;
+	text-shadow: 0 1px 3px rgba(0, 0, 0, .75);
+}
+.nk-mp-status {
+	font-size: 13px;
+	font-weight: 400;
+	color: #9ba4ae;
+	text-shadow: 0 1px 3px rgba(0, 0, 0, .75);
+}
+.nk-mp-foot {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 10px;
+	padding: 12px 20px 14px;
+	background: rgba(16, 18, 22, .84);
+}
+.nk-mp-fbadge {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-width: 0;
+}
+.nk-mp-fbadge img {
+	width: 34px;
+	height: 34px;
+	object-fit: contain;
+	flex: none;
+}
+.nk-mp-fb-txt {
+	display: flex;
+	flex-direction: column;
+	gap: 1px;
+	min-width: 0;
+}
+.nk-mp-fb-name {
+	font-size: 13.5px;
+	font-weight: 400;
+	color: #b8bec6;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.nk-mp-fb-xp {
+	font-size: 12px;
+	color: #7e8790;
+}
+.nk-mp-lvl-row {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+.nk-mp-lvl-ring {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 30px;
+	height: 30px;
+	border-radius: 50%;
+	border: 2px solid #4f8c3f;
+	font-size: 14px;
+	font-weight: 400;
+	color: #c4cad1;
+	flex: none;
+}
+.nk-mp-lvl-txt {
+	font-size: 13px;
+	font-weight: 400;
+	color: #b8bec6;
+}
+.nk-prev-device {
+	display: flex;
+	justify-content: center;
+}
+.nk-ua-card.wide {
+	width: fit-content;
+	min-width: 220px;
+	padding: 10px 14px;
+}
+.nk-ua-meta {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+}
+.nk-ua-name-row {
+	display: flex;
+	align-items: center;
+	gap: 3px;
+	min-width: 0;
+}
+.nk-ua-name {
+	display: inline-flex;
+	align-items: center;
+	font-size: 12px;
+	font-weight: 700;
+	color: var(--text-bright-color);
+	white-space: nowrap;
+	overflow: visible;
+	min-width: 0;
+}
+/* Exact theme tooltip style (matches #nk-gl-tip & Patches/Colors/Tooltips/Tooltips Code.css) */
+.nk-set-badge-tip {
+	position: fixed;
+	z-index: 99999;
+	max-width: min(320px, calc(100vw - 16px));
+	padding: 8px 10px;
+	box-sizing: border-box;
+	border-radius: 2px;
+	background-color: var(--tooltip-background);
+	box-shadow: 1px 1px 8px var(--tooltip-shadow), 2px 2px 16px 1px var(--tooltip-shadow);
+	color: var(--tooltip-text);
+	font-size: 12px;
+	white-space: nowrap;
+	pointer-events: none;
+	opacity: 0;
+	transition: opacity .15s;
+}
+.nk-set-badge-tip.show { opacity: 1; }
+.nk-ua-nick {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.nk-ua-star {
+	margin-left: 3px;
+	color: var(--text-muted-color);
+	font-weight: 700;
+	flex: none;
+}
+.nk-prev-users.hide-star .nk-ua-star { display: none; }
+.nk-ua-sub { font-size: 10.5px; white-space: nowrap; }
+.nk-ua-sub.online { color: var(--status-online, #57cbde); }
+.nk-ua-sub.play { color: var(--status-playing, #60c578); }
+.nk-ua-sub.muted { color: var(--text-muted-color); }
+.nk-pu-av.offline img.nk-cp-av-img { opacity: 1; }
+/* Live preview for Animated Avatars (Always / On Hover / Off) inside General -> Users */
+.nk-prev-aa-still {
+	position: absolute;
+	inset: 0;
+	display: none;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	border-radius: inherit;
+	pointer-events: none;
+}
+.nk-cp-av-frame > .nk-prev-aa-still { object-fit: contain; }
+.nk-prev-users:is(.aa-hover, .aa-off) .nk-prev-aa-img { visibility: hidden !important; }
+.nk-prev-users:is(.aa-hover, .aa-off) .nk-prev-aa-still { display: block !important; opacity: 1 !important; visibility: visible !important; }
+.nk-prev-users.aa-hover :is(.nk-ua-card, .nk-pu-av, .nk-cp-av-frame):hover .nk-prev-aa-img { visibility: visible !important; }
+.nk-prev-users.aa-hover :is(.nk-ua-card, .nk-pu-av, .nk-cp-av-frame):hover .nk-prev-aa-still { opacity: 0 !important; visibility: hidden !important; }
+.nk-dev-ico {
+	display: none;
+	width: 14px;
+	height: 14px;
+	flex: none;
+	background: var(--status-online, #57cbde);
+	-webkit-mask-position: center;
+	-webkit-mask-size: contain;
+	-webkit-mask-repeat: no-repeat;
+	mask-position: center;
+	mask-size: contain;
+	mask-repeat: no-repeat;
+}
+:is(.nk-prev-users, .nk-prev-device).dev-bp .nk-dev-ico {
+	display: inline-block;
+	-webkit-mask-image: url("../../../Patches/Icons/Steam/Gamepad.svg");
+	mask-image: url("../../../Patches/Icons/Steam/Gamepad.svg");
+}
+:is(.nk-prev-users, .nk-prev-device).dev-mob .nk-dev-ico {
+	display: inline-block;
+	-webkit-mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Mobile.svg");
+	mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Mobile.svg");
+}
+.nk-pu-av {
+	position: relative;
+	width: 44px;
+	height: 44px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: var(--button-background);
+	color: var(--SystemAccentColor);
+	overflow: hidden;
+	cursor: pointer;
+}
+.nk-pu-av.plain {
+	border-radius: var(--avatar-radius, 50%);
+	overflow: visible;
+}
+.nk-pu-av.plain img.nk-cp-av-img {
+	border-radius: var(--avatar-radius, 50%);
+}
+.nk-pu-av.framed {
+	border-radius: var(--avatar-radius, 50%);
+	overflow: visible;
+}
+.nk-pu-av.framed .nk-cp-av-frame {
+	inset: -4px;
+	width: calc(100% + 8px);
+	height: calc(100% + 8px);
+}
+.nk-pu-av.framed .nk-cp-av-frame > :is(img, canvas),
+.nk-mp-av .nk-cp-av-frame > :is(img, canvas) {
+	image-rendering: -webkit-optimize-contrast;
+}
+.nk-mp-av .nk-cp-av-frame {
+	inset: -7px;
+	width: calc(100% + 14px);
+	height: calc(100% + 14px);
+}
+.nk-pu-av.framed img.nk-cp-av-img {
+	border-radius: var(--avatar-radius, 50%);
+}
+.nk-pu-av.framed.has-frame,
+.nk-pu-av.framed.has-frame img.nk-cp-av-img {
+	border-radius: var(--frame-avatar-radius, var(--avatar-radius, 50%));
+}
+/* Fallback decorative frame ring when neither self nor friends have an avatar_frame loaded */
+.nk-pu-av.framed.mock-frame::after {
+	content: "";
+	position: absolute;
+	inset: -3px;
+	border-radius: calc(var(--frame-avatar-radius, var(--avatar-radius, 50%)) + 2px);
+	border: 2.5px solid var(--SystemAccentColor);
+	pointer-events: none;
+	z-index: 2;
+}
+.nk-pu-av.group {
+	border-radius: var(--group-avatar-radius, 25%);
+}
+.nk-pu-av.group svg {
+	width: 24px;
+	height: 24px;
+}
+.nk-pu-av img.nk-cp-av-img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	display: block;
+}
+.nk-pu-dot {
+	position: absolute;
+	right: -1px;
+	bottom: -1px;
+	width: 11px;
+	height: 11px;
+	border-radius: var(--status-radius, 50%);
+	background: var(--status-online, #57cbde);
+	outline: 2px solid var(--secondary-background);
+	z-index: 5;
+}
+.nk-pu-dot.playing {
+	background: var(--status-playing, #60c578);
+}
+.nk-pu-dot.mp-offline {
+	width: 14px;
+	height: 14px;
+	right: -1px;
+	bottom: -1px;
+	background: var(--status-offline, #898989);
+	outline: 2px solid #14171d;
+}
+.nk-pu-av.has-frame .nk-pu-dot {
+	border-radius: var(--frame-status-radius, var(--status-radius, 50%));
+}
+/* Online indicator stays visible above avatar frame in Modern mode */
+.nk-prev-lastseen.legacy-ind .nk-pu-dot.mp-offline {
+	visibility: hidden;
+}
+.nk-prev-lastseen.legacy-ind .nk-mp-av:not(.has-frame) img.nk-cp-av-img {
+	outline: 1.5px solid var(--status-offline, #898989);
+}
+.nk-prev-lastseen.modern-ind .nk-mp-av .nk-pu-dot.mp-offline {
+	visibility: visible;
+}
+.nk-prev-users.legacy-ind .nk-pu-av.framed:not(.has-frame) img.nk-cp-av-img {
+	outline: 1.5px solid var(--status-playing, #60c578);
+}
+.nk-prev-users.modern-ind .nk-pu-av.framed .nk-pu-dot.playing {
+	visibility: visible;
+}
+.nk-prev-users.modern-ind .nk-pu-av.framed img.nk-cp-av-img {
+	outline: none;
+}
+.nk-pu-dot.acc-dot {
+	width: 7px;
+	height: 7px;
+	right: -1px;
+	bottom: -1px;
+	outline: 2px solid var(--main-background);
+}
+/* Legacy: 1px solid outline on plain avatar, dot hidden */
+.nk-prev-users.legacy-ind .nk-pu-dot {
+	visibility: hidden;
+}
+.nk-prev-users.legacy-ind .nk-pu-av.plain img.nk-cp-av-img {
+	outline: 1.5px solid var(--status-online, #57cbde);
+}
+/* Modern: no outline, clean corner dot */
+.nk-prev-users.modern-ind .nk-pu-dot {
+	visibility: visible;
+}
+.nk-prev-users.modern-ind .nk-pu-av.plain img.nk-cp-av-img {
+	outline: none;
+}
+.nk-pu-lbl {
+	font-size: 11px;
+	font-weight: 600;
+	color: var(--text-muted-color);
+}
+
+/* UI Personalization -> Authentic NEVKO-UI Header preview at top of tab */
+.nk-prev-header {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	min-height: 46px;
+	padding: 8px 10px;
+	background: var(--main-background);
+	border-radius: var(--button-radius);
+	overflow-x: auto;
+	overflow-y: hidden;
+	scrollbar-width: none;
+}
+.nk-prev-header::-webkit-scrollbar { display: none; }
+.nk-ph-nav,
+.nk-ph-extras {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex: none;
+}
+.nk-ph-ico {
+	display: inline-block;
+	width: 16px;
+	height: 16px;
+	flex: none;
+	background: currentColor;
+	-webkit-mask-position: center;
+	-webkit-mask-size: contain;
+	-webkit-mask-repeat: no-repeat;
+	mask-position: center;
+	mask-size: contain;
+	mask-repeat: no-repeat;
+}
+.nk-ph-ico.ico-arrow-left {
+	width: 15px;
+	height: 15px;
+	-webkit-mask-image: url("../../../Patches/Icons/Gamescope/arrow-left.svg");
+	mask-image: url("../../../Patches/Icons/Gamescope/arrow-left.svg");
+}
+.nk-ph-ico.ico-arrow-right {
+	width: 15px;
+	height: 15px;
+	-webkit-mask-image: url("../../../Patches/Icons/Gamescope/arrow-right.svg");
+	mask-image: url("../../../Patches/Icons/Gamescope/arrow-right.svg");
+}
+.nk-ph-ico.ico-store {
+	-webkit-mask-image: url("../../../Patches/Icons/Steam/Store.svg");
+	mask-image: url("../../../Patches/Icons/Steam/Store.svg");
+}
+.nk-ph-ico.ico-library {
+	width: 14px;
+	height: 14px;
+	-webkit-mask-image: none;
+	mask-image: none;
+	background:
+		linear-gradient(currentColor, currentColor) 0 0 / 6px 6px no-repeat,
+		linear-gradient(currentColor, currentColor) 8px 0 / 6px 6px no-repeat,
+		linear-gradient(currentColor, currentColor) 0 8px / 6px 6px no-repeat,
+		linear-gradient(currentColor, currentColor) 8px 8px / 6px 6px no-repeat;
+}
+.nk-ph-ico.ico-community {
+	-webkit-mask-image: url("../../../Patches/Icons/Steam/Community.svg");
+	mask-image: url("../../../Patches/Icons/Steam/Community.svg");
+}
+.nk-ph-ico.ico-profile {
+	-webkit-mask-image: url("../../../Patches/Icons/Steam/User.svg");
+	mask-image: url("../../../Patches/Icons/Steam/User.svg");
+}
+.nk-ph-ico.ico-modes {
+	-webkit-mask-image: url("../../../Patches/Icons/Steam/Desktop.svg");
+	mask-image: url("../../../Patches/Icons/Steam/Desktop.svg");
+}
+.nk-ph-ico.ico-music {
+	width: 18px;
+	height: 18px;
+	-webkit-mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Music.svg");
+	mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Music.svg");
+}
+.nk-ph-ico.ico-downloads {
+	width: 17px;
+	height: 17px;
+	-webkit-mask-image: url("../../../Patches/Icons/Gamescope/downloads.svg");
+	mask-image: url("../../../Patches/Icons/Gamescope/downloads.svg");
+}
+.nk-ph-ico.ico-add {
+	width: 16px;
+	height: 16px;
+	-webkit-mask-image: url("../../../Patches/Icons/Gamescope/add.svg");
+	mask-image: url("../../../Patches/Icons/Gamescope/add.svg");
+}
+.nk-ph-ico.ico-arrow-down {
+	width: 9px;
+	height: 9px;
+	color: var(--text-muted-color);
+	-webkit-mask-image: url("../../../Patches/Icons/Gamescope/arrow-down.svg");
+	mask-image: url("../../../Patches/Icons/Gamescope/arrow-down.svg");
+}
+.nk-ph-ico.ico-friends {
+	width: 17px;
+	height: 17px;
+	-webkit-mask-image: url("../../../Patches/Icons/Steam/Friends.svg");
+	mask-image: url("../../../Patches/Icons/Steam/Friends.svg");
+}
+.nk-ph-ico.ico-menu {
+	width: 14px;
+	height: 14px;
+	-webkit-mask-image: url("../../../Patches/Icons/Gamescope/menu.svg");
+	mask-image: url("../../../Patches/Icons/Gamescope/menu.svg");
+}
+/* Exact right-header icon masks from live DevTools (20x20 box, 16px mask-size on Steam/ icons; 16x16px notif) */
+.nk-ph-ico.ico-gs-add {
+	width: 20px;
+	height: 20px;
+	-webkit-mask-size: 16px;
+	mask-size: 16px;
+	-webkit-mask-image: url("../../../Patches/Icons/Steam/Add.svg");
+	mask-image: url("../../../Patches/Icons/Steam/Add.svg");
+}
+.nk-ph-ico.ico-gs-gamepad {
+	width: 20px;
+	height: 20px;
+	-webkit-mask-size: 16px;
+	mask-size: 16px;
+	-webkit-mask-image: url("../../../Patches/Icons/Steam/Gamepad.svg");
+	mask-image: url("../../../Patches/Icons/Steam/Gamepad.svg");
+}
+.nk-ph-ico.ico-gs-downloads {
+	width: 20px;
+	height: 20px;
+	-webkit-mask-size: 16px;
+	mask-size: 16px;
+	-webkit-mask-image: url("../../../Patches/Icons/Steam/Download.svg");
+	mask-image: url("../../../Patches/Icons/Steam/Download.svg");
+}
+.nk-ph-ico.ico-gs-friends {
+	width: 20px;
+	height: 20px;
+	-webkit-mask-size: 16px;
+	mask-size: 16px;
+	-webkit-mask-image: url("../../../Patches/Icons/Steam/Friends.svg");
+	mask-image: url("../../../Patches/Icons/Steam/Friends.svg");
+}
+.nk-ph-ico.ico-gs-news {
+	width: 18px;
+	height: 18px;
+	-webkit-mask-size: 16px;
+	mask-size: 16px;
+	-webkit-mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/SteamNews.svg");
+	mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/SteamNews.svg");
+}
+.nk-ph-ico.ico-gs-notif {
+	width: 20px;
+	height: 20px;
+	-webkit-mask-size: 18px;
+	mask-size: 18px;
+	-webkit-mask-image: url("../../../Patches/Icons/Gamescope/notifications.svg");
+	mask-image: url("../../../Patches/Icons/Gamescope/notifications.svg");
+}
+.nk-ph-acc .nk-ph-acc-name {
+	color: var(--status-online, #57cbde);
+}
+.nk-ph-ico.ico-notif {
+	width: 17px;
+	height: 17px;
+	-webkit-mask-image: url("../../../Patches/Icons/Gamescope/notifications.svg");
+	mask-image: url("../../../Patches/Icons/Gamescope/notifications.svg");
+}
+.nk-ph-arrow svg {
+	width: 14px;
+	height: 14px;
+	display: block;
+}
+.nk-ph-arrow.left svg {
+	transform: scale(-1, 1);
+}
+.nk-ph-arrow,
+.nk-ph-btn.square {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	min-width: 32px;
+	padding: 0;
+	border-radius: var(--button-radius);
+	background: var(--button-background);
+	color: var(--text-muted-color);
+	flex: none;
+}
+.nk-ph-btn.downloads {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	height: 32px;
+	min-width: 32px;
+	padding: 0 10px;
+	border-radius: var(--button-radius);
+	background: var(--button-background);
+	color: var(--text-muted-color);
+	font-size: 12px;
+	font-weight: 600;
+	flex: none;
+}
+.nk-prev-header.hide-arrows .nk-ph-arrow { display: none; }
+.nk-prev-header.hide-profile .nk-ph-pill.nav-profile { display: none; }
+.nk-ph-btn.modes,
+.nk-ph-btn.music { display: none; }
+.nk-prev-header.show-modes .nk-ph-btn.modes { display: inline-flex; }
+.nk-prev-header.show-music .nk-ph-btn.music { display: inline-flex; }
+.nk-prev-header.compact-dl .nk-ph-dl-txt { display: none; }
+.nk-prev-header.compact-dl .nk-ph-btn.downloads { width: 28px; padding: 0; }
+.nk-ph-pill {
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
+	height: 32px;
+	padding: 0 11px;
+	border-radius: var(--button-radius);
+	background: var(--button-background);
+	color: var(--text-muted-color);
+	font-size: 12.5px;
+	font-weight: 700;
+	white-space: nowrap;
+}
+.nk-ph-pill.active {
+	background: var(--SystemAccentColor-Transparent);
+	color: var(--SystemAccentColor);
+}
+.nk-prev-header.btns-icons .nk-ph-p-txt { display: none; }
+.nk-prev-header.btns-icons .nk-ph-pill { padding: 0 8px; }
+.nk-prev-header.btns-text .nk-ph-ico { display: none; }
+.nk-ph-spacer { flex: 1; min-width: 4px; }
+/* UI Personalization -> Combined single-row Header preview (drag to reorder, right-click to hide/show) */
+.nk-prev-hdr {
+	display: flex;
+	flex-direction: column;
+	align-items: stretch;
+	gap: 8px;
+	padding: 10px 12px;
+	background: var(--main-background);
+	border-radius: var(--button-radius);
+	overflow-x: auto;
+	overflow-y: hidden;
+	scrollbar-width: none;
+}
+.nk-prev-hdr-row {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	width: 100%;
+}
+.nk-prev-hdr.is-wrapped .nk-prev-hdr-row {
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+}
+.nk-prev-hdr-divider {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 4px;
+	width: 4px;
+	height: 20px;
+	margin: 0 2px;
+	flex: none;
+	opacity: 0.5;
+}
+.nk-prev-hdr.is-wrapped .nk-prev-hdr-divider {
+	flex-direction: row;
+	width: auto;
+	height: 4px;
+	margin: 2px 0;
+}
+.nk-prev-hdr-dot {
+	width: 4px;
+	height: 4px;
+	border-radius: 1px;
+	background: var(--text-muted-color);
+	flex: none;
+}
+.nk-prev-hdr-right .nk-ph-extras {
+	display: contents;
+}
+.nk-prev-hdr-hint {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	padding-top: 8px;
+	margin-top: 0;
+	border-top: 1px solid var(--button-background);
+	user-select: none;
+}
+.nk-prev-hdr-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	height: 22px;
+	padding: 0 8px;
+	border-radius: var(--button-radius);
+	background: var(--button-background);
+	color: var(--text-muted-color);
+	font-size: 11px;
+	font-weight: 600;
+	line-height: 1;
+}
+.nk-prev-hdr-chip .nk-ph-ico {
+	width: 13px;
+	height: 13px;
+	flex: none;
+	background-color: currentColor;
+}
+.nk-ph-ico.ico-hint-reorder {
+	-webkit-mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Reorder.svg");
+	mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Reorder.svg");
+}
+.nk-ph-ico.ico-hint-mouse {
+	-webkit-mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Mouse.svg");
+	mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Mouse.svg");
+}
+.nk-ph-ico.ico-hint-home {
+	-webkit-mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Home.svg");
+	mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Home.svg");
+}
+.nk-ph-ico.ico-hint-reset {
+	-webkit-mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Refresh.svg");
+	mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Refresh.svg");
+}
+.nk-prev-hdr-reset {
+	margin-left: auto;
+	height: 24px;
+	padding: 0 9px;
+	border: none;
+	font-family: inherit;
+	font-size: 11px;
+	font-weight: 600;
+	line-height: 1;
+	color: var(--text-muted-color);
+	cursor: pointer;
+	transition: background-color 0.14s ease, color 0.14s ease, opacity 0.14s ease;
+}
+.nk-prev-hdr-reset:hover {
+	background: var(--button-hover-background);
+	color: var(--text-bright-color);
+}
+.nk-prev-hdr-reset.is-default {
+	opacity: 0.35;
+	color: var(--text-muted-color);
+	pointer-events: none;
+}
+.nk-prev-hdr :is(.nk-ph-pill, .nk-ph-arrow, .nk-ph-btn, .nk-ph-acc) {
+	cursor: pointer;
+	user-select: none;
+	transform-origin: center;
+}
+.nk-ph-nav [data-left-id],
+.nk-prev-hdr-right [data-right-id] {
+	cursor: grab;
+	transition: opacity 0.14s ease, outline-color 0.14s ease;
+}
+.nk-ph-nav .dragging,
+.nk-prev-hdr-right .dragging {
+	opacity: 0.45;
+	cursor: grabbing;
+	pointer-events: none;
+}
+.nk-ph-nav .drop-over,
+.nk-prev-hdr-right .drop-over {
+	outline: 2px dashed var(--SystemAccentColor);
+	outline-offset: -2px;
+}
+body.nk-hdr-dragging {
+	cursor: grabbing !important;
+	user-select: none !important;
+}
+body.nk-hdr-drag-blocked,
+body.nk-hdr-drag-blocked .nk-prev-hdr [data-left-id],
+body.nk-hdr-drag-blocked .nk-prev-hdr [data-right-id],
+body.nk-hdr-drag-blocked .nk-prev-hdr :is(.nk-ph-pill, .nk-ph-arrow, .nk-ph-btn, .nk-ph-acc, .nk-prev-hdr-divider) {
+	cursor: not-allowed !important;
+}
+.nk-hdr-drag-ghost-wrap {
+	position: fixed !important;
+	left: 0 !important;
+	top: 0 !important;
+	z-index: 99999 !important;
+	pointer-events: none !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	min-height: 0 !important;
+	display: inline-flex !important;
+	opacity: 0.92;
+	will-change: transform;
+	transition: opacity 0.1s ease;
+}
+.nk-hdr-drag-ghost-wrap.blocked {
+	opacity: 0.48;
+}
+.nk-hdr-drag-ghost {
+	pointer-events: none !important;
+	box-sizing: border-box !important;
+	box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+.nk-ph-nav .is-hidden {
+	opacity: 0.32;
+}
+.nk-ph-nav .nk-ph-pill.is-startup {
+	background: var(--SystemAccentColor-Transparent);
+	color: var(--SystemAccentColor);
+}
+.MillenniumDesktopSidebar_EditorContent .Field.nk-set-row-hidden,
+.MillenniumDesktopSidebar_EditorContent .Field[data-condition="Compact Downloads Button"],
+.MillenniumDesktopSidebar_EditorContent [data-condition="Compact Downloads Button"] {
+	display: none !important;
+}
+.nk-prev-hdr::-webkit-scrollbar { display: none; }
+.nk-prev-hdr-left,
+.nk-prev-hdr-right {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 37px;
+	padding: 0;
+	background: transparent;
+	border-radius: 0;
+	flex: none;
+}
+/* Exact DevTools replica of .SteamButton (32x32 logo, 14px/700, letter-spacing: 2.5px, uppercase) */
+.nk-ph-pill.nav-steam {
+	background: transparent;
+	color: #FFFFFF;
+	padding: 0 6px 0 0;
+	gap: 6px;
+	height: 37px;
+	font-size: 14px;
+	font-weight: 700;
+	letter-spacing: 2.5px;
+	text-transform: uppercase;
+}
+.nk-ph-ico.ico-steam {
+	width: 32px;
+	height: 32px;
+	color: #FFFFFF;
+	-webkit-mask-image: url("../../../Patches/Icons/Gamescope/steam.svg");
+	mask-image: url("../../../Patches/Icons/Gamescope/steam.svg");
+}
+.nk-prev-hdr-left .nk-ph-pill:not(.nav-steam) {
+	height: 32px;
+	padding: 0 16px 0 13px;
+	gap: 8px;
+	font-size: 14px;
+	font-weight: 700;
+}
+.nk-prev-hdr-left .nk-ph-pill:not(.nav-steam) .nk-ph-ico {
+	width: 20px;
+	height: 20px;
+	-webkit-mask-size: 16px;
+	mask-size: 16px;
+}
+.nk-prev-hdr-left .nk-ph-pill:not(.nav-steam) .nk-ph-ico.ico-library {
+	background:
+		linear-gradient(currentColor, currentColor) 3px 3px / 6px 6px no-repeat,
+		linear-gradient(currentColor, currentColor) 11px 3px / 6px 6px no-repeat,
+		linear-gradient(currentColor, currentColor) 3px 11px / 6px 6px no-repeat,
+		linear-gradient(currentColor, currentColor) 11px 11px / 6px 6px no-repeat;
+}
+.nk-prev-hdr-left.hide-arrows .nk-ph-arrow { display: none; }
+.nk-prev-hdr-left.btns-icons .nk-ph-p-txt { display: none; }
+/* Exact live DevTools width in Icons mode: 42x32px */
+.nk-prev-hdr-left.btns-icons .nk-ph-pill:not(.nav-steam) {
+	width: 42px;
+	height: 32px;
+	min-width: 42px;
+	padding: 0;
+	gap: 0;
+	justify-content: center;
+}
+.nk-prev-hdr-left.btns-text .nk-ph-pill:not(.nav-steam) {
+	padding: 0 16px;
+	gap: 0;
+}
+.nk-prev-hdr-left.btns-text .nk-ph-pill:not(.nav-steam) .nk-ph-ico { display: none; }
+.nk-ph-btn.modes svg { width: 15px; height: 15px; display: block; }
+.nk-ph-btn.square svg,
+.nk-ph-btn.downloads svg,
+.nk-ph-btn.friends svg {
+	width: 20px;
+	height: 20px;
+	display: block;
+	flex: none;
+}
+.nk-ph-btn.notif svg {
+	width: 16px;
+	height: 16px;
+	display: block;
+	flex: none;
+}
+.nk-ph-btn.news,
+.nk-ph-btn.notif,
+.nk-ph-btn.friends {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 40px;
+	height: 32px;
+	min-width: 40px;
+	padding: 0;
+	border-radius: var(--button-radius);
+	background: var(--button-background);
+	color: var(--text-muted-color);
+	flex: none;
+}
+.nk-prev-hdr-right .nk-ph-btn.modes { display: inline-flex; }
+.nk-prev-hdr-right .nk-ph-btn.is-hidden { opacity: 0.32; }
+.nk-prev-hdr-right.show-music .nk-ph-btn.music { display: inline-flex; }
+.nk-prev-hdr-right.compact-dl .nk-ph-dl-txt { display: none; }
+.nk-prev-hdr-right.compact-dl .nk-ph-btn.downloads { width: 32px; padding: 0; }
+.nk-prev-hdr-right.hide-name .nk-ph-acc-name,
+.nk-prev-hdr-right.hide-name .nk-ph-acc .ico-arrow-down,
+.nk-prev-hdr-right.hide-name .nk-ph-acc .nk-cp-badge,
+.nk-prev-hdr-right.hide-bal .nk-ph-acc-bal { display: none; }
+.nk-prev-hdr-right.hide-name .nk-ph-acc { padding: 0 14px; gap: 8px; }
+.nk-prev-hdr-right.hide-name.hide-bal .nk-ph-acc { padding: 0 14px; gap: 0; }
+.nk-prev-hdr-right.hide-name.hide-bal.acc-minimal .nk-ph-acc,
+.nk-prev-hdr-right.acc-minimal .nk-ph-acc {
+	width: 32px;
+	height: 32px;
+	padding: 0;
+	gap: 0;
+	background: transparent;
+	justify-content: center;
+}
+.nk-prev-hdr-right.acc-minimal .nk-ph-acc-av {
+	width: 28px;
+	height: 28px;
+}
+
+/* Exact live DevTools spacing of Account Button (203x32px: left 14, av 24, gap 6, nick, gap 6, badge 16, gap 6, arrow 10, gap 4, bal, right 12) */
+.nk-ph-acc {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	height: 32px;
+	padding: 0 12px 0 14px;
+	border-radius: var(--button-radius);
+	background: var(--button-background);
+	color: var(--text-bright-color);
+	font-size: 12px;
+	font-weight: 600;
+	flex: none;
+}
+.nk-ph-acc-av {
+	position: relative;
+	width: 24px;
+	height: 24px;
+	border-radius: var(--avatar-radius, 50%);
+	overflow: visible;
+	background: var(--secondary-background);
+	color: var(--SystemAccentColor);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex: none;
+}
+.nk-ph-acc .nk-cp-badge {
+	margin: 0 0 0 6px;
+	transform: translateY(2.5px);
+}
+.nk-ph-acc .nk-ph-ico.ico-arrow-down {
+	width: 10px;
+	height: 10px;
+	color: var(--status-online, #57cbde);
+}
+.nk-ph-acc .nk-ph-acc-bal {
+	margin-left: -2px;
+	color: var(--text-muted-color);
+	font-weight: 600;
+	white-space: nowrap;
+	transform: translateY(1px);
+}
+
+/* UI Personalization -> Game List Style inline clickable selector (Classic / Plaques / Covers) */
+.nk-gl-style-row {
+	display: flex !important;
+	flex-direction: column !important;
+	align-items: stretch !important;
+	gap: 8px !important;
+}
+.nk-gl-style-row > .FieldLeftColumn,
+.nk-gl-style-row > [class*="FieldLeftColumn"] {
+	width: 100% !important;
+	max-width: 100% !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	align-self: stretch !important;
+	text-align: left !important;
+	flex: none !important;
+}
+.nk-gl-style-row > .FieldRightColumn,
+.nk-gl-style-row > [class*="FieldRightColumn"],
+.nk-gl-style-row .DialogDropDown_Container,
+.nk-gl-style-row .DialogInput_Wrapper,
+.nk-gl-style-row [class*="FieldChildren_"] {
+	display: none !important;
+}
+.nk-pl-grid {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 6px;
+	width: 100%;
+}
+.nk-pl-opt {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	padding: 10px 8px 8px;
+	background: var(--main-background);
+	border: none;
+	border-radius: var(--button-radius);
+	outline: 2px solid transparent;
+	outline-offset: -2px;
+	cursor: pointer;
+	text-align: left;
+	font: inherit;
+	transition: outline-color 0.14s ease;
+}
+.nk-pl-opt.sel {
+	outline-color: var(--SystemAccentColor);
+}
+.nk-pl-body {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	gap: 4px;
+	width: 100%;
+	min-height: 96px;
+	padding: 6px;
+	box-sizing: border-box;
+	border-radius: var(--button-radius);
+	background: var(--secondary-background);
+}
+.nk-pl-classic {
+	display: flex;
+	align-items: center;
+	gap: 5px;
+	height: 20px;
+	padding: 0 5px;
+	border-radius: 4px;
+	font-size: 10.5px;
+	color: var(--text-muted-color);
+}
+.nk-pl-classic.act {
+	background: var(--SystemAccentColor-Transparent);
+	color: var(--SystemAccentColor);
+}
+.nk-pl-plaque {
+	display: flex;
+	align-items: center;
+	gap: 7px;
+	height: 34px;
+	padding: 0 7px;
+	border-radius: var(--button-radius);
+	background: var(--button-background);
+}
+.nk-pl-plaque.act {
+	background: var(--SystemAccentColor-Transparent);
+}
+.nk-pl-meta { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.nk-pl-title { font-size: 10.5px; font-weight: 700; color: var(--text-bright-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nk-pl-plaque.act .nk-pl-title { color: var(--SystemAccentColor); }
+.nk-pl-hrs { font-size: 9.5px; color: var(--text-muted-color); }
+.nk-pl-c-txt { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.nk-pl-sq { width: 12px; height: 12px; border-radius: 3px; background: var(--button-background); flex: none; overflow: hidden; }
+.nk-pl-sq.lg { width: 20px; height: 20px; border-radius: 4px; }
+.nk-pl-sq img,
+.nk-pl-ico-sq img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: inherit; }
+.nk-pl-ico-sq img { object-position: center top; }
+.nk-pl-icons {
+	display: grid;
+	grid-template-columns: repeat(2, 1fr);
+	gap: 6px;
+	width: 96px;
+	margin: 0 auto;
+}
+.nk-pl-ico-sq {
+	width: 100%;
+	aspect-ratio: 1 / 1;
+	border-radius: var(--button-radius);
+	background: var(--button-background);
+	overflow: hidden;
+}
+.nk-pl-ico-sq.act { background: var(--SystemAccentColor-Transparent); }
+.nk-pl-c-sub {
+	display: inline-flex;
+	align-items: center;
+	flex: none;
+	font-size: 9.5px;
+	line-height: 1;
+	color: var(--text-muted-color);
+	white-space: nowrap;
+}
+.nk-pl-c-sub::before {
+	content: "·";
+	margin-right: 5px;
+	opacity: 0.7;
+}
+.nk-pl-grid.ni-hide-label .nk-pl-c-sub {
+	display: none;
+}
+.nk-pl-grid.ni-dim .nk-pl-classic.off > :is(.nk-pl-sq, .nk-pl-c-txt, .nk-pl-c-sub),
+.nk-pl-grid.ni-dim .nk-pl-plaque.off > :is(.nk-pl-sq, .nk-pl-meta) {
+	opacity: 0.45;
+}
+.nk-pl-grid.ni-dim .nk-pl-ico-sq.off img {
+	opacity: 0.35;
+}
+.nk-pl-classic > *,
+.nk-pl-plaque > *,
+.nk-pl-ico-sq img {
+	transition: opacity 0.14s ease;
+}
+.nk-pl-lbl {
+	margin-top: auto;
+	padding-top: 2px;
+	text-align: center;
+	font-size: 11px;
+	font-weight: 700;
+	color: var(--text-muted-color);
+}
+.nk-pl-opt.sel .nk-pl-lbl,
+.nk-cw-opt.sel .nk-pl-lbl { color: var(--SystemAccentColor); }
+
+/* Chats -> Chat Window Title inline clickable selector (Header with optional right-side 3-line menu button vs Tabs) */
+.nk-cw-grid {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 6px;
+	width: 100%;
+}
+.nk-cw-opt {
+	display: flex;
+	flex-direction: column;
+	align-items: stretch;
+	gap: 6px;
+	padding: 8px;
+	background: var(--main-background);
+	border: none;
+	border-radius: var(--button-radius);
+	outline: 2px solid transparent;
+	outline-offset: -2px;
+	cursor: pointer;
+	text-align: left;
+	font: inherit;
+	transition: outline-color 0.14s ease;
+}
+.nk-cw-opt.sel { outline-color: var(--SystemAccentColor); }
+.nk-cw-head {
+	position: relative;
+	overflow: hidden;
+	display: flex;
+	align-items: center;
+	gap: 7px;
+	width: 100%;
+	box-sizing: border-box;
+	height: 32px;
+	padding: 0 4px 0 8px;
+	background: var(--secondary-background);
+	border-radius: var(--button-radius);
+	font-size: 11px;
+	font-weight: 700;
+	color: var(--text-bright-color);
+	min-width: 0;
+}
+.nk-cw-head > :not(.nk-hdr-backdrop),
+.nk-pf-chat-head > :not(.nk-hdr-backdrop) {
+	position: relative;
+	z-index: 1;
+}
+/* Exact replica of real #nk-chat-header-backdrop from Chat.css (fade down + sides, saturate/brightness boost) */
+.nk-hdr-backdrop {
+	display: none;
+	position: absolute;
+	inset: 0;
+	z-index: 0;
+	overflow: hidden;
+	pointer-events: none;
+	border-radius: inherit;
+	--nk-fade-down: linear-gradient(to bottom, #000 30%, rgba(0, 0, 0, .7) 55%, rgba(0, 0, 0, .3) 80%, transparent);
+	--nk-fade-sides: linear-gradient(to right, transparent, #000 28px, #000 calc(100% - 28px), transparent);
+	-webkit-mask-image: var(--nk-fade-down), var(--nk-fade-sides);
+	-webkit-mask-composite: source-in;
+	mask-image: var(--nk-fade-down), var(--nk-fade-sides);
+	mask-composite: intersect;
+}
+.nk-hdr-backdrop.is-on {
+	display: block;
+}
+.nk-hdr-backdrop > :is(img, video) {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	object-position: center 30%;
+	filter: saturate(1.2) brightness(1.15);
+}
+.nk-cw-menu-btn {
+	display: none;
+	align-items: center;
+	justify-content: center;
+	margin-left: auto;
+	width: 24px;
+	height: 24px;
+	border-radius: var(--button-radius);
+	background: var(--button-background);
+	color: var(--text-muted-color);
+	flex: none;
+}
+.nk-cw-grid.show-menu-icon .nk-cw-menu-btn { display: inline-flex; }
+.nk-cw-menu-btn .nk-cw-menu {
+	display: block;
+	width: 14px;
+	height: 14px;
+	background-color: currentColor;
+}
+.nk-cw-av {
+	position: relative;
+	width: 18px;
+	height: 18px;
+	border-radius: var(--avatar-radius, 50%);
+	overflow: hidden;
+	background: var(--button-background);
+	flex: none;
+}
+.nk-cw-av img.nk-cp-av-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.nk-cw-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nk-cw-tabs { display: flex; gap: 6px; width: 100%; }
+.nk-cw-tab {
+	flex: 1;
+	min-width: 0;
+	height: 32px;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	padding: 0 8px 0 6px;
+	border-radius: var(--button-radius);
+	background: var(--button-background);
+	color: var(--text-muted-color);
+	font-size: 11px;
+	font-weight: 700;
+	white-space: nowrap;
+	overflow: hidden;
+}
+.nk-cw-tab.act {
+	background: var(--SystemAccentColor-Transparent);
+	color: var(--text-bright-color);
+}
+.nk-ctab-av {
+	position: relative;
+	width: 18px;
+	height: 18px;
+	border-radius: var(--avatar-radius, 50%);
+	overflow: hidden;
+	background: var(--secondary-background);
+	flex: none;
+}
+.nk-ctab-av img.nk-cp-av-img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	display: block;
+}
+.nk-ctab-name {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	text-align: left;
+}
+.nk-ph-ico.ico-ctab-close {
+	width: 10px;
+	height: 10px;
+	flex: none;
+	opacity: 0.65;
+	-webkit-mask-image: url("../../../Patches/Icons/Steam/Close.svg");
+	mask-image: url("../../../Patches/Icons/Steam/Close.svg");
+}
+.nk-pu-dot.acc-dot {
+	position: absolute;
+	width: 7px;
+	height: 7px;
+	right: -1px;
+	bottom: -1px;
+	outline: 2px solid var(--main-background);
+	z-index: 4;
+}
+.nk-prev-hdr-right.legacy-ind .nk-pu-dot.acc-dot {
+	visibility: hidden !important;
+}
+.nk-prev-hdr-right.legacy-ind .nk-ph-acc-av img.nk-cp-av-img {
+	outline: 1.5px solid var(--status-online, #57cbde);
+}
+.nk-prev-hdr-right.modern-ind .nk-pu-dot.acc-dot {
+	visibility: visible !important;
+}
+.nk-ph-acc-av.has-frame { overflow: visible; }
+.nk-ph-acc-av img.nk-cp-av-img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	display: block;
+	border-radius: inherit;
+}
+.nk-ph-acc-bal,
+.nk-pr-bal {
+	color: var(--text-muted-color);
+	font-weight: 600;
+	white-space: nowrap;
+}
+.nk-prev-header.hide-name .nk-ph-acc-name,
+.nk-prev-header.hide-bal .nk-ph-acc-bal { display: none; }
+.nk-prev-header.hide-name.hide-bal .nk-ph-acc { padding: 0 4px; }
+
+/* Chats -> Friends List preview (authentic NEVKO-UI Friends + Chat windows, Docked vs Separate via bSingleWindowMode) */
+.nk-prev-friends {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+.nk-pf-wrap {
+	display: flex;
+	align-items: stretch;
+	gap: 14px;
+	transition: gap 0.18s ease;
+}
+.nk-prev-friends.is-docked .nk-pf-wrap {
+	gap: 0;
+}
+.nk-pf-win {
+	background: var(--main-background);
+	border-radius: var(--card-radius, 10px);
+	border: 1px solid var(--button-background);
+	box-shadow: 0 8px 22px rgba(0, 0, 0, 0.34);
+	padding: 8px;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	min-height: 184px;
+	box-sizing: border-box;
+	transition: border-radius 0.18s ease, box-shadow 0.18s ease;
+}
+.nk-prev-friends.is-docked .nk-pf-win {
+	box-shadow: none;
+	border-color: transparent;
+}
+.nk-prev-friends.is-docked .nk-pf-win.list {
+	border-top-right-radius: 0;
+	border-bottom-right-radius: 0;
+	border-right: 1px solid var(--button-background);
+}
+.nk-prev-friends.is-docked .nk-pf-win.chat {
+	border-top-left-radius: 0;
+	border-bottom-left-radius: 0;
+}
+.nk-pf-win.list { width: 214px; flex: none; }
+.nk-pf-win.chat { flex: 1; min-width: 0; }
+
+.nk-pf-me {
+	display: flex;
+	align-items: center;
+	gap: 7px;
+	height: 28px;
+	padding: 0 4px;
+}
+.nk-pf-me-name {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	font-size: 11.5px;
+	font-weight: 700;
+	color: var(--status-online, #57cbde);
+	min-width: 0;
+	overflow: hidden;
+	white-space: nowrap;
+}
+.nk-pf-tabs { display: flex; gap: 6px; }
+.nk-prev-friends.hide-tabs .nk-pf-tabs { display: none; }
+.nk-pf-tab {
+	flex: 1;
+	height: 22px;
+	padding: 0 8px;
+	border: none;
+	border-radius: var(--button-radius);
+	background: var(--button-background);
+	color: var(--text-muted-color);
+	font: inherit;
+	font-size: 10.5px;
+	font-weight: 700;
+	cursor: pointer;
+	transition: background-color 0.14s ease, color 0.14s ease;
+}
+.nk-pf-tab:hover { color: var(--text-bright-color); background: var(--button-hover-background, var(--button-background)); }
+.nk-pf-tab.active {
+	background: var(--SystemAccentColor-Transparent);
+	color: var(--SystemAccentColor);
+}
+
+.nk-pf-card {
+	background: var(--secondary-background);
+	border-radius: var(--card-radius, 10px);
+	padding: 6px;
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+.nk-pf-friends-pane { flex: 1; }
+.nk-pf-chats-pane {
+	display: none;
+	flex: 1;
+	flex-direction: column;
+	gap: 6px;
+}
+.nk-prev-friends.tab-chats .nk-pf-friends-pane { display: none; }
+.nk-prev-friends.tab-chats .nk-pf-chats-pane { display: flex; }
+.nk-pf-recent-card { order: 1; }
+.nk-pf-groups-card { order: 2; }
+.nk-prev-friends.groups-top .nk-pf-groups-card { order: 0; }
+.nk-pf-sec-lbl {
+	padding: 0 4px 2px;
+	font-size: 9.5px;
+	font-weight: 700;
+	color: var(--text-muted-color);
+}
+.nk-pf-unread-grp,
+.nk-pf-online-grp {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	padding: 2px 4px;
+	font-size: 9.5px;
+	font-weight: 700;
+	color: var(--text-muted-color);
+}
+.nk-pf-unread-grp {
+	order: 0;
+}
+.nk-pf-online-grp {
+	order: 2;
+	margin-top: 4px;
+}
+.nk-pf-friends-pane .nk-pf-row.is-unread {
+	order: 1;
+}
+.nk-pf-friends-pane .nk-pf-row.is-peer {
+	order: 4;
+}
+.nk-prev-friends.hide-unread-grp .nk-pf-unread-grp { display: none; }
+.nk-prev-friends.hide-unread-grp .nk-pf-online-grp { order: 0; margin-top: 0; }
+.nk-prev-friends.hide-unread-grp .nk-pf-friends-pane .nk-pf-row.is-unread {
+	order: 3;
+	background: var(--button-background);
+}
+.nk-pf-grp-cnt { opacity: 0.75; }
+
+.nk-pf-row {
+	display: flex;
+	align-items: center;
+	gap: 7px;
+	padding: 5px 6px;
+	border-radius: var(--button-radius);
+	background: var(--button-background);
+	transition: background-color 0.14s ease;
+}
+.nk-pf-row.is-unread {
+	background: color-mix(in srgb, var(--SystemAccentColor) 12%, var(--button-background));
+}
+.nk-pf-av {
+	position: relative;
+	width: 26px;
+	height: 26px;
+	border-radius: var(--avatar-radius, 50%);
+	overflow: visible;
+	background: var(--button-background);
+	color: var(--SystemAccentColor);
+	flex: none;
+}
+.nk-pf-av.sm { width: 22px; height: 22px; }
+.nk-pf-av.xs { width: 18px; height: 18px; }
+.nk-pf-av.group {
+	border-radius: var(--group-avatar-radius, 25%);
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	background: var(--SystemAccentColor-Transparent);
+}
+.nk-pf-av.has-frame { border-radius: var(--frame-avatar-radius, 20%); }
+.nk-pf-av img.nk-cp-av-img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	display: block;
+	border-radius: inherit;
+}
+.nk-pf-av img.nk-cp-av-frame {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	transform: scale(1.2);
+	pointer-events: none;
+}
+.nk-pf-dot {
+	position: absolute;
+	right: -1px;
+	bottom: -1px;
+	width: 7px;
+	height: 7px;
+	border-radius: var(--status-radius, 50%);
+	background: var(--status-online, #57cbde);
+	box-shadow: 0 0 0 2px var(--secondary-background);
+}
+.nk-pf-dot.playing { background: var(--status-playing, #4cd18a); }
+.nk-pf-meta {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	flex: 1;
+	gap: 1px;
+}
+.nk-pf-name {
+	display: inline-flex;
+	align-items: center;
+	gap: 3px;
+	font-size: 10.5px;
+	line-height: 1.2;
+	font-weight: 700;
+	color: var(--text-bright-color);
+	min-width: 0;
+	overflow: hidden;
+	white-space: nowrap;
+}
+.nk-pf-name .nk-cp-badge {
+	width: 11px;
+	height: 11px;
+	margin: 0;
+	transform: none;
+}
+.nk-pf-name .nk-cp-badge > svg,
+.nk-pf-name .nk-cp-badge > img {
+	width: 11px;
+	height: 11px;
+}
+.nk-pf-sub {
+	font-size: 9px;
+	line-height: 1.1;
+	color: var(--text-muted-color);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.nk-pf-sub.online { color: var(--status-online, #57cbde); }
+.nk-pf-sub.playing { color: var(--status-playing, #4cd18a); }
+.nk-pf-unread {
+	width: 16px;
+	height: 16px;
+	min-width: 16px;
+	padding: 0;
+	border-radius: 50%;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	background: var(--SystemAccentColor);
+	color: #fff;
+	font-size: 9.5px;
+	font-weight: 700;
+	line-height: 1;
+	flex: none;
+}
+.nk-prev-friends.hide-unread .nk-pf-unread { display: none; }
+
+.nk-pf-chat-head {
+	position: relative;
+	overflow: hidden;
+	display: flex;
+	align-items: center;
+	gap: 7px;
+	height: 28px;
+	padding: 0 6px;
+	border-radius: var(--button-radius);
+	background: var(--secondary-background);
+	font-size: 11px;
+	font-weight: 700;
+	color: var(--text-bright-color);
+}
+.nk-prev-friends.cw-tabs .nk-pf-chat-head { display: none; }
+.nk-pf-chat-title {
+	min-width: 0;
+	flex: 1;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+.nk-pf-chat-menu {
+	display: none;
+	align-items: center;
+	justify-content: center;
+	width: 20px;
+	height: 20px;
+	border-radius: var(--button-radius);
+	background: var(--button-background);
+	color: var(--text-muted-color);
+	flex: none;
+}
+.nk-prev-friends.cw-show-menu .nk-pf-chat-menu { display: inline-flex; }
+.nk-pf-chat-menu .nk-ph-ico { width: 12px; height: 12px; }
+.nk-pf-chat-tabs {
+	display: none;
+	align-items: center;
+	gap: 5px;
+	height: 28px;
+}
+.nk-prev-friends.cw-tabs .nk-pf-chat-tabs { display: flex; }
+.nk-pf-ctab {
+	flex: 1;
+	min-width: 0;
+	height: 26px;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	padding: 0 7px 0 5px;
+	border-radius: var(--button-radius);
+	background: var(--button-background);
+	color: var(--text-muted-color);
+	font-size: 10px;
+	font-weight: 700;
+	white-space: nowrap;
+	overflow: hidden;
+}
+.nk-pf-ctab.act {
+	background: var(--SystemAccentColor-Transparent);
+	color: var(--text-bright-color);
+}
+.nk-pf-chat-body {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	justify-content: flex-end;
+	gap: 6px;
+	padding: 8px 10px;
+	background: var(--main-background);
+	border-radius: var(--card-radius, 10px);
+}
+.nk-pf-msg {
+	display: flex;
+	align-items: flex-end;
+	gap: 6px;
+	min-width: 0;
+}
+.nk-pf-msg-col {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+	max-width: 86%;
+}
+.nk-pf-msg-name,
+.nk-set-chat-prev .nk-cp-name {
+	display: none !important;
+}
+.nk-prev-friends.my-right .nk-pf-msg.out {
+	justify-content: flex-end;
+}
+.nk-prev-friends.my-right .nk-pf-msg.out .nk-pf-msg-av,
+.nk-prev-friends.my-right .nk-pf-msg.out .nk-pf-msg-name {
+	display: none;
+}
+.nk-prev-friends.no-avatars .nk-pf-msg-av {
+	display: none;
+}
+.nk-pf-bub {
+	display: inline-flex;
+	align-items: flex-end;
+	gap: 6px;
+	width: fit-content;
+	max-width: 100%;
+	padding: 5px 9px;
+	border-radius: var(--message-radius, 16px);
+	background: var(--button-background);
+	color: var(--text-bright-color);
+	font-size: 11px;
+	line-height: 15px;
+	box-sizing: border-box;
+	transition: border-radius .12s ease-out;
+}
+.nk-pf-bub.out {
+	background: var(--SystemAccentColor-Transparent);
+	color: var(--text-bright-color);
+}
+.nk-pf-bub-txt {
+	min-width: 0;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.nk-pf-bub-time {
+	flex: none;
+	font-size: 9px;
+	line-height: 11px;
+	margin-bottom: -1px;
+	color: var(--text-muted-color);
+	user-select: none;
+}
+.nk-pf-entry {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	height: 30px;
+}
+.nk-pf-field {
+	order: 2;
+	flex: 1;
+	min-width: 0;
+	height: 30px;
+	padding: 0 6px 0 12px;
+	border-radius: 999px;
+	background: var(--secondary-background);
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 6px;
+}
+.nk-pf-placeholder {
+	font-size: 10.5px;
+	color: var(--text-muted-color);
+	opacity: 0.75;
+	white-space: nowrap;
+}
+.nk-pf-send-in {
+	width: 22px;
+	height: 22px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	color: var(--text-muted-color);
+	flex: none;
+}
+.nk-pf-send-in svg { width: 14px; height: 14px; display: block; }
+.nk-pf-cbtn {
+	width: 28px;
+	height: 28px;
+	border-radius: 50%;
+	background: var(--secondary-background);
+	color: var(--text-muted-color);
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex: none;
+}
+.nk-pf-cbtn svg { width: 15px; height: 15px; display: block; }
+.nk-pf-cbtn.clip { order: 1; }
+.nk-pf-cbtn.emo { order: 3; }
+.nk-pf-cbtn.send-out { order: 4; display: none; }
+
+/* Message Field Buttons: Inside -> [Message... ☺ 📎] [➤] */
+.nk-prev-friends.btns-inside .nk-pf-entry { gap: 0; }
+.nk-prev-friends.btns-inside .nk-pf-field {
+	order: 1;
+	border-radius: 999px 0 0 999px;
+	padding-right: 4px;
+}
+.nk-prev-friends.btns-inside .nk-pf-send-in { display: none; }
+.nk-prev-friends.btns-inside .nk-pf-cbtn.emo {
+	order: 2;
+	width: 26px;
+	height: 30px;
+	border-radius: 0;
+	color: var(--text-muted-color);
+}
+.nk-prev-friends.btns-inside .nk-pf-cbtn.clip {
+	order: 3;
+	width: 28px;
+	height: 30px;
+	border-radius: 0 999px 999px 0;
+	padding-right: 4px;
+}
+.nk-prev-friends.btns-inside .nk-pf-cbtn.send-out {
+	order: 4;
+	display: inline-flex;
+	width: 30px;
+	height: 30px;
+	margin-left: 6px;
+	border-radius: 50%;
+}
+
+.nk-pf-av.group .nk-ph-ico {
+	width: 13px;
+	height: 13px;
+}
+.nk-ph-ico.ico-pf-group {
+	-webkit-mask-image: url("../../../Patches/Icons/Steam/Friends.svg");
+	mask-image: url("../../../Patches/Icons/Steam/Friends.svg");
+}
+
+/* Privacy -> Main preview: authentic Account Menu card (login & balance blur, hover reveals) */
+.nk-prev-privacy {
+	display: flex;
+	align-items: center;
+	overflow: visible;
+}
+.nk-pr-card {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	min-width: 240px;
+	padding: 10px 12px;
+	background: var(--main-background);
+	border-radius: var(--button-radius);
+}
+.nk-pr-top {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+.nk-pr-av {
+	width: 30px;
+	height: 30px;
+}
+.nk-pr-info {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+}
+.nk-pr-name {
+	display: inline-flex;
+	align-items: center;
+	font-size: 12.5px;
+	font-weight: 700;
+	color: var(--text-bright-color);
+	white-space: nowrap;
+}
+.nk-pr-login {
+	font-size: 11px;
+	color: var(--text-muted-color);
+	transition: filter .15s linear;
+}
+.nk-pr-bal-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	padding-top: 8px;
+	border-top: 1px solid var(--button-background);
+	font-size: 12px;
+}
+.nk-pr-bal-lbl { color: var(--text-muted-color); }
+.nk-pr-bal {
+	color: var(--text-bright-color);
+	font-weight: 600;
+	transition: filter .15s linear;
+}
+.nk-prev-privacy.blur-name .nk-pr-login,
+.nk-prev-privacy.blur-bal .nk-pr-bal {
+	filter: blur(5px);
+}
+.nk-prev-privacy.blur-name .nk-pr-login:hover,
+.nk-prev-privacy.blur-bal .nk-pr-bal:hover {
+	filter: none;
+}
+
+/* Placeholder cards for upcoming section previews */
+.nk-prev-placeholder {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 4px;
+	min-height: 76px;
+	padding: 12px 14px;
+	background: var(--main-background);
+	border: 1px dashed var(--button-background);
+	border-radius: var(--button-radius);
+	text-align: center;
+}
+.nk-ph-empty-title {
+	font-size: 12px;
+	font-weight: 700;
+	color: var(--text-muted-color);
+}
+.nk-ph-empty-sub {
+	font-size: 11px;
+	color: var(--text-muted-color);
+	opacity: 0.7;
+}
+
+/* Chats -> Emoticons, Stickers & GIFs live mini-picker */
+.nk-prev-emoji {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 10px;
+	background: var(--main-background);
+	border-radius: var(--button-radius);
+}
+.nk-pe-tabs {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+.nk-pe-tab {
+	height: 28px;
+	padding: 0 10px;
+	border: none;
+	border-radius: var(--button-radius);
+	background: var(--button-background);
+	color: var(--text-muted-color);
+	font: inherit;
+	font-size: 11.5px;
+	font-weight: 700;
+	cursor: pointer;
+	transition: background 0.14s ease, color 0.14s ease;
+}
+.nk-pe-tab:hover {
+	background: var(--button-hover-background, var(--button-background));
+	color: var(--text-bright-color);
+}
+.nk-pe-tab.act {
+	background: var(--SystemAccentColor-Transparent);
+	color: var(--SystemAccentColor);
+}
+.nk-pe-chip {
+	margin-left: auto;
+	height: 22px;
+	line-height: 22px;
+	padding: 0 8px;
+	border-radius: var(--button-radius);
+	background: var(--secondary-background);
+	color: var(--text-muted-color);
+	font-size: 10.5px;
+	font-weight: 600;
+}
+.nk-prev-emoji.is-side-panel .nk-pe-chip {
+	background: var(--SystemAccentColor-Transparent);
+	color: var(--SystemAccentColor);
+}
+.nk-pe-pane {
+	display: none;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	min-height: 60px;
+	padding: 8px 10px;
+	border-radius: var(--button-radius);
+	background: var(--secondary-background);
+}
+.nk-pe-pane.act { display: flex; }
+.nk-pe-emo-row,
+.nk-pe-stk-row,
+.nk-pe-gif-row {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+.nk-pe-emo {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 24px;
+	height: 24px;
+	font-size: 20px;
+	line-height: 1;
+	transition: width 0.14s ease, height 0.14s ease, font-size 0.14s ease;
+}
+.nk-prev-emoji[data-emo-size="md"] .nk-pe-emo { width: 32px; height: 32px; font-size: 26px; }
+.nk-prev-emoji[data-emo-size="lg"] .nk-pe-emo { width: 40px; height: 40px; font-size: 32px; }
+.nk-pe-emo-img {
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+	display: block;
+}
+.nk-pe-stk {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 40px;
+	height: 40px;
+	border-radius: var(--button-radius);
+	background: var(--button-background);
+	font-size: 22px;
+	transition: width 0.14s ease, height 0.14s ease, font-size 0.14s ease;
+}
+.nk-prev-emoji[data-stk-size="md"] .nk-pe-stk { width: 52px; height: 52px; font-size: 28px; }
+.nk-prev-emoji[data-stk-size="lg"] .nk-pe-stk { width: 64px; height: 64px; font-size: 36px; }
+@keyframes nkPeBounce {
+	0%, 100% { transform: translateY(0) scale(1); }
+	50% { transform: translateY(-3px) scale(1.06); }
+}
+.nk-prev-emoji.stk-always .nk-pe-stk,
+.nk-prev-emoji:not(.stk-always) .nk-pe-stk:hover {
+	animation: nkPeBounce 1.1s ease-in-out infinite;
+}
+.nk-pe-gif {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 68px;
+	height: 44px;
+	border-radius: var(--button-radius);
+	background: var(--button-background);
+	color: var(--text-bright-color);
+	font-size: 11px;
+	font-weight: 700;
+	overflow: hidden;
+}
+.nk-pe-gif-tag {
+	position: absolute;
+	top: 4px;
+	left: 4px;
+	padding: 1px 4px;
+	border-radius: 3px;
+	background: rgba(0, 0, 0, 0.45);
+	color: #fff;
+	font-size: 8.5px;
+	font-weight: 700;
+}
+@keyframes nkPeShimmer {
+	0%, 100% { filter: brightness(1); }
+	50% { filter: brightness(1.25); }
+}
+.nk-prev-emoji.gif-always .nk-pe-gif,
+.nk-prev-emoji:not(.gif-always) .nk-pe-gif:hover {
+	animation: nkPeShimmer 1.3s ease-in-out infinite;
+}
+.nk-pe-meta {
+	font-size: 11px;
+	font-weight: 600;
+	color: var(--text-muted-color);
+	white-space: nowrap;
+}
+.nk-pe-composer {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	height: 32px;
+	padding: 0 10px;
+	border-radius: var(--button-radius);
+	background: var(--secondary-background);
+	font-size: 12px;
+	color: var(--text-bright-color);
+}
+.nk-pe-comp-emo {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 18px;
+	height: 18px;
+	font-size: 15px;
+}
+.nk-pe-comp-emo.is-code {
+	width: auto;
+	color: var(--text-muted-color);
+	font-size: 11.5px;
+	font-family: monospace;
+}
+.nk-pe-comp-src {
+	margin-left: auto;
+	font-size: 10.5px;
+	font-weight: 600;
+	color: var(--text-muted-color);
+}
+
+/* Replica layout of real Emoticon Picker (left vertical icon rail + search + grid + Steam/Emoji switch) */
+.nk-pe-shell {
+	display: flex;
+	gap: 8px;
+	padding: 8px;
+	border-radius: var(--button-radius);
+	background: var(--secondary-background);
+}
+.nk-pe-rail {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	flex: none;
+}
+.nk-pe-rail-btn {
+	width: 32px;
+	height: 32px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	border: none;
+	border-radius: var(--button-radius);
+	background: var(--button-background);
+	color: var(--text-muted-color);
+	font: inherit;
+	font-size: 10px;
+	font-weight: 800;
+	cursor: pointer;
+	transition: background 0.14s ease, color 0.14s ease;
+}
+.nk-pe-rail-btn:hover { color: var(--text-bright-color); }
+.nk-pe-rail-btn.act {
+	background: var(--SystemAccentColor-Transparent);
+	color: var(--SystemAccentColor);
+}
+.nk-pe-rail-btn .nk-ph-ico {
+	width: 16px;
+	height: 16px;
+	background-color: currentColor;
+}
+.nk-ph-ico.ico-pe-emo {
+	-webkit-mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Emoji.svg");
+	mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Emoji.svg");
+}
+.nk-pe-main {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+.nk-pe-search {
+	height: 30px;
+	display: flex;
+	align-items: center;
+	padding: 0 12px;
+	border-radius: 999px;
+	background: var(--button-background);
+	color: var(--text-muted-color);
+	font-size: 11.5px;
+	font-style: italic;
+}
+.nk-pe-emo-grid {
+	display: grid;
+	grid-template-columns: repeat(9, minmax(0, 1fr));
+	gap: 6px;
+	width: 100%;
+	justify-items: center;
+	align-items: center;
+}
+.nk-prev-emoji .nk-pe-pane {
+	flex-direction: column;
+	align-items: flex-start;
+	justify-content: center;
+	min-height: 92px;
+	padding: 4px 2px;
+	background: transparent;
+}
+.nk-pe-packs {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 6px;
+}
+.nk-pe-packs.is-hidden { display: none; }
+.nk-pe-pack {
+	height: 30px;
+	border: none;
+	border-radius: var(--button-radius);
+	background: var(--button-background);
+	color: var(--text-muted-color);
+	font: inherit;
+	font-size: 12px;
+	font-weight: 700;
+	cursor: pointer;
+	transition: background 0.14s ease, color 0.14s ease;
+}
+.nk-pe-pack.act {
+	background: var(--SystemAccentColor-Transparent);
+	color: var(--SystemAccentColor);
+}
+.nk-prev-emoji .nk-pe-chip {
+	margin-left: auto;
+}
+.nk-prev-emoji .nk-pe-comp-src {
+	margin-left: 0;
+}
+
+/* Compact spacing tweak matching screenshot */
+.nk-prev-emoji {
+	align-items: center;
+	padding: 8px;
+}
+.nk-pe-shell {
+	width: 100%;
+	max-width: 360px;
+	box-sizing: border-box;
+	gap: 6px;
+	padding: 6px;
+}
+.nk-pe-main { gap: 6px; }
+.nk-pe-search { height: 28px; }
+.nk-pe-emo-grid { gap: 4px; }
+.nk-prev-emoji .nk-pe-pane { min-height: 0; padding: 2px 0; }
+.nk-pe-pack { height: 28px; }
+.nk-pe-composer { display: none !important; }
+
+/* Real Steam stickers & GIF section buttons inside Emoticon Picker preview */
+.nk-pe-stk-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	width: 100%;
+}
+.nk-pe-stk-img {
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+	display: block;
+}
+.nk-pe-gif-secs {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 6px;
+	width: 100%;
+	margin-top: 2px;
+}
+.nk-pe-gif-sec {
+	height: 26px;
+	line-height: 26px;
+	text-align: center;
+	border-radius: var(--button-radius);
+	background: var(--button-background);
+	color: var(--text-muted-color);
+	font-size: 11px;
+	font-weight: 700;
+}
+.nk-pe-gif-sec.act {
+	background: var(--SystemAccentColor-Transparent);
+	color: var(--SystemAccentColor);
+}
+
+/* Exact 20x20 Steam Picker SVG sizing & bottom-pinned Steam/Emoji switch */
+.nk-pe-rail-btn svg {
+	width: 20px;
+	height: 20px;
+	display: block;
+}
+.nk-pe-main {
+	min-height: 146px;
+}
+.nk-pe-packs {
+	margin-top: auto !important;
+	order: 99;
+}
+
+/* Exact 1:1 DevTools geometry for Emoticon Picker preview (376px outer, 32px rail | 320px main, 2px flex-wrap) */
+.nk-prev-emoji .nk-pe-shell {
+	max-width: 376px !important;
+	padding: 8px !important;
+	gap: 8px !important;
+	align-items: stretch;
+	background: var(--secondary-background);
+}
+.nk-prev-emoji.is-side-panel .nk-pe-shell {
+	flex-direction: column;
+}
+.nk-prev-emoji .nk-pe-rail {
+	gap: 8px !important;
+}
+.nk-prev-emoji.is-side-panel .nk-pe-rail {
+	flex-direction: row;
+}
+.nk-prev-emoji .nk-pe-main {
+	width: 320px;
+	max-width: 100%;
+	min-height: 220px !important;
+	gap: 8px !important;
+	flex: 1;
+}
+.nk-prev-emoji .nk-pe-search {
+	height: 32px !important;
+	padding: 0 14px !important;
+	border-radius: 16px !important;
+	font-style: normal !important;
+	font-size: 13px !important;
+}
+.nk-prev-emoji .nk-pe-search.is-hidden { display: none !important; }
+.nk-prev-emoji .nk-pe-pane {
+	flex: 1;
+	min-height: 0 !important;
+	max-height: 210px;
+	overflow: hidden auto;
+	padding: 0 !important;
+	justify-content: flex-start !important;
+	align-items: flex-start !important;
+	gap: 8px !important;
+}
+.nk-prev-emoji .nk-pe-pane::-webkit-scrollbar { width: 6px; }
+.nk-prev-emoji .nk-pe-pane::-webkit-scrollbar-thumb { border-radius: 3px; background: var(--button-background); }
+/* Real flex-wrap ItemList: 9 / 7 / 6 emoticons per row at 20 / 28 / 36px */
+.nk-prev-emoji .nk-pe-emo-grid {
+	display: flex !important;
+	flex-wrap: wrap !important;
+	gap: 2px !important;
+	width: 100% !important;
+	align-items: flex-start !important;
+	justify-content: flex-start !important;
+}
+.nk-prev-emoji .nk-pe-emo {
+	width: 32px !important;
+	height: 32px !important;
+	border-radius: var(--button-radius);
+	font-size: 20px !important;
+	flex: none;
+	transition: background-color 0.12s;
+}
+.nk-prev-emoji .nk-pe-emo:hover { background: var(--button-hover-background); }
+.nk-prev-emoji .nk-pe-emo > img.nk-pe-emo-img { width: 20px !important; height: 20px !important; }
+.nk-prev-emoji[data-emo-size="md"] .nk-pe-emo { width: 40px !important; height: 40px !important; font-size: 28px !important; }
+.nk-prev-emoji[data-emo-size="md"] .nk-pe-emo > img.nk-pe-emo-img { width: 28px !important; height: 28px !important; }
+.nk-prev-emoji[data-emo-size="lg"] .nk-pe-emo { width: 48px !important; height: 48px !important; font-size: 36px !important; }
+.nk-prev-emoji[data-emo-size="lg"] .nk-pe-emo > img.nk-pe-emo-img { width: 36px !important; height: 36px !important; }
+/* Real flex-wrap Stickers: 6 / 4 / 3 per row at 40 / 64 / 92px (+4px padding) */
+.nk-prev-emoji .nk-pe-stk-row {
+	display: flex !important;
+	flex-wrap: wrap !important;
+	gap: 2px !important;
+	width: 100% !important;
+	align-items: flex-start !important;
+}
+.nk-prev-emoji .nk-pe-stk {
+	width: 48px !important;
+	height: 48px !important;
+	padding: 4px !important;
+	box-sizing: border-box !important;
+	background: transparent !important;
+	border-radius: var(--button-radius);
+	flex: none;
+	transition: background-color 0.12s;
+}
+.nk-prev-emoji .nk-pe-stk:hover { background: var(--button-hover-background) !important; }
+.nk-prev-emoji[data-stk-size="md"] .nk-pe-stk { width: 72px !important; height: 72px !important; }
+.nk-prev-emoji[data-stk-size="lg"] .nk-pe-stk { width: 100px !important; height: 100px !important; }
+/* Real GIF grid & bottom buttons matching Gif Picker.css */
+.nk-prev-emoji .nk-pe-gif-grid {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 4px;
+	width: 100%;
+}
+.nk-prev-emoji .nk-pe-gif {
+	width: 100% !important;
+	height: 76px !important;
+}
+.nk-prev-emoji .nk-pe-gif-secs {
+	gap: 8px !important;
+	margin-top: auto !important;
+}
+.nk-prev-emoji .nk-pe-gif-sec,
+.nk-prev-emoji .nk-pe-pack {
+	height: 32px !important;
+	line-height: 32px !important;
+	padding: 0 10px !important;
+	border: none !important;
+	font-size: 13px !important;
+	font-weight: 700 !important;
+}
+.nk-prev-emoji .nk-pe-packs {
+	gap: 8px !important;
+}
+
+/* Fixed non-jumping height, disabled Effects button, and clean Emoticon Side Panel layout */
+.nk-prev-emoji .nk-pe-shell {
+	width: 100% !important;
+	max-width: 376px !important;
+	height: 320px !important;
+	min-height: 320px !important;
+	max-height: 320px !important;
+	box-sizing: border-box !important;
+	overflow: hidden !important;
+	padding: 8px !important;
+	gap: 8px !important;
+	align-items: stretch !important;
+}
+.nk-prev-emoji .nk-pe-rail-btn:disabled {
+	opacity: 0.35 !important;
+	cursor: default !important;
+	pointer-events: none !important;
+}
+.nk-prev-emoji .nk-pe-main {
+	width: auto !important;
+	min-width: 0 !important;
+	min-height: 0 !important;
+	height: 100% !important;
+	flex: 1 1 0 !important;
+	display: flex !important;
+	flex-direction: column !important;
+	gap: 8px !important;
+	overflow: hidden !important;
+}
+.nk-prev-emoji .nk-pe-pane {
+	flex: 1 1 0 !important;
+	min-height: 0 !important;
+	max-height: none !important;
+	width: 100% !important;
+	overflow-x: hidden !important;
+	overflow-y: auto !important;
+}
+.nk-prev-emoji .nk-pe-pane[data-pane="gif"].act {
+	display: flex !important;
+	flex-direction: column !important;
+}
+/* Emoticon Side Panel: horizontal tabs row on top spanning full width, matching Emoticon Panel.css */
+.nk-prev-emoji.is-side-panel .nk-pe-shell {
+	flex-direction: column !important;
+}
+.nk-prev-emoji.is-side-panel .nk-pe-rail {
+	flex-direction: row !important;
+	justify-content: flex-start !important;
+	align-items: center !important;
+	width: 100% !important;
+	flex: none !important;
+	gap: 8px !important;
+}
+.nk-prev-emoji.is-side-panel .nk-pe-main {
+	width: 100% !important;
+	height: auto !important;
+	flex: 1 1 0 !important;
+	min-height: 0 !important;
+}
+.nk-prev-emoji .nk-pe-packs,
+.nk-prev-emoji .nk-pe-gif-secs {
+	flex: none !important;
+	width: 100% !important;
+	margin-top: auto !important;
+}
+
+/* Real still-frame canvas freezing for stickers in Animated on Hover mode (mirrors Emoji Pack.js — zero fake bounce!) */
+.nk-prev-emoji .nk-pe-stk,
+.nk-prev-emoji.stk-always .nk-pe-stk,
+.nk-prev-emoji:not(.stk-always) .nk-pe-stk:hover {
+	animation: none !important;
+}
+.nk-prev-emoji .nk-pe-stk-still {
+	display: none;
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+}
+.nk-prev-emoji:not(.stk-always) .nk-pe-stk > canvas.nk-pe-stk-still {
+	display: block;
+}
+.nk-prev-emoji:not(.stk-always) .nk-pe-stk > img.nk-pe-stk-img[data-nk-still] {
+	display: none;
+}
+.nk-prev-emoji:not(.stk-always) .nk-pe-stk > img.nk-pe-stk-img:not([data-nk-still]) {
+	visibility: hidden;
+}
+.nk-prev-emoji:not(.stk-always) .nk-pe-stk:hover > canvas.nk-pe-stk-still {
+	display: none;
+}
+.nk-prev-emoji:not(.stk-always) .nk-pe-stk:hover > img.nk-pe-stk-img[data-nk-still] {
+	display: block;
+}
+.nk-prev-emoji.stk-always .nk-pe-stk > img.nk-pe-stk-img {
+	display: block !important;
+	visibility: visible !important;
+}
+
+/* Tighter Side Panel width (322px -> 306px inner, fits 6/4/3 stickers cleanly) + balanced wrapping */
+.nk-prev-emoji.is-side-panel .nk-pe-shell {
+	max-width: 322px !important;
+}
+.nk-prev-emoji .nk-pe-stk-row,
+.nk-prev-emoji .nk-pe-emo-grid {
+	justify-content: center !important;
+	align-content: flex-start !important;
+	gap: 2px !important;
+}
+.nk-prev-emoji .nk-pe-stk {
+	padding: 3px !important;
+}
+
+/* Friends List: Hide Unread Messages Group handled above */
+
+/* UI Personalization -> Menus live Context Menu preview (Legacy vs Refresh + Menu Rendering) */
+.nk-prev-menus {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+.nk-pm-grid {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 6px;
+}
+.nk-pm-opt {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	padding: 8px;
+	background: var(--main-background);
+	border-radius: var(--button-radius);
+	outline: 2px solid transparent;
+	outline-offset: -2px;
+}
+.nk-pm-opt.sel {
+	outline-color: var(--SystemAccentColor);
+}
+.nk-pm-opt.sel .nk-pl-lbl {
+	color: var(--SystemAccentColor);
+}
+.nk-pm-box {
+	display: flex;
+	flex-direction: column;
+}
+.nk-pm-box.legacy {
+	background: #3d4450;
+	border-radius: 0;
+	padding: 2px 0;
+	border: 1px solid #23262e;
+}
+.nk-pm-box.refresh {
+	background: var(--secondary-background);
+	border-radius: var(--button-radius);
+	padding: 5px;
+	gap: 2px;
+}
+.nk-pm-item {
+	display: flex;
+	align-items: center;
+	gap: 7px;
+	height: 24px;
+	padding: 0 8px;
+	font-size: 11px;
+	font-weight: 600;
+	color: #dcdedf;
+}
+.nk-pm-box.legacy .nk-pm-item.act {
+	background: #dcdedf;
+	color: #1b2838;
+}
+.nk-pm-box.refresh .nk-pm-item {
+	border-radius: calc(var(--button-radius) - 1px);
+	color: var(--text-muted-color);
+}
+.nk-pm-box.refresh .nk-pm-item.act {
+	background: var(--SystemAccentColor-Transparent);
+	color: var(--SystemAccentColor);
+}
+.nk-pm-item .nk-ph-ico {
+	width: 13px;
+	height: 13px;
+	flex: none;
+	background-color: currentColor;
+}
+.nk-ph-ico.ico-pm-play {
+	-webkit-mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Play.svg");
+	mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Play.svg");
+}
+.nk-ph-ico.ico-pm-edit {
+	-webkit-mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Edit.svg");
+	mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Edit.svg");
+}
+.nk-ph-ico.ico-pm-set {
+	-webkit-mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Settings.svg");
+	mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Settings.svg");
+}
+.nk-pm-render {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	padding: 4px 10px;
+	border-radius: var(--button-radius);
+	background: var(--main-background);
+	font-size: 11px;
+}
+.nk-pm-render-lbl {
+	color: var(--text-muted-color);
+	font-weight: 600;
+}
+.nk-pm-render-val {
+	color: var(--SystemAccentColor);
+	font-weight: 700;
+}
+.nk-prev-ph-compact {
+	min-height: 52px !important;
+	padding: 8px 12px !important;
+}
+
+/* Context Menu inline clickable selector button reset */
+.nk-pm-grid {
+	width: 100%;
+}
+.nk-pm-opt {
+	align-items: stretch;
+	border: none;
+	cursor: pointer;
+	text-align: left;
+	font: inherit;
+	transition: outline-color 0.14s ease;
+}
+.nk-pm-box {
+	width: 100%;
+	box-sizing: border-box;
+}
+.nk-pm-render {
+	display: none !important;
+}
+
+/* Floating reload button (bottom-right of Theme / Library Settings after any change) — matches Game Page Scroll-to-Top */
+.nk-set-reload-btn {
+	position: absolute;
+	right: 22px;
+	bottom: 22px;
+	z-index: 40;
+	display: none;
+	align-items: center;
+	justify-content: center;
+	width: 40px;
+	height: 40px;
+	padding: 0;
+	border: none;
+	border-radius: 50%;
+	background: var(--main-background) !important;
+	box-shadow: 0 0 0 4px var(--main-background), inset 0 0 0 20px var(--button-background) !important;
+	color: var(--SystemAccentColor);
+	cursor: pointer;
+	transform: none !important;
+	transition: box-shadow .15s ease-out !important;
+}
+.nk-set-reload-btn.is-visible {
+	display: inline-flex;
+}
+.nk-set-reload-btn:hover {
+	box-shadow: 0 0 0 4px var(--main-background), inset 0 0 0 20px var(--button-hover-background) !important;
+	transform: none !important;
+}
+.nk-set-reload-btn:active {
+	box-shadow: 0 0 0 4px var(--main-background), inset 0 0 0 20px var(--button-background) !important;
+	transform: none !important;
+}
+.nk-set-reload-btn::before {
+	content: "";
+	width: 20px;
+	height: 20px;
+	background-color: currentColor;
+	-webkit-mask: url("../../../Patches/Icons/Steam Export/Big Picture/Refresh.svg") center / contain no-repeat;
+	mask: url("../../../Patches/Icons/Steam Export/Big Picture/Refresh.svg") center / contain no-repeat;
+	transform: none !important;
+	animation: none !important;
+	transition: none !important;
+}
+
+/* Library Home live preview (mirrors exact live Library Home.css + Library Layout.css spacing, tabs & 3-dot splitters) */
+.nk-prev-lib-home {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 10px 14px !important;
+}
+.nk-lhp-frame {
+	display: flex;
+	align-items: stretch;
+	gap: 0;
+	width: 100%;
+	height: 381px;
+	min-height: 381px;
+	max-height: 381px;
+	padding: 10px 14px;
+	border-radius: var(--card-radius, 8px);
+	background: var(--main-background);
+	box-sizing: border-box;
+	overflow: hidden;
+	--nk-lhp-lw: 156px;
+	--nk-lhp-rw: 156px;
+}
+.nk-lhp-left { order: 1; }
+.nk-lhp-split.split-left { order: 2; }
+.nk-lh-prev-shell { order: 3; }
+.nk-lhp-split.split-right { order: 4; }
+.nk-lhp-right { order: 5; }
+.nk-prev-lib-home.panels-swapped .nk-lhp-right { order: 1; }
+.nk-prev-lib-home.panels-swapped .nk-lhp-split.split-right { order: 2; }
+.nk-prev-lib-home.panels-swapped .nk-lhp-split.split-left { order: 4; }
+.nk-prev-lib-home.panels-swapped .nk-lhp-left { order: 5; }
+.nk-lhp-left.is-dragging, .nk-lhp-right.is-dragging { opacity: 0.4; cursor: grabbing; }
+.nk-lhp-left.is-drag-over, .nk-lhp-right.is-drag-over { outline: 2px solid var(--SystemAccentColor); outline-offset: -2px; }
+.nk-lhp-frame.is-swapping, .nk-lhp-frame.is-swapping * { user-select: none !important; cursor: grabbing !important; }
+.nk-prev-lib-home.nk-lhp-drag-ghost-wrap {
+	position: fixed !important;
+	left: 0 !important;
+	top: 0 !important;
+	z-index: 99999 !important;
+	pointer-events: none !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	gap: 0 !important;
+	background: transparent !important;
+	border: none !important;
+	border-radius: 0 !important;
+	box-shadow: none !important;
+	will-change: transform;
+}
+.nk-lhp-drag-ghost {
+	flex: none !important;
+	margin: 0 !important;
+	opacity: 0.92 !important;
+	box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45) !important;
+	box-sizing: border-box !important;
+	overflow: hidden !important;
+}
+.nk-lhp-drop-slot {
+	flex: 0 0 156px;
+	margin-left: 6px;
+	margin-right: 6px;
+	border-radius: var(--card-radius, 8px);
+	border: 2px dashed rgba(255, 255, 255, 0.2);
+	background: rgba(255, 255, 255, 0.03);
+	box-sizing: border-box;
+	pointer-events: none;
+}
+.nk-lhp-drop-slot.is-drag-over {
+	border-color: var(--SystemAccentColor);
+	background: var(--SystemAccentColor-Transparent, rgba(0, 132, 255, 0.15));
+}
+
+/* Signature 3-square-dot separators (visual only in preview) */
+.nk-lhp-split {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 3px;
+	width: 12px;
+	flex: none;
+	user-select: none;
+}
+.nk-lhp-split > span {
+	width: 3px;
+	height: 3px;
+	background: var(--text-muted-color);
+	opacity: 0.5;
+}
+.nk-prev-lib-home.side-none .nk-lhp-split.split-right { display: none; }
+.nk-lhp-hint {
+	margin-top: 0;
+	justify-content: center;
+}
+.nk-lhp-ico {
+	display: inline-block;
+	width: 11px;
+	height: 11px;
+	flex: none;
+	background-color: currentColor;
+	-webkit-mask-position: center;
+	-webkit-mask-size: contain;
+	-webkit-mask-repeat: no-repeat;
+	mask-position: center;
+	mask-size: contain;
+	mask-repeat: no-repeat;
+}
+.nk-lhp-ico.ico-library { -webkit-mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Library.svg"); mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Library.svg"); }
+.nk-lhp-ico.ico-clock { -webkit-mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/ClockOutline.svg"); mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/ClockOutline.svg"); }
+.nk-lhp-ico.ico-dl { -webkit-mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Download.svg"); mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Download.svg"); }
+.nk-lhp-ico.ico-disk { -webkit-mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/HardDrive.svg"); mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/HardDrive.svg"); }
+.nk-lhp-ico.ico-check { -webkit-mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Checkmark.svg"); mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Checkmark.svg"); }
+.nk-lhp-ico.ico-playtime { -webkit-mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/PlayTime.svg"); mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/PlayTime.svg"); }
+.nk-lhp-ico.ico-refresh { -webkit-mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Refresh.svg"); mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Refresh.svg"); }
+.nk-lhp-ico.ico-coop { -webkit-mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Coop.svg"); mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Coop.svg"); }
+.nk-lhp-ico.ico-edit { -webkit-mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Edit.svg"); mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Edit.svg"); }
+.nk-lhp-ico.ico-play { width: 13px; height: 13px; -webkit-mask-image: url("../../../Patches/Icons/Steam Export/Other/Play.svg"); mask-image: url("../../../Patches/Icons/Steam Export/Other/Play.svg"); }
+.nk-lhp-ico.ico-friends { width: 10px; height: 10px; -webkit-mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Friends.svg"); mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Friends.svg"); }
+.nk-lhp-ico.ico-add { -webkit-mask-image: url("../../../Patches/Icons/Gamescope/add.svg"); mask-image: url("../../../Patches/Icons/Gamescope/add.svg"); }
+.nk-lhp-ico.ico-news { width: 12px; height: 12px; -webkit-mask-image: url("../../../Patches/Icons/Gamescope/news.svg"); mask-image: url("../../../Patches/Icons/Gamescope/news.svg"); }
+.nk-lhp-ico.ico-chev { width: 11px; height: 11px; -webkit-mask-image: url("../../../Patches/Icons/Steam/Chevron.svg"); mask-image: url("../../../Patches/Icons/Steam/Chevron.svg"); transform: rotate(90deg); }
+.nk-lhp-ico.ico-home { width: 10px; height: 10px; -webkit-mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Home.svg"); mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Home.svg"); }
+.nk-lhp-ico.ico-col { width: 10px; height: 10px; -webkit-mask-image: url("../../../Patches/Icons/Gamescope/library.svg"); mask-image: url("../../../Patches/Icons/Gamescope/library.svg"); }
+.nk-lhp-ico.ico-filter { width: 10px; height: 10px; -webkit-mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Filter.svg"); mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Filter.svg"); }
+.nk-lhp-ico.ico-search { width: 10px; height: 10px; -webkit-mask-image: url("../../../Patches/Icons/Steam/Search.svg"); mask-image: url("../../../Patches/Icons/Steam/Search.svg"); }
+.nk-lhp-ico.ico-chat { width: 11px; height: 11px; -webkit-mask-image: url("../../../Patches/Icons/Steam/ChatBubble.svg"); mask-image: url("../../../Patches/Icons/Steam/ChatBubble.svg"); }
+.nk-lhp-ico.ico-f-all { width: 10px; height: 10px; -webkit-mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Friends.svg"); mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Friends.svg"); }
+.nk-lhp-ico.ico-f-games { width: 10px; height: 10px; -webkit-mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Games.svg"); mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Games.svg"); }
+.nk-lhp-ico.ico-f-coop { width: 10px; height: 10px; -webkit-mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Coop.svg"); mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Coop.svg"); }
+
+/* Left Game List sidebar (live Controls Top/Bottom + Search Left/Buttons Left + Game List Style + Not Installed Games) */
+.nk-lhp-left {
+	flex: 0 0 var(--nk-lhp-lw, 156px);
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	padding: 8px;
+	border-radius: var(--card-radius, 8px);
+	background: var(--secondary-background);
+	cursor: grab;
+	box-sizing: border-box;
+}
+.nk-lhp-lr-ctrl {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	flex: none;
+	order: 1;
+}
+.nk-lhp-lr-div {
+	height: 1px;
+	flex: none;
+	background: rgba(255, 255, 255, 0.08);
+	order: 2;
+}
+.nk-lhp-lr-list {
+	display: flex;
+	flex-direction: column;
+	gap: 3px;
+	flex: 1;
+	min-height: 0;
+	overflow: hidden;
+	order: 3;
+}
+.nk-prev-lib-home.ctrl-bottom .nk-lhp-lr-list { order: 1; }
+.nk-prev-lib-home.ctrl-bottom .nk-lhp-lr-div { order: 2; }
+.nk-prev-lib-home.ctrl-bottom .nk-lhp-lr-ctrl { order: 3; }
+
+.nk-lhp-lr-btns {
+	display: flex;
+	align-items: center;
+	gap: 3px;
+	flex: none;
+	order: 1;
+}
+/* Search pill: always fully rounded, search icon ALWAYS on the right */
+.nk-lhp-lr-search {
+	flex: 1;
+	min-width: 0;
+	height: 20px;
+	padding: 0 7px 0 8px;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 4px;
+	border-radius: 999px;
+	background: var(--button-background);
+	color: var(--text-muted-color);
+	font-size: 8.5px;
+	order: 2;
+}
+.nk-lhp-lr-search .nk-lhp-ico {
+	flex: none;
+}
+.nk-lhp-lr-stxt {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.nk-prev-lib-home.search-left .nk-lhp-lr-search { order: 1; }
+.nk-prev-lib-home.search-left .nk-lhp-lr-btns { order: 2; }
+
+.nk-lhp-lr-btn {
+	width: 20px;
+	height: 20px;
+	border-radius: var(--button-radius, 5px);
+	background: var(--button-background);
+	color: var(--text-muted-color);
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex: none;
+}
+.nk-lhp-lr-row {
+	display: flex;
+	align-items: center;
+	gap: 5px;
+	padding: 3px 4px;
+	border-radius: var(--button-radius, 5px);
+	min-width: 0;
+}
+.nk-lhp-lr-row.act {
+	background: var(--button-background);
+}
+.nk-lhp-lr-sq {
+	width: 16px;
+	height: 16px;
+	border-radius: 3px;
+	overflow: hidden;
+	background: var(--main-background);
+	flex: none;
+}
+.nk-lhp-lr-sq img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	display: block;
+}
+.nk-lhp-lr-meta {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+}
+.nk-lhp-lr-name {
+	font-size: 9px;
+	font-weight: 600;
+	color: var(--text-bright-color);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	line-height: 1.2;
+}
+.nk-lhp-lr-sub {
+	font-size: 7.5px;
+	color: var(--text-muted-color);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	line-height: 1.15;
+}
+/* Respect Game List Style: Classic / Plaques / Covers (mirrors Game List.css & .nk-pl-grid) */
+.nk-prev-lib-home.gl-classic .nk-lhp-lr-list { gap: 2px; }
+.nk-prev-lib-home.gl-classic .nk-lhp-lr-row {
+	padding: 2px 5px;
+	background: transparent;
+}
+.nk-prev-lib-home.gl-classic .nk-lhp-lr-row.act { background: var(--button-background); }
+.nk-prev-lib-home.gl-classic .nk-lhp-lr-sq { width: 14px; height: 14px; border-radius: 3px; }
+.nk-prev-lib-home.gl-classic .nk-lhp-lr-meta {
+	flex-direction: row;
+	align-items: center;
+	gap: 4px;
+}
+.nk-prev-lib-home.gl-classic .nk-lhp-lr-sub { display: none; }
+.nk-prev-lib-home.gl-classic .nk-lhp-lr-row.off .nk-lhp-lr-sub { display: inline; flex: none; }
+.nk-prev-lib-home.gl-classic .nk-lhp-lr-row.off .nk-lhp-lr-sub::before { content: "·"; margin-right: 4px; }
+.nk-prev-lib-home.gl-classic.ni-hide-label .nk-lhp-lr-row.off .nk-lhp-lr-sub { display: none; }
+
+.nk-prev-lib-home.gl-plaques .nk-lhp-lr-list { gap: 3px; }
+.nk-prev-lib-home.gl-plaques .nk-lhp-lr-row {
+	padding: 3px 5px;
+	gap: 5px;
+	border-radius: var(--button-radius, 5px);
+	background: var(--button-background);
+}
+.nk-prev-lib-home.gl-plaques .nk-lhp-lr-row.act {
+	background: var(--SystemAccentColor-Transparent);
+}
+.nk-prev-lib-home.gl-plaques .nk-lhp-lr-sq { width: 20px; height: 20px; border-radius: 3px; }
+.nk-prev-lib-home.gl-plaques .nk-lhp-lr-name { font-size: 9px; line-height: 1.15; }
+.nk-prev-lib-home.gl-plaques .nk-lhp-lr-sub { font-size: 7px; line-height: 1.1; }
+
+.nk-prev-lib-home.gl-covers .nk-lhp-lr-list {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 5px;
+	align-content: start;
+}
+.nk-prev-lib-home.gl-covers .nk-lhp-lr-row { padding: 0; background: transparent; }
+.nk-prev-lib-home.gl-covers .nk-lhp-lr-sq { width: 100%; height: auto; aspect-ratio: 2 / 3; border-radius: 4px; }
+.nk-prev-lib-home.gl-covers .nk-lhp-lr-meta { display: none; }
+.nk-prev-lib-home.ni-dim .nk-lhp-lr-row.off { opacity: 0.45; }
+.nk-prev-lib-home.gl-covers.ni-dim .nk-lhp-lr-row.off { opacity: 0.35; }
+
+/* Right tabbed side panel (mirrors exact .nk-lib-tabs / .nk-lib-tab from Library Layout.css) */
+.nk-lhp-right {
+	flex: 0 0 var(--nk-lhp-rw, 154px);
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	border-radius: var(--card-radius, 8px);
+	background: var(--secondary-background);
+	overflow: hidden;
+	cursor: grab;
+	box-sizing: border-box;
+}
+.nk-prev-lib-home.side-none .nk-lhp-right { display: none; }
+.nk-lhp-rtabs {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+	row-gap: 6px;
+	padding: 8px 8px 0;
+	flex: none;
+}
+.nk-lhp-rtabs::after {
+	content: "";
+	flex: 0 0 100%;
+	height: 1px;
+	background: var(--button-background);
+}
+.nk-lhp-rtab {
+	flex: 1;
+	height: 20px;
+	min-height: 20px;
+	padding: 0 5px;
+	border: none;
+	border-radius: var(--button-radius, 5px);
+	background: var(--button-background);
+	color: var(--text-muted-color);
+	font-size: 9px;
+	font-weight: 700;
+	line-height: 1;
+	cursor: pointer;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.nk-lhp-rtab.active {
+	background: var(--SystemAccentColor-Transparent, rgba(0, 132, 255, 0.2));
+	color: var(--SystemAccentColor);
+}
+.nk-prev-lib-home.side-news-only .nk-lhp-rtab[data-rtab="friends"],
+.nk-prev-lib-home.side-friends-only .nk-lhp-rtab[data-rtab="news"] { display: none; }
+.nk-lhp-rbody {
+	flex: 1;
+	min-height: 0;
+	padding: 8px;
+	overflow: hidden;
+	display: flex;
+	flex-direction: column;
+}
+.nk-lhp-rpane { display: none; flex-direction: column; gap: 6px; flex: 1; min-height: 0; overflow: hidden; }
+.nk-lhp-right.tab-news .nk-lhp-pnews { display: flex; }
+.nk-lhp-right.tab-friends .nk-lhp-pfriends { display: flex; }
+
+/* Friends tab filter chips + Search bar (exact match to Library Layout.css .nk-lib-friends-bar) */
+.nk-lhp-fbar {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	flex: none;
+}
+.nk-lhp-fchips {
+	display: flex;
+	gap: 3px;
+	flex: none;
+}
+.nk-lhp-fchip {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 18px;
+	height: 18px;
+	border-radius: var(--button-radius, 5px);
+	background: var(--plaque-background);
+	color: var(--text-muted-color);
+	flex: none;
+}
+.nk-lhp-fchip.active {
+	background: var(--SystemAccentColor-Transparent-Alt2);
+	color: var(--SystemAccentColor);
+}
+.nk-lhp-fsearch {
+	flex: 1;
+	min-width: 0;
+	height: 18px;
+	padding: 0 6px 0 7px;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 3px;
+	border-radius: 999px;
+	background: var(--plaque-background);
+	color: var(--text-muted-color);
+	font-size: 8px;
+}
+.nk-lhp-fsearch .nk-lhp-ico {
+	width: 9px;
+	height: 9px;
+	flex: none;
+}
+.nk-lhp-ncard {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	padding: 5px;
+	border-radius: var(--button-radius, 6px);
+	background: var(--plaque-background);
+}
+.nk-lhp-nthumb {
+	height: 52px;
+	border-radius: 4px;
+	background: var(--main-background);
+	overflow: hidden;
+}
+.nk-lhp-nthumb img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	display: block;
+}
+.nk-lhp-nmeta {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	min-width: 0;
+}
+.nk-lhp-nico {
+	width: 12px;
+	height: 12px;
+	border-radius: 2px;
+	flex: none;
+	object-fit: cover;
+}
+.nk-lhp-ntitle {
+	font-size: 8.5px;
+	font-weight: 700;
+	color: var(--text-bright-color);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.nk-lhp-nsub {
+	font-size: 7.5px;
+	color: var(--text-muted-color);
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+	line-height: 1.25;
+}
+.nk-lhp-rflist {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	overflow: hidden;
+}
+/* Grouped in-game friends card (mirrors real .nk-lib-game) */
+.nk-lhp-fgame {
+	display: flex;
+	flex-direction: column;
+	border-radius: var(--button-radius, 6px);
+	background: var(--plaque-background);
+	padding: 3px;
+	gap: 1px;
+}
+.nk-lhp-fghead {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	padding: 2px 4px 3px;
+	min-width: 0;
+	color: var(--status-playing);
+}
+.nk-lhp-fghead::after {
+	content: "";
+	flex: none;
+	width: 10px;
+	height: 10px;
+	margin-left: auto;
+	background-color: var(--text-muted-color);
+	-webkit-mask: url("../../../Patches/Icons/Gamescope/arrow-up.svg") center / contain no-repeat;
+	mask: url("../../../Patches/Icons/Gamescope/arrow-up.svg") center / contain no-repeat;
+}
+.nk-lhp-fgico {
+	width: 13px;
+	height: 13px;
+	border-radius: 3px;
+	flex: none;
+	object-fit: cover;
+}
+.nk-lhp-fgname {
+	font-size: 8.5px;
+	font-weight: 700;
+	color: var(--status-playing);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.nk-lhp-fgcnt {
+	font-size: 8px;
+	color: var(--status-playing);
+	flex: none;
+}
+.nk-lhp-rfrow {
+	display: flex;
+	align-items: center;
+	gap: 5px;
+	padding: 4px 5px;
+	border-radius: var(--button-radius, 6px);
+	background: var(--plaque-background);
+	min-width: 0;
+}
+.nk-lhp-rfrow.in-group {
+	background: transparent;
+}
+.nk-lhp-chat-btn {
+	flex: none;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 20px;
+	height: 20px;
+	border-radius: var(--button-radius, 5px);
+	background: var(--button-background);
+	color: var(--text-muted-color);
+}
+.nk-lhp-rr-av {
+	position: relative;
+	width: 20px;
+	height: 20px;
+	border-radius: var(--avatar-radius, 50%);
+	overflow: visible;
+	background: var(--main-background);
+	flex: none;
+}
+.nk-lhp-rr-av img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	display: block;
+	border-radius: inherit;
+}
+.nk-lhp-rfmeta {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+}
+.nk-lhp-rfname {
+	font-size: 9px;
+	font-weight: 700;
+	color: var(--status-online);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	line-height: 1.15;
+}
+.nk-lhp-rfrow.ingame .nk-lhp-rfname {
+	color: var(--status-playing);
+}
+.nk-lhp-rfrow.ingame.away .nk-lhp-rfname {
+	color: var(--status-playing-afk, var(--status-playing));
+}
+.nk-lhp-rfsub {
+	font-size: 8px;
+	color: var(--text-muted-color);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	line-height: 1.15;
+}
+.nk-lhp-rfrow.ingame .nk-lhp-rfsub {
+	color: var(--status-playing);
+}
+
+/* Center authentic Library Home (exact 8px padding & gaps) */
+.nk-lh-prev-shell {
+	flex: 1;
+	min-width: 0;
+	min-height: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 8px;
+	border-radius: var(--card-radius, 8px);
+	background: var(--secondary-background);
+	box-sizing: border-box;
+	overflow: hidden;
+}
+
+/* 1. Hero card (first, at the top) */
+.nk-lhp-hero {
+	position: relative;
+	height: 104px;
+	border-radius: var(--card-radius, 8px);
+	background: var(--plaque-background);
+	overflow: hidden;
+}
+.nk-prev-lib-home.hero-row .nk-lhp-hero { display: none; }
+.nk-lhp-hero-art {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	display: block;
+}
+.nk-lhp-hero-info {
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 6px;
+	z-index: 2;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 5px;
+}
+.nk-lhp-play {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 44px;
+	height: 26px;
+	border-radius: var(--button-radius, 6px);
+	background: #5ba32b;
+	color: #fff;
+}
+.nk-lhp-time {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	padding: 3px 9px;
+	border-radius: var(--card-radius, 8px);
+	background: color-mix(in srgb, var(--secondary-background) 85%, transparent);
+	color: #dcdedf;
+	font-size: 8.5px;
+	line-height: 1.25;
+	text-align: center;
+	white-space: nowrap;
+}
+.nk-lhp-tlabel {
+	color: #fff;
+	font-weight: 700;
+	text-transform: uppercase;
+	font-size: 8.5px;
+}
+.nk-lhp-tsub {
+	color: #dcdedf;
+	font-size: 8px;
+}
+
+/* 2. Stats: 4 cards with icon boxes */
+.nk-lhp-stats {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 5px;
+}
+.nk-prev-lib-home.hide-stats .nk-lhp-stats { display: none; }
+.nk-lhp-stat {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	padding: 5px 6px;
+	border-radius: var(--card-radius, 8px);
+	background: var(--plaque-background);
+	min-width: 0;
+}
+.nk-lhp-sico-box {
+	flex: none;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 22px;
+	height: 22px;
+	border-radius: var(--button-radius, 6px);
+	background: var(--button-background);
+	color: var(--text-muted-color);
+}
+.nk-lhp-stext {
+	min-width: 0;
+}
+.nk-lhp-sval {
+	font-size: 10.5px;
+	font-weight: 700;
+	color: var(--text-bright-color);
+	line-height: 1.15;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.nk-lhp-slbl {
+	font-size: 8.5px;
+	color: var(--text-muted-color);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+/* 3. Filter chips with icons + Edit button */
+.nk-lhp-chips {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	gap: 4px;
+}
+.nk-prev-lib-home.hide-filters .nk-lhp-chips { display: none; }
+.nk-lhp-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	height: 20px;
+	padding: 0 8px;
+	border-radius: 10px;
+	background: var(--plaque-background);
+	color: var(--text-muted-color);
+	font-size: 9px;
+	font-weight: 600;
+}
+.nk-lhp-chip .nk-lhp-ico {
+	width: 10px;
+	height: 10px;
+}
+.nk-lhp-edit {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 20px;
+	height: 20px;
+	border-radius: 10px;
+	background: var(--plaque-background);
+	color: var(--text-muted-color);
+}
+.nk-lhp-edit .nk-lhp-ico {
+	width: 10px;
+	height: 10px;
+}
+
+/* 4. Recent games shelf (clean art, NumberOfCopies bottom-right with Friends icon) */
+.nk-lhp-shelf {
+	padding: 6px;
+	border-radius: var(--card-radius, 8px);
+	background: var(--plaque-background);
+}
+.nk-lhp-recent {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 5px;
+}
+.nk-prev-lib-home.hero-row .nk-lhp-recent {
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.nk-lhp-tile {
+	position: relative;
+	aspect-ratio: 616 / 353;
+	border-radius: var(--card-radius, 8px);
+	background: var(--secondary-background);
+	overflow: hidden;
+}
+.nk-lhp-tile.first { display: none; }
+.nk-prev-lib-home.hero-row .nk-lhp-tile.first { display: block; }
+.nk-lhp-tile.extra { display: none; }
+.nk-prev-lib-home.hero-row .nk-lhp-tile.extra { display: none; }
+.nk-lhp-tile img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	display: block;
+}
+.nk-lhp-copies {
+	position: absolute;
+	right: 6px;
+	bottom: 6px;
+	z-index: 2;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 3px;
+	height: 18px;
+	min-width: 18px;
+	padding: 0 5px;
+	border-radius: var(--button-radius, 6px);
+	background: var(--secondary-background);
+	color: var(--text-bright-color);
+	font-size: 9.5px;
+	font-weight: 700;
+	line-height: 1;
+}
+.nk-lhp-copies .nk-lhp-ico {
+	color: var(--text-muted-color);
+}
+.nk-prev-lib-home.hide-copies .nk-lhp-copies { display: none; }
+
+/* 5. Add Shelf dashed card (matches Library Home.css) */
+.nk-lhp-addshelf {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 5px;
+	height: 26px;
+	border: 2px dashed var(--plaque-background);
+	border-radius: var(--card-radius, 8px);
+	background: transparent;
+	color: var(--text-muted-color);
+	font-size: 9.5px;
+	font-weight: 600;
+	box-sizing: border-box;
+}
+.nk-prev-lib-home.hide-shelf .nk-lhp-addshelf { display: none; }
+
+/* Game Page live preview (1:1 hero banner + controls from Center.css, Bar.css, Links *.css) */
+.nk-prev-game-page {
+	padding: 12px 14px !important;
+}
+.nk-gpp-shell {
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+	padding: 10px 14px;
+	border-radius: var(--card-radius, 8px);
+	background: var(--main-background);
+	box-sizing: border-box;
+}
+.nk-gpp-banner {
+	--nk-gpp-banner-h: 224px;
+	position: relative;
+	height: var(--nk-gpp-banner-h);
+	border-radius: var(--card-radius, 8px);
+	background: var(--secondary-background);
+	overflow: hidden;
+	display: flex;
+	flex-direction: column;
+	justify-content: flex-end;
+	padding: 8px;
+	box-sizing: border-box;
+	transition: height .32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.nk-prev-game-page.ban-min .nk-gpp-banner { --nk-gpp-banner-h: 168px; }
+.nk-prev-game-page.ban-ms .nk-gpp-banner { --nk-gpp-banner-h: 196px; }
+.nk-prev-game-page.ban-std .nk-gpp-banner { --nk-gpp-banner-h: 224px; }
+.nk-prev-game-page.ban-ml .nk-gpp-banner { --nk-gpp-banner-h: 258px; }
+.nk-prev-game-page.ban-lg .nk-gpp-banner { --nk-gpp-banner-h: 292px; }
+.nk-prev-game-page.ban-min .nk-gpp-logo,
+.nk-prev-game-page.ban-min .nk-gpp-logo img { max-height: 74px; }
+.nk-prev-game-page.ban-ms .nk-gpp-logo,
+.nk-prev-game-page.ban-ms .nk-gpp-logo img { max-height: 92px; }
+.nk-prev-game-page.ban-ml .nk-gpp-logo,
+.nk-prev-game-page.ban-ml .nk-gpp-logo img { max-height: 124px; }
+.nk-prev-game-page.ban-lg .nk-gpp-logo,
+.nk-prev-game-page.ban-lg .nk-gpp-logo img { max-height: 136px; }
+.nk-gpp-hero {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	display: block;
+}
+.nk-gpp-banner::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: linear-gradient(180deg, rgba(0, 0, 0, 0.08) 0%, rgba(0, 0, 0, 0.42) 100%);
+	pointer-events: none;
+}
+.nk-gpp-logo {
+	position: absolute;
+	left: 50%;
+	top: 12px;
+	transform: translateX(-50%);
+	z-index: 2;
+	max-width: 240px;
+	max-height: 112px;
+	font-size: 20px;
+	font-weight: 800;
+	color: #fff;
+	text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
+	transition: max-height .32s cubic-bezier(0.22, 1, 0.36, 1), top .32s cubic-bezier(0.22, 1, 0.36, 1), left .32s cubic-bezier(0.22, 1, 0.36, 1), transform .32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.nk-prev-game-page.lay-bar .nk-gpp-logo {
+	left: 14px;
+	transform: none;
+	top: 16px;
+}
+.nk-gpp-logo img {
+	max-width: 220px;
+	max-height: 108px;
+	object-fit: contain;
+	display: block;
+	transition: max-height .32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.nk-gpp-ico {
+	display: inline-block;
+	width: 12px;
+	height: 12px;
+	flex: none;
+	background-color: currentColor;
+	-webkit-mask-position: center;
+	-webkit-mask-size: contain;
+	-webkit-mask-repeat: no-repeat;
+	mask-position: center;
+	mask-size: contain;
+	mask-repeat: no-repeat;
+}
+.nk-gpp-ico.ico-play { width: 11px; height: 11px; -webkit-mask-image: url("../../../Patches/Icons/Steam Export/Other/Play.svg"); mask-image: url("../../../Patches/Icons/Steam Export/Other/Play.svg"); }
+.nk-gpp-ico.ico-gear { -webkit-mask-image: url("../../../Patches/Icons/Steam Export/Other/Settings.svg"); mask-image: url("../../../Patches/Icons/Steam Export/Other/Settings.svg"); }
+.nk-gpp-ico.ico-info { -webkit-mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Information.svg"); mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Information.svg"); }
+.nk-gpp-ico.ico-heart { -webkit-mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Heart.svg"); mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Heart.svg"); }
+.nk-gpp-ico.ico-store { -webkit-mask-image: url("../../../Patches/Icons/Steam/Store.svg"); mask-image: url("../../../Patches/Icons/Steam/Store.svg"); }
+.nk-gpp-ico.ico-hub { -webkit-mask-image: url("../../../Patches/Icons/Steam/Community.svg"); mask-image: url("../../../Patches/Icons/Steam/Community.svg"); }
+.nk-gpp-ico.ico-points { -webkit-mask-image: url("../../../Patches/Icons/Steam/Gift.svg"); mask-image: url("../../../Patches/Icons/Steam/Gift.svg"); }
+.nk-gpp-ico.ico-disc { -webkit-mask-image: url("../../../Patches/Icons/Steam/Discussions.svg"); mask-image: url("../../../Patches/Icons/Steam/Discussions.svg"); }
+.nk-gpp-ico.ico-guides { -webkit-mask-image: url("../../../Patches/Icons/Steam/Guides.svg"); mask-image: url("../../../Patches/Icons/Steam/Guides.svg"); }
+.nk-gpp-ico.ico-sup { -webkit-mask-image: url("../../../Patches/Icons/Steam/Support.svg"); mask-image: url("../../../Patches/Icons/Steam/Support.svg"); }
+
+.nk-gpp-bottom {
+	position: relative;
+	z-index: 2;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+/* Center layout (exact match to Center.css) */
+.nk-gpp-ctrl {
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+}
+.nk-gpp-play {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	height: 28px;
+	min-width: 96px;
+	padding: 0 18px;
+	border-radius: var(--button-radius, 6px);
+	background: #5ba32b;
+	color: #fff;
+	font-size: 11px;
+	font-weight: 700;
+	flex: none;
+}
+.nk-gpp-stats {
+	position: absolute;
+	top: calc(92px - var(--nk-gpp-banner-h, 224px));
+	right: 0;
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 6px 12px;
+	border-radius: var(--card-radius, 10px);
+	background: rgb(from var(--secondary-background) r g b / 0.85);
+	transition: top .32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.nk-gpp-stat {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+.nk-gpp-stat.is-cloud {
+	position: relative;
+	padding-left: 12px;
+	align-self: stretch;
+}
+.nk-gpp-stat.is-cloud::before {
+	content: "";
+	position: absolute;
+	left: 0;
+	top: 1px;
+	bottom: 1px;
+	width: 1px;
+	background: rgb(from var(--secondary-background) calc(r + 60) calc(g + 60) calc(b + 60) / .5);
+}
+.nk-gpp-stext {
+	display: flex;
+	flex-direction: column;
+	gap: 1px;
+}
+.nk-gpp-sico {
+	display: inline-block;
+	width: 16px;
+	height: 16px;
+	flex: none;
+	transform: translateY(-1.5px);
+	background-color: rgba(255, 255, 255, 0.4);
+	-webkit-mask-position: center;
+	-webkit-mask-size: contain;
+	-webkit-mask-repeat: no-repeat;
+	mask-position: center;
+	mask-size: contain;
+	mask-repeat: no-repeat;
+}
+.nk-gpp-sico.ico-stat-recent { -webkit-mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Recent.svg"); mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Recent.svg"); }
+.nk-gpp-sico.ico-stat-clock { -webkit-mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Clock.svg"); mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Clock.svg"); }
+.nk-gpp-sico.ico-stat-cloud { -webkit-mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/CloudSync.svg"); mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/CloudSync.svg"); }
+.nk-gpp-slbl {
+	font-size: 9px;
+	line-height: 11px;
+	font-weight: 400;
+	color: rgba(255, 255, 255, 0.52);
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+	white-space: nowrap;
+}
+.nk-gpp-sval {
+	font-size: 8.5px;
+	line-height: 10.5px;
+	font-weight: 400;
+	letter-spacing: normal;
+	color: rgba(255, 255, 255, 0.32);
+	white-space: nowrap;
+}
+.nk-gpp-rbtns {
+	position: absolute;
+	right: 0;
+	top: calc(100% + 15px);
+	display: flex;
+	gap: 8px;
+}
+.nk-gpp-rb {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 24px;
+	height: 24px;
+	border-radius: var(--button-radius, 6px);
+	background: rgb(from var(--secondary-background) r g b / 0.85);
+	color: rgba(255, 255, 255, 0.5);
+}
+.nk-gpp-rb .nk-gpp-ico {
+	width: 16px;
+	height: 16px;
+}
+.nk-gpp-rb .nk-gpp-ico.ico-heart,
+.nk-gpp-rb .nk-gpp-ico.ico-gear {
+	width: 14px;
+	height: 14px;
+}
+.nk-gpp-links {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	width: fit-content;
+	max-width: calc(100% - 188px);
+	margin: 0 auto;
+	padding: 4px;
+	border-radius: var(--card-radius, 10px);
+	background: rgb(from var(--secondary-background) r g b / 0.85);
+	box-sizing: border-box;
+	overflow: hidden;
+}
+.nk-gpp-link {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	height: 34px;
+	padding: 0 10px;
+	border-radius: var(--button-radius, 6px);
+	color: var(--text-muted-color);
+	font-size: 9.5px;
+	font-weight: 400;
+	white-space: nowrap;
+}
+.nk-prev-game-page:not(.lay-bar):not(.links-icons) .nk-gpp-link.extra-link { display: none; }
+.nk-gpp-ltxt { line-height: 1; }
+.nk-prev-game-page.links-icons .nk-gpp-ltxt { display: none; }
+.nk-prev-game-page.links-icons .nk-gpp-link { width: 34px; height: 34px; padding: 0; justify-content: center; }
+.nk-prev-game-page.links-text .nk-gpp-link .nk-gpp-ico { display: none; }
+
+/* Bar layout (exact match to Bar.css) */
+.nk-prev-game-page.lay-bar .nk-gpp-ctrl {
+	justify-content: flex-start;
+	padding: 5px 6px;
+	border-radius: var(--card-radius, 8px);
+	background: rgb(from var(--secondary-background) r g b / 0.85);
+}
+.nk-prev-game-page.lay-bar .nk-gpp-stats {
+	position: static;
+	background: none;
+	padding: 0 10px;
+	flex: 1;
+	min-width: 0;
+}
+.nk-prev-game-page.lay-bar .nk-gpp-rbtns {
+	position: static;
+}
+.nk-prev-game-page.lay-bar .nk-gpp-rb {
+	background: var(--button-background);
+}
+.nk-prev-game-page.lay-bar .nk-gpp-links {
+	width: 100%;
+	max-width: 100%;
+	justify-content: flex-start;
+}
+
+/* Compact layout (single row: wider icon-only Play + links attached with theme gap on left, buttons on right, stats top-right) */
+.nk-prev-game-page.lay-compact .nk-gpp-bottom {
+	flex-direction: row;
+	align-items: center;
+	justify-content: flex-start;
+	gap: 8px;
+}
+.nk-prev-game-page.lay-compact .nk-gpp-ctrl {
+	display: contents;
+}
+.nk-prev-game-page.lay-compact .nk-gpp-play {
+	position: static;
+	width: 54px;
+	min-width: 54px;
+	height: 42px;
+	padding: 0;
+	border-radius: var(--card-radius, 10px);
+}
+.nk-prev-game-page.lay-compact .nk-gpp-play > span:not(.nk-gpp-ico) {
+	display: none;
+}
+.nk-prev-game-page.lay-compact .nk-gpp-play .nk-gpp-ico.ico-play {
+	width: 16px;
+	height: 16px;
+}
+.nk-prev-game-page.lay-compact .nk-gpp-stats {
+	top: calc(58px - var(--nk-gpp-banner-h, 224px));
+	right: 0;
+}
+.nk-prev-game-page.lay-compact .nk-gpp-rbtns {
+	position: absolute;
+	right: 0;
+	top: 50%;
+	transform: translateY(-50%);
+}
+.nk-prev-game-page.lay-compact .nk-gpp-links {
+	margin: 0;
+	max-width: calc(100% - 160px);
+}
+
+/* Mirrored side: applies to Center, Bar, and Compact */
+.nk-prev-game-page.lay-mirrored:not(.lay-bar):not(.lay-compact) .nk-gpp-stats {
+	left: 0;
+	right: auto;
+}
+.nk-prev-game-page.lay-mirrored:not(.lay-bar):not(.lay-compact) .nk-gpp-rbtns {
+	left: 0;
+	right: auto;
+}
+.nk-prev-game-page.lay-bar.lay-mirrored .nk-gpp-ctrl {
+	flex-direction: row-reverse;
+}
+.nk-prev-game-page.lay-mirrored .nk-gpp-rbtns {
+	flex-direction: row-reverse;
+}
+.nk-prev-game-page.lay-bar.lay-mirrored .nk-gpp-stats {
+	justify-content: flex-end;
+}
+.nk-prev-game-page.lay-bar.lay-mirrored .nk-gpp-links {
+	flex-direction: row-reverse;
+	justify-content: flex-start;
+}
+.nk-prev-game-page.lay-compact.lay-mirrored .nk-gpp-bottom {
+	flex-direction: row-reverse;
+	justify-content: flex-start;
+}
+.nk-prev-game-page.lay-compact.lay-mirrored .nk-gpp-links {
+	flex-direction: row-reverse;
+	justify-content: flex-start;
+}
+.nk-prev-game-page.lay-compact.lay-mirrored .nk-gpp-stats {
+	left: 0;
+	right: auto;
+}
+.nk-prev-game-page.lay-compact.lay-mirrored .nk-gpp-rbtns {
+	left: 0;
+	right: auto;
+}
+
+/* Supporters row under Badges for Contributors (Boosty donate + Info modal placeholder) */
+.nk-sup-cat-ico {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 1em;
+	height: 1em;
+	margin-right: 6px;
+	flex: none;
+	color: currentColor;
+	vertical-align: -0.15em;
+}
+.nk-sup-cat-ico svg {
+	width: 100%;
+	height: 100%;
+	display: block;
+}
+.MillenniumDesktopSidebar_EditorContent .Field.nk-supporters-on {
+	flex-wrap: wrap !important;
+}
+.MillenniumDesktopSidebar_Editor.nk-badges-off .nk-cp-badge {
+	display: none !important;
+}
+.nk-supporters-row {
+	flex: 1 0 100%;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-top: 10px;
+	padding-top: 10px;
+	border-top: 1px solid rgba(255, 255, 255, 0.06);
+	box-sizing: border-box;
+}
+.nk-sup-boosty-btn,
+.nk-sup-info-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 7px;
+	height: 32px;
+	padding: 0 14px;
+	border: none;
+	border-radius: var(--button-radius, 6px);
+	background: var(--button-background);
+	color: var(--text-muted-color);
+	font-family: inherit;
+	font-size: 13px;
+	font-weight: 600;
+	white-space: nowrap;
+	flex: none;
+	cursor: pointer;
+	transition: background-color .15s ease-out, color .15s ease-out;
+}
+.nk-sup-boosty-btn:hover,
+.nk-sup-info-btn:hover {
+	background: var(--button-hover-background);
+	color: var(--text-bright-color);
+}
+.nk-sup-boosty-ico {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 14px;
+	height: 14px;
+	flex: none;
+}
+.nk-sup-boosty-ico svg {
+	width: 14px;
+	height: 14px;
+	display: block;
+}
+.nk-sup-info-ico {
+	display: inline-block;
+	width: 14px;
+	height: 14px;
+	flex: none;
+	background-color: currentColor;
+	-webkit-mask: url("../../../Patches/Icons/Steam Export/Big Picture/Information.svg") center / contain no-repeat;
+	mask: url("../../../Patches/Icons/Steam Export/Big Picture/Information.svg") center / contain no-repeat;
+}
+.nk-sup-modal-bg {
+	position: absolute;
+	inset: 0;
+	z-index: 80;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 15px;
+	background: rgba(0, 0, 0, 0.55);
+	box-sizing: border-box;
+}
+.nk-sup-modal-bg.is-global {
+	position: fixed;
+	z-index: 10000;
+}
+.nk-sup-modal {
+	width: min(560px, 100%);
+	background: var(--main-background);
+	border-radius: var(--card-radius, 10px);
+	padding: 10px 15px;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
+	box-sizing: border-box;
+}
+.nk-sup-modal-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+}
+.nk-sup-modal-title {
+	display: inline-flex;
+	align-items: center;
+	font-size: 15px;
+	font-weight: 700;
+	color: var(--text-bright-color);
+}
+.nk-sup-modal-title .nk-sup-cat-ico {
+	transform: translateY(1px);
+}
+.nk-sup-modal-close {
+	position: relative;
+	width: 28px;
+	height: 28px;
+	border: none;
+	border-radius: var(--button-radius, 6px);
+	background: var(--button-background);
+	color: var(--text-muted-color);
+	cursor: pointer;
+	flex: none;
+	transition: background-color .15s ease-out, color .15s ease-out;
+}
+.nk-sup-modal-close:hover {
+	background: var(--button-hover-background);
+	color: var(--text-bright-color);
+}
+.nk-sup-modal-close::before {
+	content: "";
+	position: absolute;
+	inset: 7px;
+	background-color: currentColor;
+	-webkit-mask: url("../../../Patches/Icons/Steam/Close.svg") center / contain no-repeat;
+	mask: url("../../../Patches/Icons/Steam/Close.svg") center / contain no-repeat;
+}
+.nk-sup-modal-body {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+.nk-sup-modal-note {
+	background: var(--secondary-background);
+	border-radius: var(--card-radius, 10px);
+	padding: 12px 14px;
+	display: flex;
+	flex-direction: column;
+	gap: 7px;
+}
+.nk-sup-modal-note p {
+	margin: 0;
+	font-size: 12.5px;
+	line-height: 1.45;
+	color: var(--text-muted-color);
+}
+.nk-sup-inline-link {
+	color: var(--SystemAccentColor, #57B8F7);
+	font-weight: 600;
+	text-decoration: none;
+	cursor: pointer;
+}
+.nk-sup-inline-link:hover {
+	text-decoration: underline;
+}
+.nk-sup-dm-warn {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 12px 14px;
+	background: rgba(245, 185, 66, 0.13);
+	border-radius: var(--card-radius, 10px);
+}
+.nk-sup-dm-warn-top {
+	display: flex;
+	align-items: center;
+	gap: 7px;
+	font-size: 12.5px;
+	font-weight: 700;
+	line-height: 1;
+	color: #FFE296;
+}
+.nk-sup-dm-warn-ico {
+	width: 16px;
+	height: 16px;
+	flex: none;
+	background-color: #F5B942;
+	-webkit-mask: url("../../../Patches/Icons/Steam/ExclamationPoint.svg") center / contain no-repeat;
+	mask: url("../../../Patches/Icons/Steam/ExclamationPoint.svg") center / contain no-repeat;
+}
+.nk-sup-dm-warn-txt {
+	margin: 0;
+	font-size: 12px;
+	line-height: 1.45;
+	color: #F7D47A;
+}
+.nk-sup-dm-ack {
+	display: flex;
+	align-items: center;
+	gap: 9px;
+	padding: 8px 10px;
+	border-radius: var(--button-radius, 6px);
+	background: rgba(245, 185, 66, 0.1);
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 1.3;
+	color: #FFE296;
+	cursor: pointer;
+	user-select: none;
+	transition: background-color .15s ease-out;
+}
+.nk-sup-dm-ack:hover {
+	background: rgba(245, 185, 66, 0.18);
+}
+.nk-sup-dm-ack-chk {
+	position: relative;
+	appearance: none;
+	-webkit-appearance: none;
+	width: 16px;
+	height: 16px;
+	margin: 0;
+	padding: 0;
+	flex: none;
+	border: none;
+	border-radius: 4px;
+	background: rgba(22, 29, 37, 0.55);
+	cursor: pointer;
+	transition: background-color .14s ease-out;
+}
+.nk-sup-dm-ack:hover .nk-sup-dm-ack-chk:not(:checked) {
+	background: rgba(22, 29, 37, 0.78);
+}
+.nk-sup-dm-ack-chk:focus-visible {
+	outline: none;
+	box-shadow: 0 0 0 2px rgba(245, 185, 66, 0.35);
+}
+.nk-sup-dm-ack-chk::after {
+	content: "";
+	position: absolute;
+	inset: 2px;
+	background-color: #161D25;
+	-webkit-mask: url("../../../Patches/Icons/Steam Export/Big Picture/Checkmark.svg") center / contain no-repeat;
+	mask: url("../../../Patches/Icons/Steam Export/Big Picture/Checkmark.svg") center / contain no-repeat;
+	opacity: 0;
+	transform: scale(0.7);
+	transition: opacity .14s ease-out, transform .14s ease-out;
+}
+.nk-sup-dm-ack-chk:checked {
+	background: #F5B942;
+}
+.nk-sup-dm-ack-chk:checked::after {
+	opacity: 1;
+	transform: scale(1);
+}
+.nk-sup-boosty-btn:disabled {
+	opacity: 0.42;
+	cursor: not-allowed;
+	pointer-events: none;
+}
+.nk-sup-tier-list {
+	background: var(--secondary-background);
+	border-radius: var(--card-radius, 10px);
+}
+.nk-sup-tier-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 14px;
+	padding: 12px 14px;
+}
+.nk-sup-tier-row + .nk-sup-tier-row {
+	position: relative;
+}
+.nk-sup-tier-row + .nk-sup-tier-row::before {
+	content: "";
+	position: absolute;
+	top: 0;
+	left: 14px;
+	right: 14px;
+	height: 1px;
+	background: var(--button-background);
+}
+.nk-sup-tier-left {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-width: 0;
+}
+.nk-sup-tier-ico {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 24px;
+	height: 24px;
+	flex: none;
+	color: var(--text-muted-color);
+}
+.nk-sup-tier-ico svg {
+	width: 20px;
+	height: 20px;
+	display: block;
+}
+.nk-sup-tier-ico-btn {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 28px;
+	height: 28px;
+	padding: 4px;
+	margin: -2px;
+	border: none;
+	border-radius: var(--button-radius, 6px);
+	background: var(--button-background);
+	color: var(--text-muted-color);
+	cursor: pointer;
+	flex: none;
+	box-sizing: border-box;
+	transition: background-color .15s ease-out, color .15s ease-out;
+}
+.nk-sup-tier-ico-btn:hover {
+	background: var(--button-hover-background);
+	color: var(--text-bright-color);
+}
+.nk-sup-tier-ico-btn img,
+.nk-sup-tier-ico-btn svg {
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+	display: block;
+	pointer-events: none;
+}
+.nk-sup-ex-tip {
+	position: absolute;
+	left: 0;
+	bottom: calc(100% + 7px);
+	z-index: 99;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	width: max-content;
+	max-width: 300px;
+	padding: 6px 8px;
+	box-sizing: border-box;
+	border-radius: 2px;
+	background-color: var(--tooltip-background);
+	color: var(--tooltip-text);
+	font-family: "Motiva Sans", Arial, Helvetica, sans-serif;
+	font-size: 13px;
+	font-weight: 400;
+	line-height: 1.3;
+	text-align: left;
+	white-space: normal;
+	text-shadow: none;
+	box-shadow: 1px 1px 8px var(--tooltip-shadow), 2px 2px 16px 1px var(--tooltip-shadow);
+	pointer-events: none;
+	user-select: none;
+	opacity: 0;
+	transition: opacity .2s ease;
+}
+.nk-sup-ex-tip-main {
+	font-size: 13px;
+	color: var(--tooltip-text);
+	line-height: 1.3;
+}
+.nk-sup-ex-tip-sub {
+	font-size: 11px;
+	color: var(--tooltip-subtext);
+	line-height: 1.25;
+	text-align: center;
+	width: 100%;
+}
+.nk-sup-tier-ico-btn:hover .nk-sup-ex-tip {
+	opacity: 1;
+}
+.nk-sup-tier-ico.ico-custom,
+.nk-sup-tier-ico.ico-anim {
+	background-color: currentColor;
+	-webkit-mask-position: center;
+	-webkit-mask-size: contain;
+	-webkit-mask-repeat: no-repeat;
+	mask-position: center;
+	mask-size: contain;
+	mask-repeat: no-repeat;
+}
+.nk-sup-tier-ico.ico-custom {
+	-webkit-mask-image: url("../../../Patches/Icons/Steam/Star.svg");
+	mask-image: url("../../../Patches/Icons/Steam/Star.svg");
+}
+.nk-sup-tier-ico.ico-anim {
+	width: 20px;
+	height: 20px;
+	margin: 0 2px;
+	-webkit-mask-image: url("../../../Patches/Icons/Steam/Achievement.svg");
+	mask-image: url("../../../Patches/Icons/Steam/Achievement.svg");
+}
+.nk-sup-tier-txt {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+}
+.nk-sup-tier-name {
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--text-bright-color);
+	line-height: 1.25;
+}
+.nk-sup-tier-desc {
+	font-size: 11.5px;
+	color: var(--text-muted-color);
+	line-height: 1.3;
+}
+.nk-sup-tier-price-wrap {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	gap: 1px;
+	flex: none;
+}
+.nk-sup-tier-price {
+	font-size: 13px;
+	font-weight: 700;
+	color: var(--text-bright-color);
+	white-space: nowrap;
+}
+.nk-sup-tier-rub {
+	font-size: 10.5px;
+	font-weight: 500;
+	color: var(--text-muted-color);
+	opacity: 0.78;
+	white-space: nowrap;
+}
+.nk-sup-modal-rate {
+	font-size: 11px;
+	color: var(--text-muted-color);
+	opacity: 0.72;
+	padding: 0 2px;
+}
+.nk-sup-modal-foot {
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding-top: 10px;
+}
+.nk-sup-modal-foot::before {
+	content: "";
+	position: absolute;
+	top: 0;
+	left: 14px;
+	right: 14px;
+	height: 1px;
+	background: var(--button-background);
+}
+.nk-sup-modal-hint {
+	font-size: 11.5px;
+	line-height: 1.35;
+	color: var(--text-muted-color);
+	min-width: 0;
+	flex: 1 1 auto;
+}
+
+/* Boosty instructions view (Variant 5) - pure NEVKO-UI theme style */
+.nk-sup-modal-title .nk-sup-boosty-ico {
+	margin-right: 7px;
+	color: currentColor;
+}
+.nk-sup-panel-lbl {
+	font-size: 10.5px;
+	font-weight: 700;
+	letter-spacing: 0.05em;
+	text-transform: uppercase;
+	color: var(--text-muted-color);
+	opacity: 0.78;
+}
+.nk-sup-prev-panel {
+	background: var(--secondary-background);
+	border-radius: var(--card-radius, 10px);
+	padding: 12px 14px;
+	display: flex;
+	flex-direction: column;
+	gap: 9px;
+}
+.nk-sup-prev-user {
+	display: flex;
+	align-items: center;
+	gap: 11px;
+	min-width: 0;
+}
+.nk-sup-prev-av {
+	width: 38px;
+	height: 38px;
+	flex: none;
+	cursor: default;
+}
+.nk-sup-prev-av .nk-pu-dot {
+	width: 10px;
+	height: 10px;
+	right: -1px;
+	bottom: -1px;
+	outline: 2px solid var(--secondary-background);
+}
+.nk-sup-prev-panel.legacy-ind .nk-sup-prev-av .nk-pu-dot {
+	visibility: hidden;
+}
+.nk-sup-prev-panel.legacy-ind .nk-sup-prev-av.plain img.nk-cp-av-img {
+	outline: 1.5px solid var(--status-online, #57cbde);
+}
+.nk-sup-prev-panel.legacy-ind .nk-sup-prev-av.plain.offline img.nk-cp-av-img {
+	outline: 1.5px solid var(--status-offline, #898989);
+}
+.nk-sup-prev-panel.modern-ind .nk-sup-prev-av .nk-pu-dot {
+	visibility: visible;
+}
+.nk-sup-prev-panel.modern-ind .nk-sup-prev-av img.nk-cp-av-img {
+	outline: none;
+}
+.nk-sup-prev-meta {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+	flex: 1 1 auto;
+}
+.nk-sup-prev-name-row {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	min-width: 0;
+}
+.nk-sup-prev-name {
+	font-size: 13.5px;
+	font-weight: 700;
+	color: var(--text-bright-color);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.nk-sup-prev-badge-slot {
+	display: inline-flex;
+	align-items: center;
+	flex: none;
+}
+.nk-sup-prev-badge,
+.nk-sup-prev-badge-btn {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 17px;
+	height: 17px;
+	padding: 0;
+	border: none;
+	background: transparent;
+	color: var(--text-bright-color);
+	flex: none;
+}
+.nk-sup-prev-badge svg,
+.nk-sup-prev-badge-btn svg,
+.nk-sup-prev-badge-btn img {
+	width: 16px;
+	height: 16px;
+	object-fit: contain;
+	display: block;
+}
+.nk-sup-prev-badge.ico-anim {
+	background-color: currentColor;
+	-webkit-mask: url("../../../Patches/Icons/Steam/Achievement.svg") center / contain no-repeat;
+	mask: url("../../../Patches/Icons/Steam/Achievement.svg") center / contain no-repeat;
+}
+.nk-sup-prev-badge-btn {
+	cursor: pointer;
+}
+.nk-sup-prev-badge-btn img,
+.nk-sup-prev-badge-btn svg {
+	pointer-events: none;
+}
+.nk-sup-prev-tip {
+	left: 50%;
+	transform: translateX(-50%);
+	bottom: calc(100% + 8px);
+}
+.nk-sup-prev-badge:hover .nk-sup-prev-tip,
+.nk-sup-prev-badge-btn:hover .nk-sup-prev-tip {
+	opacity: 1;
+}
+.nk-sup-tier-seg {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 6px;
+}
+.nk-sup-seg-btn {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 2px;
+	padding: 8px 10px;
+	border: none;
+	border-radius: var(--button-radius, 6px);
+	background: var(--button-background);
+	color: var(--text-muted-color);
+	font-family: inherit;
+	cursor: pointer;
+	transition: background-color .15s ease-out, color .15s ease-out;
+}
+.nk-sup-seg-btn:hover {
+	background: var(--button-hover-background);
+	color: var(--text-bright-color);
+}
+.nk-sup-seg-btn.active {
+	background: var(--SystemAccentColor-Transparent);
+	color: var(--SystemAccentColor);
+}
+.nk-sup-seg-btn.active:hover {
+	background: var(--SystemAccentColor-Transparent-Alt);
+	color: var(--SystemAccentColor);
+}
+.nk-sup-seg-name {
+	font-size: 12.5px;
+	font-weight: 700;
+	line-height: 1.2;
+	white-space: nowrap;
+}
+.nk-sup-seg-price {
+	font-size: 11px;
+	font-weight: 500;
+	line-height: 1.2;
+	opacity: 0.85;
+	white-space: nowrap;
+}
+.nk-sup-order-panel {
+	background: var(--secondary-background);
+	border-radius: var(--card-radius, 10px);
+	padding: 12px 14px 6px;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+.nk-sup-order-panel .nk-sup-tier-seg {
+	margin-bottom: 4px;
+}
+.nk-sup-order-lbl {
+	position: relative;
+	padding-top: 10px;
+}
+.nk-sup-order-lbl::before {
+	content: "";
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: 0;
+	height: 1px;
+	background: var(--button-background);
+}
+.nk-sup-step-list {
+	display: flex;
+	flex-direction: column;
+}
+.nk-sup-step-row {
+	display: flex;
+	align-items: center;
+	gap: 11px;
+	padding: 8px 0;
+}
+.nk-sup-step-row + .nk-sup-step-row {
+	border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+.nk-sup-step-num {
+	width: 22px;
+	height: 22px;
+	border-radius: 50%;
+	background: var(--button-background);
+	color: var(--text-muted-color);
+	font-size: 11.5px;
+	font-weight: 700;
+	flex: none;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+}
+.nk-sup-step-txt {
+	display: flex;
+	flex-direction: column;
+	gap: 1px;
+	min-width: 0;
+}
+.nk-sup-step-title {
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--text-bright-color);
+	line-height: 1.25;
+}
+.nk-sup-step-sub {
+	font-size: 11.5px;
+	color: var(--text-muted-color);
+	line-height: 1.3;
+}
+.nk-sup-boosty-foot {
+	gap: 8px;
+}
+.nk-sup-foot-left {
+	display: flex;
+	align-items: center;
+	min-width: 0;
+}
+.nk-sup-foot-actions {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex: none;
+}
+.nk-sup-back-btn,
+.nk-sup-copy-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 7px;
+	height: 32px;
+	padding: 0 14px;
+	border: none;
+	border-radius: var(--button-radius, 6px);
+	background: var(--button-background);
+	color: var(--text-muted-color);
+	font-family: inherit;
+	font-size: 13px;
+	font-weight: 600;
+	white-space: nowrap;
+	flex: none;
+	cursor: pointer;
+	transition: background-color .15s ease-out, color .15s ease-out;
+}
+.nk-sup-back-btn:hover,
+.nk-sup-copy-btn:hover {
+	background: var(--button-hover-background);
+	color: var(--text-bright-color);
+}
+.nk-sup-copy-btn.is-copied {
+	background: var(--SystemAccentColor-Transparent);
+	color: var(--SystemAccentColor);
+}
+.nk-sup-back-ico,
+.nk-sup-copy-ico {
+	display: inline-block;
+	width: 14px;
+	height: 14px;
+	flex: none;
+	background-color: currentColor;
+	-webkit-mask-position: center;
+	-webkit-mask-size: contain;
+	-webkit-mask-repeat: no-repeat;
+	mask-position: center;
+	mask-size: contain;
+	mask-repeat: no-repeat;
+}
+.nk-sup-back-ico {
+	transform: rotate(90deg);
+	-webkit-mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Chevron.svg");
+	mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Chevron.svg");
+}
+.nk-sup-copy-ico {
+	-webkit-mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Copy.svg");
+	mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Copy.svg");
+}
+.nk-sup-copy-btn.is-copied .nk-sup-copy-ico {
+	-webkit-mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Checkmark.svg");
+	mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Checkmark.svg");
+}
+
+/* Custom UI Font inline input row (General -> General -> UI Font = Custom) */
+.MillenniumDesktopSidebar_EditorContent .Field.nk-custom-font-on {
+	flex-wrap: wrap !important;
+}
+.nk-custom-font-row {
+	flex: 1 0 100%;
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin-top: 10px;
+	padding-top: 10px;
+	border-top: 1px solid rgba(255, 255, 255, 0.06);
+	box-sizing: border-box;
+}
+.nk-custom-font-input {
+	flex: 1 1 auto;
+	min-width: 180px;
+	height: 32px;
+	padding: 0 12px;
+	border: none;
+	border-radius: var(--button-radius, 6px);
+	background: var(--button-background);
+	color: var(--text-bright-color);
+	font-size: 13px;
+	font-weight: 500;
+	outline: none;
+	box-sizing: border-box;
+	transition: background-color .15s ease-out, box-shadow .15s ease-out;
+}
+.nk-custom-font-input::placeholder {
+	color: var(--text-muted-color);
+}
+.nk-custom-font-input:hover {
+	background: var(--button-hover-background);
+}
+.nk-custom-font-input:focus {
+	background: var(--button-hover-background);
+	box-shadow: 0 0 0 2px var(--SystemAccentColor);
+}
+.nk-custom-font-hint {
+	flex: none;
+	font-size: 11.5px;
+	color: var(--text-muted-color);
+	white-space: nowrap;
+}
+
+/* =========================================================
+   Colors tab (Variant 3): Theme Base + live Friend Status plaques
+   Also moves Millennium's "Override Accent Color" into NEVKO-UI Colors
+   ========================================================= */
+.MillenniumThemes_AccentColorField {
+	display: none !important;
+}
+.MillenniumDesktopSidebar_EditorContent:not([data-nk-tab="colors"]):not([data-nk-tab="цвета"]) .nk-clr-own {
+	display: none !important;
+}
+.MillenniumDesktopSidebar_EditorContent[data-nk-tab="colors"] > .DialogBody,
+.MillenniumDesktopSidebar_EditorContent[data-nk-tab="цвета"] > .DialogBody {
+	display: flex !important;
+	flex-direction: column !important;
+	gap: 4px !important;
+}
+/* Style native MillenniumColorPicker cleanly with theme button radius */
+.MillenniumDesktopSidebar_EditorContent .MillenniumColorPicker {
+	-webkit-appearance: none !important;
+	appearance: none !important;
+	width: 34px !important;
+	height: 28px !important;
+	min-width: 34px !important;
+	padding: 0 !important;
+	margin: 0 !important;
+	border: none !important;
+	border-radius: var(--button-radius, 6px) !important;
+	background: transparent !important;
+	cursor: pointer !important;
+	overflow: hidden !important;
+	flex: none !important;
+	box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08) !important;
+	transition: transform .12s ease-out, filter .15s ease-out !important;
+}
+.MillenniumDesktopSidebar_EditorContent .MillenniumColorPicker:hover {
+	filter: brightness(1.08) !important;
+}
+.MillenniumDesktopSidebar_EditorContent .MillenniumColorPicker::-webkit-color-swatch-wrapper {
+	padding: 0 !important;
+}
+.MillenniumDesktopSidebar_EditorContent .MillenniumColorPicker::-webkit-color-swatch {
+	border: none !important;
+	border-radius: var(--button-radius, 6px) !important;
+}
+.nk-clr-hex {
+	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+	font-size: 12px;
+	font-weight: 500;
+	color: var(--text-muted-color);
+	letter-spacing: 0.02em;
+	user-select: all;
+	margin-right: 10px;
+	flex: none;
+}
+/* Pause CSS transitions while dragging a color picker so live previews stay responsive */
+html.nk-clr-dragging,
+html.nk-clr-dragging * {
+	transition: none !important;
+}
+.nk-clr-reset-btn,
+.MillenniumDesktopSidebar_EditorContent .nk-clr-row .DialogButton {
+	display: inline-flex !important;
+	align-items: center !important;
+	justify-content: center !important;
+	height: 28px !important;
+	min-height: 28px !important;
+	width: auto !important;
+	min-width: 0 !important;
+	padding: 0 11px !important;
+	margin: 0 8px 0 0 !important;
+	border: none !important;
+	border-radius: var(--button-radius, 6px) !important;
+	background: var(--button-background) !important;
+	color: var(--text-soft-color) !important;
+	font: inherit !important;
+	font-size: 12px !important;
+	font-weight: 600 !important;
+	line-height: 28px !important;
+	box-shadow: none !important;
+	cursor: pointer !important;
+	flex: none !important;
+	transition: background-color .15s ease-out, color .15s ease-out, opacity .15s ease-out !important;
+}
+.nk-clr-reset-btn:hover:not(:disabled),
+.MillenniumDesktopSidebar_EditorContent .nk-clr-row .DialogButton:hover:not(:disabled) {
+	background: var(--button-hover-background) !important;
+	color: var(--text-bright-color) !important;
+}
+.nk-clr-reset-btn:disabled,
+.MillenniumDesktopSidebar_EditorContent .nk-clr-row .DialogButton:disabled {
+	opacity: 0.4 !important;
+	cursor: default !important;
+}
+.nk-clr-accent-row .nk-clr-right {
+	display: inline-flex;
+	align-items: center;
+	flex: none;
+	margin-left: auto;
+}
+.MillenniumDesktopSidebar_EditorContent .nk-clr-status .FieldRightColumn,
+.MillenniumDesktopSidebar_EditorContent .nk-clr-main .FieldRightColumn {
+	margin-left: auto !important;
+}
+.MillenniumDesktopSidebar_EditorContent .nk-clr-status .FieldChildrenInner,
+.MillenniumDesktopSidebar_EditorContent .nk-clr-main .FieldChildrenInner {
+	display: inline-flex !important;
+	align-items: center !important;
+	gap: 0 !important;
+}
+.MillenniumDesktopSidebar_EditorContent .nk-clr-row .FieldChildrenInner > .nk-clr-hex {
+	order: 1;
+}
+.MillenniumDesktopSidebar_EditorContent .nk-clr-row .FieldChildrenInner > .DialogButton {
+	order: 2;
+}
+.MillenniumDesktopSidebar_EditorContent .nk-clr-row .FieldChildrenInner > .MillenniumColorPicker {
+	order: 3;
+}
+/* Status plaque rows (exact Friends Window colors, hover tint 20%) */
+.MillenniumDesktopSidebar_EditorContent .nk-clr-status {
+	--nk-clr-var: var(--status-online);
+	--nk-clr-tint: var(--status-online-tint);
+	--nk-clr-row-bg: var(--secondary-background);
+	background: var(--nk-clr-row-bg) !important;
+	border-radius: var(--card-radius, 10px) !important;
+	padding: 10px 14px !important;
+	gap: 12px !important;
+	transition: background-color .15s ease-out !important;
+}
+.MillenniumDesktopSidebar_EditorContent .nk-clr-status.is-online {
+	--nk-clr-var: var(--status-online);
+	--nk-clr-tint: var(--status-online-tint);
+}
+.MillenniumDesktopSidebar_EditorContent .nk-clr-status.is-afk {
+	--nk-clr-var: var(--status-afk);
+	--nk-clr-tint: var(--status-afk-tint);
+}
+.MillenniumDesktopSidebar_EditorContent .nk-clr-status.is-offline {
+	--nk-clr-var: var(--status-offline);
+	--nk-clr-tint: var(--status-offline-tint);
+}
+.MillenniumDesktopSidebar_EditorContent .nk-clr-status.is-playing {
+	--nk-clr-var: var(--status-playing);
+	--nk-clr-tint: var(--status-playing-tint);
+}
+.MillenniumDesktopSidebar_EditorContent .nk-clr-status.is-playing-afk {
+	--nk-clr-var: var(--status-playing-afk);
+	--nk-clr-tint: var(--status-playing-afk-tint);
+}
+.MillenniumDesktopSidebar_EditorContent .nk-clr-status:hover {
+	background: var(--nk-clr-tint) !important;
+}
+.MillenniumDesktopSidebar_EditorContent .nk-clr-status .FieldLabel {
+	color: var(--nk-clr-var) !important;
+}
+.MillenniumDesktopSidebar_EditorContent .nk-clr-status.is-playing .FieldDescription {
+	color: var(--rich-presence-details-color, rgba(255, 255, 255, .67)) !important;
+}
+.MillenniumDesktopSidebar_EditorContent .nk-clr-status .FieldLeftColumn {
+	min-width: 0 !important;
+	flex: 1 1 auto !important;
+}
+/* Real avatar + Legacy/Modern status indicator matching Friends Window 1:1 */
+.nk-clr-av {
+	position: relative;
+	width: 36px;
+	height: 36px;
+	flex: none;
+	order: -1;
+	border-radius: var(--avatar-radius, 50%);
+	background: var(--button-background);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	overflow: visible;
+}
+.nk-clr-av img.nk-cp-av-img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	display: block;
+	border-radius: var(--avatar-radius, 50%);
+}
+.nk-clr-dot {
+	position: absolute;
+	right: -1px;
+	bottom: -1px;
+	width: 10px;
+	height: 10px;
+	border-radius: var(--status-radius, 50%);
+	background: var(--nk-clr-var);
+	box-shadow: 0 0 0 2px var(--nk-clr-row-bg), 0 0 0 2px var(--main-background);
+	z-index: 3;
+	transition: box-shadow .15s ease-out;
+}
+.MillenniumDesktopSidebar_EditorContent .nk-clr-status:hover .nk-clr-dot {
+	box-shadow: 0 0 0 2px var(--nk-clr-tint), 0 0 0 2px var(--main-background);
+}
+/* Legacy Status Indicator: solid 1px outline, dashed 1px on Away / In Game (Away), dot hidden */
+.MillenniumDesktopSidebar_EditorContent[data-nk-ind="legacy"] .nk-clr-dot {
+	visibility: hidden !important;
+}
+.MillenniumDesktopSidebar_EditorContent[data-nk-ind="legacy"] .nk-clr-av img.nk-cp-av-img {
+	outline: 1px solid var(--nk-clr-var);
+	outline-offset: 0;
+}
+.MillenniumDesktopSidebar_EditorContent[data-nk-ind="legacy"] .nk-clr-status.is-afk .nk-clr-av img.nk-cp-av-img,
+.MillenniumDesktopSidebar_EditorContent[data-nk-ind="legacy"] .nk-clr-status.is-playing-afk .nk-clr-av img.nk-cp-av-img {
+	outline-style: dashed;
+}
+/* Modern Status Indicator: no outline, clean rounded dot using --status-radius */
+.MillenniumDesktopSidebar_EditorContent[data-nk-ind="modern"] .nk-clr-dot {
+	visibility: visible !important;
+}
+.MillenniumDesktopSidebar_EditorContent[data-nk-ind="modern"] .nk-clr-av img.nk-cp-av-img {
+	outline: none !important;
+}

@@ -1,0 +1,9 @@
+@import url("https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap");
+
+:root {
+	--nk-ui-font: "Roboto", "Motiva Sans", Arial, sans-serif;
+}
+html, body, button, input, select, textarea,
+.DialogContent, .DialogLabel, .DialogButton, .FieldLabel, .contextMenuItem {
+	font-family: var(--nk-ui-font) !important;
+}

@@ -1,0 +1,9 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
+
+:root {
+	--nk-ui-font: "Inter", "Motiva Sans", Arial, sans-serif;
+}
+html, body, button, input, select, textarea,
+.DialogContent, .DialogLabel, .DialogButton, .FieldLabel, .contextMenuItem {
+	font-family: var(--nk-ui-font) !important;
+}

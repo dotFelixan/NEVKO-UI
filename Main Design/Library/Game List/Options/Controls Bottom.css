@@ -1,0 +1,25 @@
+/* Game list: Home, collections, category and search under the list */
+._3x1HklzyDs4TEjACrRO2tB {
+	grid-template-rows: minmax(0, 1fr) auto auto !important;
+	padding: 0 8px 8px !important;
+}
+._3x1HklzyDs4TEjACrRO2tB > :is(._1ijTaXJJA5YWl_fW2IxcaT, .nk-gl) {
+	grid-row: 1 !important;
+	margin: 0 -8px !important;
+}
+._3x1HklzyDs4TEjACrRO2tB > .nk-gl .nk-gl-scroll {
+	padding: 2px 8px 0 !important;
+}
+._3x1HklzyDs4TEjACrRO2tB::after {
+	grid-row: 2 !important;
+	margin: 0 !important;
+}
+:is(._3AhYljPF4e4E8LaBt-FoY0, ._2CEKFex6JMsAse2lqMMjUp, ._2WgQEFvIzJw_SHNGbjtRFU, ._12vo5L1hsNGdao6_ssuirS, .vCCmYvn9yQ_V8CpKupllU) {
+	grid-row: 3 !important;
+}
+._3x1HklzyDs4TEjACrRO2tB > div:not([class]) {
+	grid-column: 1 / -1 !important;
+	grid-row: 1 !important;
+	align-self: end !important;
+	pointer-events: none;
+}

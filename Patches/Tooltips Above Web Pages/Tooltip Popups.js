@@ -3,48 +3,91 @@
 ;(() => {
   "use strict"
 
-  const shared = window.opener
+  const shared = (window.NEVKO_SHARED || window.opener || window)
   if (!shared) return
 
+  const IS_LINUX = /Linux/.test(navigator.userAgent)
+
   // Theme tooltips shown by :hover of their button
-  const LABEL_HOSTS = "._1TdaAqMFadi0UTqilrkelR, ._2foCkpRXhqq0UGVE50BWqj, #nk-custom-btn"
+  const LABEL_HOSTS = "._1TdaAqMFadi0UTqilrkelR, ._2foCkpRXhqq0UGVE50BWqj, .AddGameButton, .FriendsButton, #nk-custom-btn"
   const LABELS = "._3OhUxFVlQYr9W5ThxstR8k, .nk-custom-btn-tip"
 
   const STYLE_PROPS = [
     "background-color", "background-image", "color", "font-family", "font-size", "font-weight", "font-style",
     "line-height", "letter-spacing", "text-transform", "text-align", "white-space", "padding", "border",
     "border-radius", "box-shadow", "display", "flex-direction", "align-items", "justify-content", "gap",
-    "width", "height", "max-width", "fill", "stroke",
+    "width", "height", "max-width", "overflow", "text-overflow", "fill", "stroke", "backdrop-filter",
   ]
 
-  // Webpack (looked up on first tooltip: at startup SP_REACT / modules may not be ready yet)
+  // Steam module lookup: works on both Steam Vite (MILLENNIUM_API.findModule) and legacy webpack builds
 
   let req
   let deps = null
 
   let lastTry = 0
 
-  function getDeps() {
-    if (deps) return deps
-    if (performance.now() - lastTry < 2000) return null // module search is heavy: retry every 2s max
-    lastTry = performance.now()
-    const React = shared.SP_REACT
-    if (!React || !shared.webpackChunksteamui) return null
+  function staticClassesOf(key) {
+    const out = []
+    const map = window.__nkStaticClassNames || shared.__nkStaticClassNames
+    if (!map || typeof map !== "object") return out
+    for (const [hash, names] of Object.entries(map)) {
+      if (Array.isArray(names) && names.includes(key)) out.push("." + CSS.escape(hash))
+    }
+    return out
+  }
+
+  function findRegistryViaMillennium() {
+    const api = shared.MILLENNIUM_API || window.MILLENNIUM_API
+    if (typeof api?.findModule !== "function") return null
+    try {
+      const mod = api.findModule(m => m && typeof m === "object" && Object.values(m).some(v => v && typeof v.GetContextMenuManager === "function"))
+      if (!mod) return null
+      return Object.values(mod).find(v => v && typeof v.GetContextMenuManager === "function") || null
+    } catch {
+      return null
+    }
+  }
+
+  function findRegistryViaWebpack() {
+    if (!shared.webpackChunksteamui) return null
     if (!req) try { shared.webpackChunksteamui.push([[Symbol("nk-tooltips")], {}, r => { req = r }]) } catch {}
     if (!req?.m) return null
-    const registry = Object.values(findExports("GetContextMenuManagerFromWindow",
-      e => Object.values(e).some(v => v?.GetContextMenuManager)) || {}).find(v => v?.GetContextMenuManager)
+    return Object.values(findExports("GetContextMenuManagerFromWindow",
+      e => Object.values(e).some(v => v?.GetContextMenuManager)) || {}).find(v => v?.GetContextMenuManager) || null
+  }
+
+  function getDeps() {
+    if (deps) return deps
+    if (performance.now() - lastTry < 1500) return null // module search is heavy: retry every 1.5s max
+    lastTry = performance.now()
+    const React = shared.SP_REACT || window.SP_REACT
+    if (!React) return null
+    const registry = findRegistryViaMillennium() || findRegistryViaWebpack()
     if (!registry) return null
+    const tipSelectors = new Set([
+      ".TextToolTip", ".ToolTipCustom",
+      ...staticClassesOf("TextToolTip"),
+      ...staticClassesOf("ToolTipCustom"),
+      ...classesOf("TextToolTip"),
+      ...classesOf("ToolTipCustom"),
+    ])
+    const webSelectors = new Set([
+      ".BrowserWrapper .Browser", ".Browser", ".BrowserViewHost",
+      ...staticClassesOf("BrowserViewHost"),
+      ...classesOf("BrowserViewHost"),
+    ])
     deps = {
       React,
       registry,
-      steamTooltips: [...classesOf("TextToolTip"), ...classesOf("ToolTipCustom")].join(","),
-      webViews: [".BrowserWrapper .Browser", ...classesOf("BrowserViewHost")].join(","),
+      steamTooltips: [...tipSelectors].join(","),
+      webViews: [...webSelectors].join(","),
     }
+    log("deps ready", "tips=" + tipSelectors.size, "webs=" + webSelectors.size)
     return deps
   }
 
   function findExports(needle, test) {
+    if (!req?.m) return null
     for (const [id, factory] of Object.entries(req.m)) {
       if (!factory.toString().includes(needle)) continue
       let exports
@@ -55,6 +98,7 @@
   }
 
   function classesOf(key) {
+    if (!req?.m) return []
     const classes = new Set()
     for (const [id, factory] of Object.entries(req.m)) {
       if (!factory.toString().includes(key + ":")) continue
@@ -70,6 +114,10 @@
 
   function webViewRects(webViews) {
     return [...document.querySelectorAll(webViews)]
+      .filter(el => {
+        const cs = getComputedStyle(el)
+        return cs.display !== "none" && cs.visibility !== "hidden" && parseFloat(cs.opacity) > 0
+      })
       .map(el => el.getBoundingClientRect())
       .filter(r => r.width > 0 && r.height > 0)
   }
@@ -93,7 +141,7 @@
     Object.assign(copy.style, {
       position: "static", margin: "0", transform: "none", opacity: "1", visibility: "visible",
       transition: "none", animation: "none", boxSizing: "border-box",
-      width: rect.width + "px", height: rect.height + "px",
+      width: Math.ceil(rect.width) + "px", height: Math.ceil(rect.height) + "px",
     })
     return copy.outerHTML
   }
@@ -110,14 +158,52 @@
   const shown = new Map() // tooltip -> { visibility, popup }
   const popups = new Map() // key (class + text) -> { instance, holder, manager }
 
+  // A hidden window has no frames: on its first frame the animation jumps to the end at once
+  // Hold the fade in on the start frame, play on the window's first frame
+  function holdFadeIn(el) {
+    let tries = 0
+    const run = () => {
+      const animation = el.getAnimations().find(a => a.animationName === "nk-tooltip-in")
+      if (!animation) { if (++tries < 40) setTimeout(run, 16); return } // new window: its CSS may be late
+      animation.pause()
+      animation.currentTime = 0
+      el.ownerDocument.defaultView.requestAnimationFrame(() => animation.play())
+      setTimeout(() => { if (animation.playState === "paused") animation.play() }, 1000) // never stay invisible
+    }
+    run()
+  }
+
+  function fill(el, holder) {
+    el.innerHTML = holder.html
+    holdFadeIn(el)
+  }
+
+  // On Linux a menu window is opaque: a fade shows black under the tooltip. Composited (256) makes it transparent
+  // Steam has no option for it, so the flag goes into the url of the next menu window
+  function compositeNextWindow() {
+    if (!IS_LINUX) return
+    const open = shared.open
+    const release = () => { if (shared.open === patched) shared.open = open }
+    const patched = function (url, name, features) {
+      if (/^contextmenu_/.test(name || "")) {
+        release()
+        url = String(url).replace(/createflags=(\d+)/, (_, flags) => "createflags=" + (flags | 256))
+      }
+      return open.call(this, url, name, features)
+    }
+    shared.open = patched
+    setTimeout(release, 2000)
+  }
+
   function getPopup(d, manager, key, x, y) {
     const cached = popups.get(key)
     if (cached?.manager === manager) return cached
     if (popups.size >= MAX_POPUPS) dropOldest()
     const holder = { el: null, html: "" }
+    compositeNextWindow()
     const element = d.React.createElement("div", {
       className: "nk-tooltip-popup",
-      ref: el => { holder.el = el; if (el) el.innerHTML = holder.html },
+      ref: el => { holder.el = el; if (el) fill(el, holder) },
     })
     const instance = manager.CreateContextMenuInstance(element, document.documentElement, x, y, {
       bScreenCoordinates: true, bForcePopup: true, bNoFocusWhenShown: true, bSkipFocusWhenReady: true,
@@ -164,25 +250,24 @@
     // Steam shows one menu at a time: a real menu is open -> leave the tooltip as is (don't close the menu)
     if (manager.ActiveMenu && !manager.ActiveMenu.__nkTooltip) return "menu open: " + (manager.ActiveMenu.m_options?.title || "?")
     const html = makeCopy(tip, rect)
-    const key = (tip.className + "|" + tip.textContent.trim()).slice(0, 200)
-    const x = window.screenX + rect.left
-    const y = window.screenY + rect.top
+    const key = tip.id === "nk-dl-tip"
+      ? "nk-dl-tip"
+      : (tip.className + "|" + tip.textContent.trim()).slice(0, 200)
+    const x = Math.round(window.screenX + rect.left)
+    const y = Math.round(window.screenY + rect.top)
     let popup
     try {
       popup = getPopup(d, manager, key, x, y)
       const { instance, holder } = popup
       holder.html = html
       if (holder.el) {
-        holder.el.innerHTML = html
-        holder.el.style.animation = "none" // replay fade in
-        void holder.el.offsetWidth
-        holder.el.style.removeProperty("animation")
+        fill(holder.el, holder)
       }
       instance.SetPosition(x, y, {})
       instance.Show() // another tooltip's window is hidden by Steam (one menu at a time)
     } catch (e) { return "error: " + e.message }
 
-    shown.set(tip, { visibility: tip.style.getPropertyValue("visibility"), popup })
+    shown.set(tip, { visibility: tip.style.getPropertyValue("visibility"), popup, x, y, text: tip.textContent })
     tip.style.setProperty("visibility", "hidden", "important")
     log("shown", nameOf(tip), popup.holder.el ? "(reused window)" : "(new window)")
     return ""
@@ -192,6 +277,12 @@
     const entry = shown.get(tip)
     if (!entry) return
     shown.delete(tip)
+    // Label fades out by its own transition: back in sight it would show in the header next to the closed copy
+    if (tip.matches(LABELS) || tip.id === "nk-dl-tip") {
+      tip.style.setProperty("transition", "none", "important")
+      void getComputedStyle(tip).opacity
+      tip.style.removeProperty("transition")
+    }
     if (entry.visibility) tip.style.setProperty("visibility", entry.visibility)
     else tip.style.removeProperty("visibility")
   }
@@ -218,7 +309,31 @@
     requestAnimationFrame(() => recheck(tip, frames - 1))
   }
 
+  const dlTip = () => document.getElementById("nk-dl-tip")
+  let watchedDl = null
+  const dlObs = new MutationObserver(() => {
+    const tip = dlTip()
+    if (!tip) return
+    if (!tip.hasAttribute("data-shown")) { hide(tip, "dl leave"); return }
+    if (shown.has(tip)) { scan(); return }
+    requestAnimationFrame(() => {
+      if (!tip.hasAttribute("data-shown")) return
+      const why = show(tip)
+      if (why && why !== "already shown") log("skip dl", nameOf(tip), why)
+    })
+  })
+
+  function watchDlTip() {
+    const tip = dlTip()
+    if (!tip || tip === watchedDl) return
+    dlObs.disconnect()
+    watchedDl = tip
+    dlObs.observe(tip, { attributes: true, attributeFilter: ["data-shown"], childList: true, characterData: true })
+    if (tip.hasAttribute("data-shown")) requestAnimationFrame(() => show(tip))
+  }
+
   function scan() {
+    watchDlTip()
     const selector = getDeps()?.steamTooltips
     if (selector) {
       for (const tip of document.querySelectorAll(selector)) {
@@ -227,7 +342,24 @@
         recheck(tip)
       }
     }
-    for (const tip of [...shown.keys()]) if (!tip.isConnected) hide(tip, "removed by Steam")
+    for (const [tip, entry] of [...shown]) {
+      if (!tip.isConnected) { hide(tip, "removed by Steam"); continue }
+      const rect = tip.getBoundingClientRect()
+      if (!rect.width || !rect.height) { hide(tip, "zero size"); continue }
+      const x = Math.round(window.screenX + rect.left)
+      const y = Math.round(window.screenY + rect.top)
+      if (entry.x !== x || entry.y !== y) {
+        entry.x = x
+        entry.y = y
+        try { entry.popup.instance.SetPosition(x, y, {}) } catch {}
+      }
+      if (entry.text !== tip.textContent) {
+        entry.text = tip.textContent
+        const html = makeCopy(tip, rect)
+        entry.popup.holder.html = html
+        if (entry.popup.holder.el) fill(entry.popup.holder.el, entry.popup.holder)
+      }
+    }
   }
 
   let queued = false

@@ -22,7 +22,7 @@
   const RETRY_EVERY = 500 // ms, settings load after login
   const MAX_TRIES = 120
 
-  const shared = window.opener
+  const shared = (window.NEVKO_SHARED || window.opener || window)
   if (!shared) return
 
   const loaded = object => !!object && Object.keys(object).length > 0

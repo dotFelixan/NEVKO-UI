@@ -14,14 +14,21 @@
 
   // getBoundingClientRect (offsetWidth rounds)
   function place() {
-    if (!account || !row) return
+    if (!account || !row) return false
     // Round to 0.01px
     const right = Math.round((account.getBoundingClientRect().width + EXTRA_OFFSET) * 100) / 100
+    const nextRight = `${right}px`
+    const changed = row.style.getPropertyValue("right") !== nextRight || row.style.getPropertyPriority("right") !== "important"
     setImportant(row, "position", "absolute")
     setImportant(row, "left", "auto")
-    setImportant(row, "right", `${right}px`)
+    setImportant(row, "right", nextRight)
     requestAnimationFrame(clipTabs)
+    return changed
   }
+  const syncPlace = () => {
+    if (place()) window.__nkScheduleHeaderLayout?.()
+  }
+  window.__nkPlaceHeaderRow = place
 
   // Tabs reaching the buttons: cut 8px before the first button, round, as the chat tabs (not hidden under the row)
   const TABS = "._2D64jIEK7wpUR_NlObDW76"
@@ -59,16 +66,16 @@
     watchers.forEach(watcher => watcher.disconnect())
 
     // Before paint
-    const resize = new ResizeObserver(place)
+    const resize = new ResizeObserver(syncPlace)
     resize.observe(account)
 
     // Account content changed
-    const content = new MutationObserver(place)
+    const content = new MutationObserver(syncPlace)
     content.observe(account, { childList: true, subtree: true, attributes: true })
 
     // Steam rewrote style
     const rowStyle = new MutationObserver(records => {
-      if (records.some(r => r.attributeName === "style")) place()
+      if (records.some(r => r.attributeName === "style")) syncPlace()
     })
     rowStyle.observe(row, { attributes: true, attributeFilter: ["style", "class"] })
 

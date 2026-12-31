@@ -1,0 +1,4 @@
+/* Game list: compact rows */
+:root {
+	--nk-gamelist: compact;
+}

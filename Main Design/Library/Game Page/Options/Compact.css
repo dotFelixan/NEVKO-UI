@@ -1,0 +1,162 @@
+/* Game page layout: Compact - single bottom row with icon-only Play (same 56px height as links) on the left,
+   links plaque in the middle, Favorite/Info/Settings on the right; stats stay at the top right of the banner */
+
+:root {
+	--nk-gp-pull: 74px; /* single 56px row, 8px above the page's panel (it goes 10px over the banner) */
+}
+
+/* Collapse PlayBar flow height so Play, Links and RightControls share one single 56px row */
+html .Ts7QPz3pNsA- .Aq5NYlWgszU-.InPage {
+	height: 0 !important;
+	min-height: 0 !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	overflow: visible !important;
+}
+html .Ts7QPz3pNsA- .Aq5NYlWgszU-.InPage .PlayBar,
+html .Ts7QPz3pNsA- .Aq5NYlWgszU-.InPage .PlayBar .InnerContainer,
+._3Yf8b2v5oOD8Wqsxu04ar._1U7LKpx70kEsz3jJwAFOi- ._3Y87YQY56ZCOqhgcZFaDc5 {
+	height: 0 !important;
+	min-height: 0 !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	background: transparent !important;
+	overflow: visible !important;
+}
+.Aq5NYlWgszU-.xs-pwV5Sklo- .NSmu54j2n44- {
+	position: static !important;
+	height: 0 !important;
+}
+
+/* Play button on the side of the links row (flips via Mirrored.css): icon-only, 56px height, 18px from edge */
+.Ts7QPz3pNsA- .Aq5NYlWgszU-.InPage .ActionSection {
+	position: absolute !important;
+	left: var(--nk-gp-play-left, 18px) !important;
+	right: var(--nk-gp-play-right, auto) !important;
+	top: 0 !important;
+	height: 56px !important;
+	width: auto !important;
+	min-width: 0 !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	z-index: 6 !important;
+}
+.Ts7QPz3pNsA- .Aq5NYlWgszU-.InPage .PlayButtonContainer,
+._1U7LKpx70kEsz3jJwAFOi- ._1FnJ6dPuknQFQ2RTpKTI16 {
+	display: flex !important;
+	flex-direction: var(--nk-gp-play-dir, row) !important;
+	align-items: stretch !important;
+	width: auto !important;
+	min-width: 0 !important;
+	height: 56px !important;
+}
+.Ts7QPz3pNsA- .Aq5NYlWgszU-.InPage .PlayButton {
+	display: flex !important;
+	align-items: center !important;
+	justify-content: center !important;
+	width: 72px !important;
+	min-width: 72px !important;
+	height: 56px !important;
+	padding: 0 !important;
+	border-radius: var(--card-radius, 10px) !important;
+}
+.Ts7QPz3pNsA- .Aq5NYlWgszU-.InPage .PlayButtonContainer:has(.StreamingSelector) .PlayButton {
+	border-radius: var(--nk-gp-play-br-s, var(--card-radius, 10px) 0 0 var(--card-radius, 10px)) !important;
+}
+.Ts7QPz3pNsA- .Aq5NYlWgszU-.InPage .PlayButton .ButtonText,
+.Ts7QPz3pNsA- .Aq5NYlWgszU-.InPage .PlayButton .YlC8r-Sh-6g- {
+	display: none !important;
+}
+.Ts7QPz3pNsA- .Aq5NYlWgszU-.InPage .PlayButton svg {
+	width: 24px !important;
+	height: 24px !important;
+	margin: 0 !important;
+}
+.Ts7QPz3pNsA- .Aq5NYlWgszU-.InPage .StreamingSelector {
+	display: flex !important;
+	align-items: center !important;
+	justify-content: center !important;
+	width: 24px !important;
+	min-width: 24px !important;
+	height: 56px !important;
+	margin: var(--nk-gp-stream-mar, 0 0 0 2px) !important;
+	padding: 0 !important;
+	border-radius: var(--nk-gp-stream-br, 0 var(--card-radius, 10px) var(--card-radius, 10px) 0) !important;
+}
+.Ts7QPz3pNsA- .Aq5NYlWgszU-.InPage .StreamingSelector svg {
+	width: 14px !important;
+	height: 14px !important;
+	flex: none !important;
+	margin: 0 !important;
+}
+
+/* Stats stay at the top corner of the banner (flips via Mirrored.css), 18px from edge */
+.Aq5NYlWgszU-.xs-pwV5Sklo- .r-2mVh4ikSM-,
+._3Yf8b2v5oOD8Wqsxu04ar._1U7LKpx70kEsz3jJwAFOi- ._1YbtIWcfkQJOysLXQbwzRf {
+	position: absolute !important;
+	top: calc(8px - var(--nk-gp-banner, 320px) + var(--nk-gp-pull)) !important;
+	left: var(--nk-gp-stats-left, auto) !important;
+	right: var(--nk-gp-stats-right, 18px) !important;
+	width: auto !important;
+}
+
+/* Right buttons (Favorite, Info, Settings): vertically centered on the 56px links row (flips via Mirrored.css) */
+.Aq5NYlWgszU-.xs-pwV5Sklo- .adOMewsWMfo-,
+._3Yf8b2v5oOD8Wqsxu04ar._1U7LKpx70kEsz3jJwAFOi- ._1EAxK56o5a9Nieu5HYkJ4k {
+	position: absolute !important;
+	left: var(--nk-gp-rc-left, auto) !important;
+	right: var(--nk-gp-rc-right, 18px) !important;
+	top: 0 !important;
+	height: 56px !important;
+	margin: 0 !important;
+	display: flex !important;
+	flex-direction: column !important;
+	justify-content: center !important;
+	z-index: 6 !important;
+}
+/* Remove Steam's trailing margin-right on Settings button so mirrored row keeps an even 10px gap and aligns with Choose copy */
+.Aq5NYlWgszU-.xs-pwV5Sklo- .AppButtonsContainer {
+	display: flex !important;
+	flex-direction: var(--nk-gp-rc-dir, row) !important;
+	gap: 10px !important;
+}
+.Aq5NYlWgszU-.xs-pwV5Sklo- .AppButtonsContainer > *,
+.Aq5NYlWgszU-.xs-pwV5Sklo- .MenuButtonContainer > .MenuButton {
+	margin: 0 !important;
+}
+
+/* "Choose copy" button: vertically centered with Favorite/Info/Settings on the 56px row, 10px gap */
+html .Ts7QPz3pNsA- .Aq5NYlWgszU-.InPage .InnerContainer > div:has(> .SharedLibrary) {
+	top: 12px !important;
+	left: var(--nk-gp-copy-left-m, auto) !important;
+	right: var(--nk-gp-copy-right-m, 144px) !important;
+	z-index: 6 !important;
+}
+
+/* Links plaque: right next to Play with the same 10px gap as Favorite/Info/Settings (flips via Mirrored.css) */
+.Ts7QPz3pNsA- .LinksSection .Links {
+	flex-direction: var(--nk-gp-links-dir, row) !important;
+}
+.Ts7QPz3pNsA- .LinksSection > .RightColumnSection,
+._2r4TK4BAuU-J4FuF_O7v_5._3-V8vjmrwuJM6Ws3tsjFJj > ._31ptFGGMZrSQc5BCX1e5lm {
+	width: fit-content !important;
+	margin: var(--nk-gp-links-mar, 0 auto 0 100px) !important;
+	max-width: calc(100% - 244px) !important;
+	min-width: min(344px, calc(100% - 244px)) !important;
+}
+.Ts7QPz3pNsA- .Glassy.Container:has(.StreamingSelector) .LinksSection > .RightColumnSection {
+	margin: var(--nk-gp-links-mar-s, 0 auto 0 126px) !important;
+	max-width: calc(100% - 270px) !important;
+}
+@container (max-width: 640px) {
+	._2r4TK4BAuU-J4FuF_O7v_5._3-V8vjmrwuJM6Ws3tsjFJj > ._31ptFGGMZrSQc5BCX1e5lm {
+		margin: var(--nk-gp-links-mar, 0 auto 0 100px) !important;
+	}
+}
+.Ts7QPz3pNsA- .Glassy.Container:has(.SharedLibrary) .LinksSection > .RightColumnSection,
+._2OOzYVWIHaKXm6_7sscT9i[data-nk-copy] ._2r4TK4BAuU-J4FuF_O7v_5._3-V8vjmrwuJM6Ws3tsjFJj > ._31ptFGGMZrSQc5BCX1e5lm {
+	max-width: calc(100% - 286px) !important;
+}
+.Ts7QPz3pNsA- .Glassy.Container:has(.StreamingSelector):has(.SharedLibrary) .LinksSection > .RightColumnSection {
+	max-width: calc(100% - 312px) !important;
+}

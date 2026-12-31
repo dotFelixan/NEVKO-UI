@@ -100,7 +100,7 @@
 	&._3vCzSrrXZzZjVJFZNg9SGu ._1TdaAqMFadi0UTqilrkelR:hover,
 	&._3vCzSrrXZzZjVJFZNg9SGu ._2foCkpRXhqq0UGVE50BWqj:hover,
 	&._3vCzSrrXZzZjVJFZNg9SGu ._2EQ7ghgqIdjKv9jsQC0Zq9:hover {
-		background-color: var(--button-background)
+		background-color: var(--button-hover-background);
 	}
 }
 

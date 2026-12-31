@@ -1,0 +1,343 @@
+/* Library Views */
+
+/* View menu button: 32px, vertical dots */
+.nk-lib-views {
+	flex: none;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	padding: 0;
+	border: none;
+	border-radius: var(--button-radius);
+	background: var(--button-background);
+	color: var(--text-muted-color);
+	cursor: pointer;
+	transition: background-color .15s ease-out, color .15s ease-out;
+}
+.nk-lib-views:hover,
+.nk-lib-views.nk-open {
+	background: var(--button-hover-background);
+	color: var(--text-bright-color);
+}
+.nk-lib-views::before {
+	content: "";
+	width: 16px;
+	height: 16px;
+	background: currentColor;
+	-webkit-mask: url("../../../Patches/Icons/Steam Export/Big Picture/Dots.svg") center / contain no-repeat;
+	transform: rotate(90deg);
+}
+
+/* View menu: Steam's context menu classes, placed by Library Views.js */
+#nk-lib-view-menu {
+	position: fixed;
+	z-index: 1700;
+	width: max-content;
+	max-width: 280px;
+}
+#nk-lib-view-menu .contextMenuItem {
+	cursor: pointer;
+}
+#nk-lib-view-menu .contextMenuItem.nk-current {
+	color: var(--SystemAccentColor);
+}
+
+/* Steam grid off in our views */
+[data-nk-view="list"] .Container:has(> .ShowcaseGrid),
+[data-nk-view="list"] .ShowcaseGrid {
+	display: none !important;
+}
+.Showcase:not([data-nk-view="list"]) .nk-lib-grid {
+	display: none;
+}
+
+/* Shared */
+.nk-lib-grid {
+	padding: 8px;
+}
+.nk-lib-item {
+	cursor: pointer;
+	content-visibility: auto;
+	min-width: 0;
+}
+.nk-lib-cover {
+	display: block;
+	object-fit: cover;
+	object-position: center top;
+	background: var(--button-background);
+}
+.nk-lib-info {
+	min-width: 0;
+}
+.nk-lib-name,
+.nk-lib-meta {
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+.nk-lib-name {
+	color: var(--text-bright-color);
+	font-size: 14px;
+}
+.nk-lib-meta {
+	color: var(--text-muted-color);
+	font-size: 12px;
+}
+
+/* List */
+[data-nk-view="list"] .nk-lib-grid {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+[data-nk-view="list"] .nk-lib-item {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 4px;
+	border-radius: var(--button-radius);
+	contain-intrinsic-size: auto 56px;
+}
+[data-nk-view="list"] .nk-lib-item:hover {
+	background: var(--button-hover-background);
+}
+[data-nk-view="list"] .nk-lib-cover {
+	flex: 0 0 32px;
+	width: 32px;
+	height: 48px;
+	border-radius: var(--button-radius);
+}
+
+/* Tiles: Steam's grid, as many columns as Steam counts, square covers */
+[data-nk-view="tiles"] .ShowcaseGrid {
+	grid-template-columns: repeat(var(--nk-cols, 5), minmax(var(--nk-cw, 0px), 1fr)) !important;
+	justify-content: start !important;
+}
+/* The cell is square already (Library Views.js gives Steam's grid a square cell) */
+[data-nk-view="tiles"] .ShowcaseGrid .E6FHi-jyiIw- {
+	width: 100% !important;
+	height: auto !important;
+	justify-self: center;
+}
+[data-nk-view="tiles"] .ShowcaseGrid .LibraryItemBox {
+	width: 100% !important;
+	height: auto !important;
+	aspect-ratio: 1;
+}
+[data-nk-view="tiles"] .ShowcaseGrid .LibraryItemBox > * {
+	width: 100% !important;
+	height: 100% !important;
+}
+[data-nk-view="tiles"] .ShowcaseGrid .LibraryItemBox img {
+	object-fit: cover;
+	object-position: center top;
+}
+.nk-tile-name {
+	display: none;
+}
+[data-nk-view="tiles"] .nk-tile-name {
+	display: none; /* tiles: covers only, the name is on them */
+	padding-top: 8px;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	color: var(--text-bright-color);
+	font-size: 14px;
+}
+.nk-tile-art {
+	display: none;
+}
+[data-nk-view="tiles"] .nk-tile-art {
+	display: block;
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 100%;
+	aspect-ratio: 1; /* Steam's container keeps the portrait height */
+	background: var(--nk-lib-card, #1b232d);
+}
+[data-nk-view="tiles"] .nk-tile-hero {
+	width: 100% !important;
+	height: 100% !important;
+	object-fit: cover !important;
+	object-position: center top !important;
+}
+/* Our art over Steam's cover, Steam's overlay (play button, icons) over the art */
+[data-nk-view="tiles"] .nk-tile-art {
+	z-index: 1;
+}
+[data-nk-view="tiles"] .ShowcaseGrid .LibraryItemOverlayOuterArea {
+	position: relative;
+	z-index: 2;
+}
+/* Friends playing: Steam keeps it under the cell; here it sits on the corner of the square */
+[data-nk-view="tiles"] .ShowcaseGrid .E6FHi-jyiIw- {
+	container-type: inline-size;
+}
+[data-nk-view="tiles"] .ShowcaseGrid .FriendsBar.IconsView {
+	top: auto !important;
+	bottom: 8px !important;
+	left: 8px !important;
+	right: auto !important;
+	inset-inline-start: 8px !important;
+	inset-inline-end: auto !important;
+	width: fit-content !important;
+	height: 22px !important;
+	margin: 0 !important;
+}
+
+/* List: friends playing, on the right of the row */
+.nk-lib-playing {
+	display: flex;
+	flex-shrink: 0;
+	margin-left: auto;
+}
+.nk-lib-playing > img {
+	width: 24px;
+	height: 24px;
+	margin-left: -6px;
+	border-radius: var(--avatar-radius, 50%);
+	outline: 2px solid var(--nk-lib-card, var(--main-background));
+}
+.nk-lib-playing > span {
+	align-self: center;
+	margin-left: 6px;
+	color: var(--status-playing);
+	font-size: 12px;
+}
+
+/* Hover: smooth both ways */
+.nk-lib-views,
+.nk-lib-item {
+	transition: background-color .15s ease-out, color .15s ease-out;
+}
+
+/* Shelf header in the theme's style: the name, "Sort by" as a chip, the fold button and the views as our 32px */
+/* buttons, a faint line between */
+.ShowcaseHeader {
+	align-items: center !important;
+	gap: 8px;
+	min-height: 32px;
+	padding-right: 8px !important; /* the buttons as far from the right edge as the name from the left */
+}
+.ShowcaseHeader .CollectionDropDown button {
+	color: var(--text-bright-color) !important;
+	font-size: 16px !important;
+	font-weight: 700;
+}
+.ShowcaseHeader .CollectionDropDown .CountDisplay {
+	color: var(--text-muted-color);
+	font-weight: 400;
+}
+/* Sort by: a 32px icon button between the fold button and the view menu (Steam's drop-down, its text off) */
+.SortingDropDown .SortingDropDownLabel {
+	display: none !important;
+}
+.SortingDropDown {
+	order: 3;
+	display: flex;
+	margin: 0 !important; /* Steam: 12px on the left */
+	opacity: 1 !important; /* Steam dims it until hover */
+}
+.ShowcaseHeader .Rule {
+	order: 1;
+}
+.ShowcaseHeader .Collapser {
+	order: 2;
+}
+.ShowcaseHeader .nk-lib-views {
+	order: 4;
+}
+.SortingDropDown button.DialogDropDown {
+	display: flex !important;
+	align-items: center;
+	justify-content: center;
+	width: 32px !important;
+	min-width: 0 !important;
+	height: 32px !important;
+	margin: 0 !important; /* Steam: 8px left, 6px right */
+	padding: 0 !important;
+	border: none !important;
+	border-radius: var(--button-radius) !important;
+	background: var(--button-background) !important;
+	box-shadow: none !important;
+	color: var(--text-muted-color) !important;
+	transition: background-color .15s ease-out, color .15s ease-out;
+}
+.SortingDropDown button.DialogDropDown:hover {
+	background: var(--button-hover-background) !important;
+	color: var(--text-bright-color) !important;
+}
+.SortingDropDown :is(.DialogDropDown_CurrentDisplay, .DialogDropDown_Arrow) {
+	display: none !important;
+}
+.SortingDropDown button.DialogDropDown::before {
+	content: "";
+	width: 16px;
+	height: 16px;
+	background: currentColor;
+	-webkit-mask: url("../../../Patches/Icons/Steam Export/Big Picture/SortByGeneric.svg") center / contain no-repeat;
+}
+/* The line between: off (the shelves are cards now); it stays as the space that pushes the buttons right */
+.ShowcaseHeader .Rule {
+	background: none !important;
+}
+/* Fold: a 32px button, an arrow up (shown in full) / down (folded) */
+.ShowcaseHeader .Collapser {
+	display: flex !important;
+	align-items: center;
+	justify-content: center;
+	width: 32px !important;
+	height: 32px !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	border-radius: var(--button-radius);
+	background: var(--button-background);
+	color: var(--text-muted-color);
+	cursor: pointer;
+	transition: background-color .15s ease-out, color .15s ease-out;
+}
+.ShowcaseHeader .Collapser:hover {
+	background: var(--button-hover-background);
+	color: var(--text-bright-color);
+}
+/* The arrow on Steam's own svg, its state read from it. No :has() with [style] here: with it every change of a style */
+/* attribute anywhere (each key in the post field) restyled the whole page */
+.ShowcaseHeader .Collapser svg {
+	display: block !important;
+	flex: none !important;
+	width: 18px !important;
+	height: 18px !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	background: currentColor;
+	-webkit-mask: url("../../../Patches/Icons/Gamescope/arrow-up.svg") center / contain no-repeat;
+	transform: rotate(180deg) !important;
+	transition: transform .2s ease-out;
+}
+.ShowcaseHeader .Collapser svg[style*="rotate(90deg)"] {
+	transform: none !important;
+}
+.ShowcaseHeader .Collapser svg > * {
+	display: none !important;
+}
+
+/* Covers in shelves: rounded as the theme's cards (Rounding Backgrounds), placeholder in the plaque color */
+.CSSGrid .LibraryItemBox {
+	border-radius: var(--nk-lib-radius, 10px);
+	background: var(--plaque-background);
+}
+
+/* Reordering the shelves: Steam folds them, our list too */
+.V7RuDNUxhxoBRaiGWbk3B:has(._2Ho8z58cxQIJljp55uGkdt) .nk-lib-grid {
+	display: none;
+}
+
+/* A cover Steam has not put in yet (it adds them while scrolling): the skeleton (Patches/Skeleton) until it comes */
+.CSSGrid .LibraryItemBox:not(:has(img)),
+.CSSGrid .LibraryItemBox:has(> img[data-nk-loading], > * > img[data-nk-loading]) {
+	background: linear-gradient(var(--nk-skeleton-color), var(--nk-skeleton-color));
+	animation: nk-skeleton 1.4s ease-in-out infinite;
+}

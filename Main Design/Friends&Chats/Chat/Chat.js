@@ -8,7 +8,7 @@
 // Chat menu: "more" button with the profile, closing the chat and its own background (theme folder "Cache")
 // Menus in view: a menu that sticks out of the window is moved back inside, the window never stays scrolled
 
-;(() => {
+;(start => window.NEVKO_TEXT ? start() : addEventListener("nevko-text", start, { once: true }))(() => { // texts: Patches/Translations/Translations.js
   "use strict"
 
   // Address of the theme folder: this script is loaded from it
@@ -35,7 +35,7 @@
   }
 
   function gameName(appID) {
-    for (const win of [window, window.opener]) {
+    for (const win of [window, (window.NEVKO_SHARED || window.opener || window)]) {
       try {
         const name = win?.g_FriendsUIApp?.AppInfoStore?.GetAppInfo(appID)?.name
         if (name) return name
@@ -97,7 +97,7 @@
   const MEMBER_SECTIONS = [["ingame", -101], ["online", -102], ["offline", -103]]
 
   function patchMemberSections() {
-    const shared = window.opener
+    const shared = (window.NEVKO_SHARED || window.opener || window)
     const store = shared?.g_FriendsUIApp?.GroupMemberStore
     if (!store || shared.__nkMemberSections) return
     const proto = Object.getPrototypeOf(store)
@@ -161,7 +161,35 @@
   function plainMessage(text) {
     if (/^\s*\[sticker\b/i.test(text)) return ownText("Sticker")
     if (/^\s*\[(img|dynamiclink|og)\b/i.test(text)) return ownText("Photo")
-    return text.replace(/\[\/?[a-z]+[^\]]*\]/gi, "").replace(/\s+/g, " ").trim()
+    return linkWord(text.replace(/\[\/?[a-z]+[^\]]*\]/gi, "").replace(/\s+/g, " ").trim())
+  }
+
+  // A message that is only a link: a word instead of the long address - a picture "Photo", a GIF "GIF",
+  // any other link its site
+  const GIF_LINK = /\.gif(\?|$)|(^|\.)(giphy|klipy|tenor)\.com$/i
+  const PHOTO_LINK = /\.(png|jpe?g|webp|bmp)(\?|$)|(^|\.)(steamusercontent|steamuserimages-a\.akamaihd)\.(com|net)$|^images\.steamuser/i
+  function linkWord(text) {
+    // "Name: link" (who wrote it) keeps the name
+    const [, who = "", link] = /^(.{1,64}?:\s)?(https?:\/\/\S+)$/i.exec(text) || []
+    if (!link) return text
+    let url
+    try { url = new URL(link) } catch { return text }
+    const host = url.hostname.replace(/^www\./, "")
+    if (GIF_LINK.test(url.pathname) || GIF_LINK.test(host)) return who + "GIF"
+    if (PHOTO_LINK.test(url.pathname) || PHOTO_LINK.test(host)) return who + ownText("Photo")
+    return who + host
+  }
+
+  // Recent chats (the Recent Chats plugin): its last line, a bare link, gets the same word. The address stays in the
+  // tooltip
+  function markRecentLinks() {
+    for (const line of document.querySelectorAll(".rcp-list .rcp-snippet-text")) {
+      const text = line.textContent.trim()
+      const word = linkWord(text)
+      if (word === text) continue
+      line.title = text
+      line.textContent = word
+    }
   }
 
   function lastOfGroup(group) {
@@ -175,7 +203,7 @@
     const text = plainMessage(last.m_strLastMessage)
     if (!text) return ""
     let name = ""
-    try { name = window.opener?.g_FriendsUIApp?.FriendStore?.GetPlayer(last.m_accountIDLastMessage)?.display_name || "" } catch {}
+    try { name = (window.NEVKO_SHARED || window.opener || window)?.g_FriendsUIApp?.FriendStore?.GetPlayer(last.m_accountIDLastMessage)?.display_name || "" } catch {}
     return name ? `${name}: ${text}` : text
   }
 
@@ -228,6 +256,18 @@
     if (container.style.marginInlineEnd !== value) container.style.marginInlineEnd = value
   }
 
+  // The wheel scrolls the tabs freely by its own step. Steam's handler (stopped here, before it) slid a whole row
+  // per notch with a half-second animation
+  const WHEEL_LINE = 40 // px of a wheel step given in lines
+  function wheelTabs(event, list) {
+    event.stopPropagation()
+    if (list.scrollWidth <= list.clientWidth + 1) return
+    event.preventDefault()
+    const scale = event.deltaMode === 1 ? WHEEL_LINE : event.deltaMode === 2 ? list.clientWidth : 1
+    const delta = (Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY) * scale
+    list.scrollLeft += delta
+  }
+
   function updateTabNav() {
     for (const container of document.querySelectorAll(".multiChatDialog .chatTabSetContainer")) {
       const slider = container.querySelector(":scope > .HorizontalMiniSlider")
@@ -240,6 +280,7 @@
       if (!list.dataset.nkNav) {
         list.dataset.nkNav = "1"
         list.addEventListener("scroll", updateTabNav, { passive: true })
+        slider.addEventListener("wheel", event => wheelTabs(event, list), { passive: false })
       }
       fitTabRow(container)
       const overflow = list.scrollWidth > list.clientWidth + 1
@@ -341,7 +382,7 @@
   }
 
   function decorateMembers() {
-    const apps = window.opener?.g_FriendsUIApp?.AppInfoStore
+    const apps = (window.NEVKO_SHARED || window.opener || window)?.g_FriendsUIApp?.AppInfoStore
     for (const row of document.querySelectorAll(".chatWindow .groupMemberList .friend")) {
       const friend = memberOf(row)
       if (!friend) continue
@@ -541,7 +582,7 @@
       if (invite.bOld || invite.bDismissed) return true
     } catch { /* no getter: by the time below */ }
     if (Date.now() / 1000 - invite.rtTimestamp > 6 * 60 * 60) return true
-    for (const win of [window, window.opener]) {
+    for (const win of [window, (window.NEVKO_SHARED || window.opener || window)]) {
       try {
         const game = win?.g_FriendsUIApp?.FriendStore?.self?.persona?.m_unGamePlayedAppID
         if (game !== undefined) return game !== invite.appID
@@ -1048,7 +1089,7 @@
 
   // Keeps Steam's window settings (the width among them)
   function desktopApp() {
-    for (const win of [window, window.opener]) {
+    for (const win of [window, (window.NEVKO_SHARED || window.opener || window)]) {
       try {
         const desktop = win?.g_FriendsUIApp?.m_DesktopApp
         if (typeof desktop?.SetUIDisplayPref === "function" && desktop.UIDisplayPrefs) return desktop
@@ -1220,7 +1261,7 @@
 
   // Steam's own words where it has them
   function steamText(token, fallback) {
-    for (const win of [window, window.opener]) {
+    for (const win of [window, (window.NEVKO_SHARED || window.opener || window)]) {
       try {
         const text = win?.LocalizationManager?.LocalizeString(`#${token}`)
         if (text) return text
@@ -1230,43 +1271,8 @@
   }
   // Texts of our own (Steam has no strings for them), in the languages of Steam. One row per language, in the order
   // of TEXT_KEYS; a language that is not here gets English. %s: the name of the person
-  const TEXT_KEYS = [
-    "Chat Background", "Custom Chat Background", "Add a picture", "No background", "Delete the picture",
-    "Position", "Fill", "Fit", "Stretch", "Tile", "Center", "Blur", "Dimming", "Save", "Cancel",
-    "Reply", "Reply to %s", "Spoiler", "Photo", "Video", "Sticker",
-    "Global Custom Chat Background", "Expired", "Invite expired", "Invite", "Online", "Found",
-    "View Deleted Messages", "Deleted Messages", "No deleted messages yet",
-  ]
-  const TEXTS = {
-    ru: ["Фон чата", "Пользовательский фон чата", "Добавить картинку", "Без фона", "Удалить картинку", "Положение", "Заполнение", "По размеру", "Растянуть", "Замостить", "По центру", "Размытие", "Затемнение", "Сохранить", "Отмена", "Ответить", "Ответ %s", "Спойлер", "Фото", "Видео", "Стикер", "Глобальный пользовательский фон чата", "Истекло", "Приглашение истекло", "Приглашение", "В сети", "Найдено", "Посмотреть удалённые сообщения", "Удалённые сообщения", "Удалённых сообщений пока нет"],
-    uk: ["Фон чату", "Власний фон чату", "Додати зображення", "Без фону", "Видалити зображення", "Положення", "Заповнення", "За розміром", "Розтягнути", "Плиткою", "По центру", "Розмиття", "Затемнення", "Зберегти", "Скасувати", "Відповісти", "Відповідь %s", "Спойлер", "Фото", "Відео", "Стікер", "Глобальний власний фон чату", "Минуло", "Запрошення минуло", "Запрошення", "В мережі", "Знайдено", "Переглянути видалені повідомлення", "Видалені повідомлення", "Видалених повідомлень поки немає"],
-    bg: ["Фон на чата", "Собствен фон на чата", "Добавяне на изображение", "Без фон", "Изтриване на изображението", "Позиция", "Запълване", "Побиране", "Разтягане", "Плочки", "Центриране", "Размазване", "Затъмняване", "Запазване", "Отказ", "Отговор", "Отговор на %s", "Спойлер", "Снимка", "Видео", "Стикер", "Общ собствен фон на чата", "Изтекла", "Поканата изтече", "Покана", "На линия", "Намерени", "Преглед на изтритите съобщения", "Изтрити съобщения", "Още няма изтрити съобщения"],
-    de: ["Chat-Hintergrund", "Eigener Chat-Hintergrund", "Bild hinzufügen", "Kein Hintergrund", "Bild löschen", "Position", "Füllen", "Anpassen", "Strecken", "Kacheln", "Zentrieren", "Unschärfe", "Abdunkeln", "Speichern", "Abbrechen", "Antworten", "Antwort an %s", "Spoiler", "Foto", "Video", "Sticker", "Globaler eigener Chat-Hintergrund", "Abgelaufen", "Einladung abgelaufen", "Einladung", "Online", "Gefunden", "Gelöschte Nachrichten ansehen", "Gelöschte Nachrichten", "Noch keine gelöschten Nachrichten"],
-    fr: ["Fond du chat", "Fond de chat personnalisé", "Ajouter une image", "Aucun fond", "Supprimer l'image", "Position", "Remplir", "Ajuster", "Étirer", "Mosaïque", "Centrer", "Flou", "Assombrissement", "Enregistrer", "Annuler", "Répondre", "Réponse à %s", "Spoiler", "Photo", "Vidéo", "Sticker", "Fond de chat personnalisé global", "Expirée", "Invitation expirée", "Invitation", "En ligne", "Trouvés", "Voir les messages supprimés", "Messages supprimés", "Aucun message supprimé pour l'instant"],
-    es: ["Fondo del chat", "Fondo de chat personalizado", "Añadir imagen", "Sin fondo", "Eliminar imagen", "Posición", "Rellenar", "Ajustar", "Estirar", "Mosaico", "Centrar", "Desenfoque", "Oscurecer", "Guardar", "Cancelar", "Responder", "Respuesta a %s", "Spoiler", "Foto", "Vídeo", "Sticker", "Fondo de chat personalizado global", "Caducada", "Invitación caducada", "Invitación", "En línea", "Encontrados", "Ver mensajes eliminados", "Mensajes eliminados", "Aún no hay mensajes eliminados"],
-    pt: ["Fundo do chat", "Fundo de chat personalizado", "Adicionar imagem", "Sem fundo", "Eliminar imagem", "Posição", "Preencher", "Ajustar", "Esticar", "Mosaico", "Centrar", "Desfoque", "Escurecer", "Guardar", "Cancelar", "Responder", "Resposta a %s", "Spoiler", "Foto", "Vídeo", "Sticker", "Fundo de chat personalizado global", "Expirado", "Convite expirado", "Convite", "Online", "Encontrados", "Ver mensagens eliminadas", "Mensagens eliminadas", "Ainda não há mensagens eliminadas"],
-    "pt-br": ["Fundo do chat", "Fundo de chat personalizado", "Adicionar imagem", "Sem fundo", "Excluir imagem", "Posição", "Preencher", "Ajustar", "Esticar", "Lado a lado", "Centralizar", "Desfoque", "Escurecer", "Salvar", "Cancelar", "Responder", "Resposta a %s", "Spoiler", "Foto", "Vídeo", "Figurinha", "Fundo de chat personalizado global", "Expirado", "Convite expirado", "Convite", "Online", "Encontrados", "Ver mensagens excluídas", "Mensagens excluídas", "Ainda não há mensagens excluídas"],
-    it: ["Sfondo della chat", "Sfondo chat personalizzato", "Aggiungi immagine", "Nessuno sfondo", "Elimina immagine", "Posizione", "Riempi", "Adatta", "Estendi", "Affianca", "Centra", "Sfocatura", "Oscuramento", "Salva", "Annulla", "Rispondi", "Risposta a %s", "Spoiler", "Foto", "Video", "Sticker", "Sfondo chat personalizzato globale", "Scaduto", "Invito scaduto", "Invito", "Online", "Trovati", "Visualizza messaggi eliminati", "Messaggi eliminati", "Ancora nessun messaggio eliminato"],
-    nl: ["Chatachtergrond", "Aangepaste chatachtergrond", "Afbeelding toevoegen", "Geen achtergrond", "Afbeelding verwijderen", "Positie", "Vullen", "Passend", "Uitrekken", "Naast elkaar", "Centreren", "Vervaging", "Verduistering", "Opslaan", "Annuleren", "Beantwoorden", "Antwoord aan %s", "Spoiler", "Foto", "Video", "Sticker", "Algemene aangepaste chatachtergrond", "Verlopen", "Uitnodiging verlopen", "Uitnodiging", "Online", "Gevonden", "Verwijderde berichten bekijken", "Verwijderde berichten", "Nog geen verwijderde berichten"],
-    pl: ["Tło czatu", "Własne tło czatu", "Dodaj obraz", "Bez tła", "Usuń obraz", "Położenie", "Wypełnienie", "Dopasowanie", "Rozciągnięcie", "Sąsiadująco", "Wyśrodkowanie", "Rozmycie", "Przyciemnienie", "Zapisz", "Anuluj", "Odpowiedz", "Odpowiedź dla %s", "Spoiler", "Zdjęcie", "Wideo", "Naklejka", "Globalne własne tło czatu", "Wygasło", "Zaproszenie wygasło", "Zaproszenie", "Dostępni", "Znaleziono", "Zobacz usunięte wiadomości", "Usunięte wiadomości", "Brak usuniętych wiadomości"],
-    cs: ["Pozadí chatu", "Vlastní pozadí chatu", "Přidat obrázek", "Bez pozadí", "Smazat obrázek", "Umístění", "Vyplnit", "Přizpůsobit", "Roztáhnout", "Dlaždice", "Na střed", "Rozostření", "Ztmavení", "Uložit", "Zrušit", "Odpovědět", "Odpověď pro %s", "Spoiler", "Fotka", "Video", "Nálepka", "Globální vlastní pozadí chatu", "Vypršelo", "Pozvánka vypršela", "Pozvánka", "Online", "Nalezeno", "Zobrazit smazané zprávy", "Smazané zprávy", "Zatím žádné smazané zprávy"],
-    hu: ["Csevegés háttere", "Egyéni csevegőháttér", "Kép hozzáadása", "Nincs háttér", "Kép törlése", "Elhelyezés", "Kitöltés", "Igazítás", "Nyújtás", "Mozaik", "Középre", "Elmosás", "Sötétítés", "Mentés", "Mégse", "Válasz", "Válasz neki: %s", "Spoiler", "Fotó", "Videó", "Matrica", "Globális egyéni csevegőháttér", "Lejárt", "A meghívó lejárt", "Meghívó", "Elérhető", "Találat", "Törölt üzenetek megtekintése", "Törölt üzenetek", "Még nincsenek törölt üzenetek"],
-    ro: ["Fundalul chatului", "Fundal de chat personalizat", "Adaugă o imagine", "Fără fundal", "Șterge imaginea", "Poziție", "Umplere", "Potrivire", "Întindere", "Mozaic", "Centrare", "Estompare", "Întunecare", "Salvează", "Anulează", "Răspunde", "Răspuns pentru %s", "Spoiler", "Fotografie", "Video", "Sticker", "Fundal de chat personalizat global", "Expirat", "Invitație expirată", "Invitație", "Online", "Găsite", "Vezi mesajele șterse", "Mesaje șterse", "Încă nu există mesaje șterse"],
-    el: ["Φόντο συνομιλίας", "Προσαρμοσμένο φόντο συνομιλίας", "Προσθήκη εικόνας", "Χωρίς φόντο", "Διαγραφή εικόνας", "Θέση", "Γέμισμα", "Προσαρμογή", "Τέντωμα", "Παράθεση", "Στο κέντρο", "Θόλωση", "Σκίαση", "Αποθήκευση", "Ακύρωση", "Απάντηση", "Απάντηση σε %s", "Spoiler", "Φωτογραφία", "Βίντεο", "Αυτοκόλλητο", "Καθολικό προσαρμοσμένο φόντο συνομιλίας", "Έληξε", "Η πρόσκληση έληξε", "Πρόσκληση", "Συνδεδεμένοι", "Βρέθηκαν", "Προβολή διαγραμμένων μηνυμάτων", "Διαγραμμένα μηνύματα", "Δεν υπάρχουν ακόμη διαγραμμένα μηνύματα"],
-    da: ["Chatbaggrund", "Brugerdefineret chatbaggrund", "Tilføj billede", "Ingen baggrund", "Slet billedet", "Placering", "Udfyld", "Tilpas", "Stræk", "Side om side", "Centrer", "Sløring", "Dæmpning", "Gem", "Annuller", "Svar", "Svar til %s", "Spoiler", "Foto", "Video", "Klistermærke", "Global brugerdefineret chatbaggrund", "Udløbet", "Invitationen er udløbet", "Invitation", "Online", "Fundet", "Se slettede beskeder", "Slettede beskeder", "Ingen slettede beskeder endnu"],
-    sv: ["Chattbakgrund", "Anpassad chattbakgrund", "Lägg till bild", "Ingen bakgrund", "Ta bort bilden", "Placering", "Fyll", "Anpassa", "Sträck ut", "Sida vid sida", "Centrera", "Oskärpa", "Nedtoning", "Spara", "Avbryt", "Svara", "Svar till %s", "Spoiler", "Foto", "Video", "Klistermärke", "Global anpassad chattbakgrund", "Utgånget", "Inbjudan har gått ut", "Inbjudan", "Online", "Hittade", "Visa raderade meddelanden", "Raderade meddelanden", "Inga raderade meddelanden än"],
-    no: ["Chatbakgrunn", "Egendefinert chatbakgrunn", "Legg til bilde", "Ingen bakgrunn", "Slett bildet", "Plassering", "Fyll", "Tilpass", "Strekk", "Side ved side", "Midtstill", "Uskarphet", "Nedtoning", "Lagre", "Avbryt", "Svar", "Svar til %s", "Spoiler", "Bilde", "Video", "Klistremerke", "Global egendefinert chatbakgrunn", "Utløpt", "Invitasjonen er utløpt", "Invitasjon", "Pålogget", "Funnet", "Se slettede meldinger", "Slettede meldinger", "Ingen slettede meldinger ennå"],
-    fi: ["Keskustelun tausta", "Oma keskustelun tausta", "Lisää kuva", "Ei taustaa", "Poista kuva", "Sijainti", "Täytä", "Sovita", "Venytä", "Vierekkäin", "Keskitä", "Sumennus", "Himmennys", "Tallenna", "Peruuta", "Vastaa", "Vastaus käyttäjälle %s", "Spoileri", "Kuva", "Video", "Tarra", "Yleinen oma keskustelun tausta", "Vanhentunut", "Kutsu vanhentui", "Kutsu", "Paikalla", "Löytyi", "Näytä poistetut viestit", "Poistetut viestit", "Ei vielä poistettuja viestejä"],
-    tr: ["Sohbet arka planı", "Özel sohbet arka planı", "Resim ekle", "Arka plan yok", "Resmi sil", "Konum", "Doldur", "Sığdır", "Uzat", "Döşe", "Ortala", "Bulanıklık", "Karartma", "Kaydet", "İptal", "Yanıtla", "%s için yanıt", "Spoiler", "Fotoğraf", "Video", "Çıkartma", "Genel özel sohbet arka planı", "Süresi doldu", "Davetin süresi doldu", "Davet", "Çevrimiçi", "Bulunan", "Silinen mesajları gör", "Silinen mesajlar", "Henüz silinen mesaj yok"],
-    ar: ["خلفية المحادثة", "خلفية محادثة مخصصة", "إضافة صورة", "بدون خلفية", "حذف الصورة", "الموضع", "تعبئة", "ملاءمة", "تمديد", "تجانب", "توسيط", "تمويه", "تعتيم", "حفظ", "إلغاء", "رد", "رد على %s", "حرق", "صورة", "فيديو", "ملصق", "خلفية محادثة مخصصة عامة", "منتهية", "انتهت صلاحية الدعوة", "دعوة", "متصل", "النتائج", "عرض الرسائل المحذوفة", "الرسائل المحذوفة", "لا توجد رسائل محذوفة بعد"],
-    ja: ["チャットの背景", "カスタムチャット背景", "画像を追加", "背景なし", "画像を削除", "配置", "ページ幅に合わせる", "画面に合わせる", "拡大して表示", "並べて表示", "中央に表示", "ぼかし", "暗さ", "保存", "キャンセル", "返信", "%s への返信", "ネタバレ", "写真", "動画", "ステッカー", "全体のカスタムチャット背景", "期限切れ", "招待の期限切れ", "招待", "オンライン", "見つかった数", "削除されたメッセージを見る", "削除されたメッセージ", "削除されたメッセージはまだありません"],
-    ko: ["채팅 배경", "사용자 지정 채팅 배경", "이미지 추가", "배경 없음", "이미지 삭제", "위치", "채우기", "맞춤", "늘이기", "바둑판식", "가운데", "흐림", "어둡게", "저장", "취소", "답장", "%s에게 답장", "스포일러", "사진", "동영상", "스티커", "전체 사용자 지정 채팅 배경", "만료됨", "초대 만료됨", "초대", "온라인", "찾음", "삭제된 메시지 보기", "삭제된 메시지", "아직 삭제된 메시지가 없습니다"],
-    "zh-cn": ["聊天背景", "自定义聊天背景", "添加图片", "无背景", "删除图片", "位置", "填充", "适应", "拉伸", "平铺", "居中", "模糊", "变暗", "保存", "取消", "回复", "回复 %s", "剧透", "图片", "视频", "贴纸", "全局自定义聊天背景", "已过期", "邀请已过期", "邀请", "在线", "找到", "查看已删除的消息", "已删除的消息", "还没有已删除的消息"],
-    "zh-tw": ["聊天背景", "自訂聊天背景", "新增圖片", "無背景", "刪除圖片", "位置", "填滿", "符合", "延展", "並排", "置中", "模糊", "變暗", "儲存", "取消", "回覆", "回覆 %s", "劇透", "圖片", "影片", "貼圖", "全域自訂聊天背景", "已過期", "邀請已過期", "邀請", "線上", "找到", "查看已刪除的訊息", "已刪除的訊息", "還沒有已刪除的訊息"],
-    th: ["พื้นหลังแชต", "พื้นหลังแชตแบบกำหนดเอง", "เพิ่มรูปภาพ", "ไม่มีพื้นหลัง", "ลบรูปภาพ", "ตำแหน่ง", "เติมเต็ม", "พอดี", "ยืด", "เรียงต่อกัน", "กึ่งกลาง", "เบลอ", "ความมืด", "บันทึก", "ยกเลิก", "ตอบกลับ", "ตอบกลับ %s", "สปอยล์", "รูปภาพ", "วิดีโอ", "สติกเกอร์", "พื้นหลังแชตแบบกำหนดเองทั้งหมด", "หมดอายุ", "คำเชิญหมดอายุ", "คำเชิญ", "ออนไลน์", "พบ", "ดูข้อความที่ถูกลบ", "ข้อความที่ถูกลบ", "ยังไม่มีข้อความที่ถูกลบ"],
-    vi: ["Nền trò chuyện", "Nền trò chuyện tùy chỉnh", "Thêm ảnh", "Không có nền", "Xóa ảnh", "Vị trí", "Lấp đầy", "Vừa khít", "Kéo giãn", "Xếp lát", "Căn giữa", "Làm mờ", "Làm tối", "Lưu", "Hủy", "Trả lời", "Trả lời %s", "Spoiler", "Ảnh", "Video", "Nhãn dán", "Nền trò chuyện tùy chỉnh chung", "Đã hết hạn", "Lời mời đã hết hạn", "Lời mời", "Trực tuyến", "Đã tìm thấy", "Xem tin nhắn đã xóa", "Tin nhắn đã xóa", "Chưa có tin nhắn nào bị xóa"],
-    id: ["Latar obrolan", "Latar obrolan kustom", "Tambah gambar", "Tanpa latar", "Hapus gambar", "Posisi", "Isi", "Sesuaikan", "Regangkan", "Ubin", "Tengah", "Buram", "Peredupan", "Simpan", "Batal", "Balas", "Balasan untuk %s", "Spoiler", "Foto", "Video", "Stiker", "Latar obrolan kustom global", "Kedaluwarsa", "Undangan kedaluwarsa", "Undangan", "Online", "Ditemukan", "Lihat pesan yang dihapus", "Pesan yang dihapus", "Belum ada pesan yang dihapus"],
-  }
+  const TEXT_KEYS = NEVKO_TEXT.chatKeys
+  const TEXTS = NEVKO_TEXT.chatTexts
   // Steam names its language in the page: "ru", "pt-BR", "zh-CN"...
   function ownTexts() {
     const lang = (document.documentElement.lang || "en").toLowerCase()
@@ -1295,8 +1301,9 @@
       id && { text: steamText("Friend_Menu_ViewProfile", "View Profile"), run: () => { location.href = `steam://url/SteamIDPage/${id}` } },
       ...(key.startsWith("room:") ? groupMenuItems() : []),
       key && "separator",
-      key && { text: ownText("View Deleted Messages"), run: openDeletedList },
+      key.startsWith("room:") && { text: ownText("View Deleted Messages"), run: openDeletedList },
       key && { text: ownText("Custom Chat Background"), run: () => openBackgroundDialog(key) },
+      key && { text: /^ru/i.test(navigator.language || "") ? "Экспорт переписки (ZIP)" : "Export Chat (ZIP)", run: () => exportChatHtml(key) },
     ].filter(Boolean)
   }
 
@@ -1345,7 +1352,7 @@
   function shownMenus() {
     const menus = [...document.querySelectorAll(".contextMenu")]
     try {
-      for (const popup of window.opener.g_PopupManager.m_mapPopups.values()) {
+      for (const popup of (window.NEVKO_SHARED || window.opener || window).g_PopupManager.m_mapPopups.values()) {
         const doc = (popup.m_popup || popup.window)?.document
         if (doc && doc !== document && !doc.hidden) menus.push(...doc.querySelectorAll(".contextMenu"))
       }
@@ -1393,7 +1400,7 @@
     }
     const item = (text, run) => {
       const el = doc.createElement("div")
-      el.className = sample.className
+      el.className = sample.className.replace(/\b(nk-group-first|nk-group-last)\b/g, "").replace(/\s+/g, " ").trim()
       el.setAttribute("role", "menuitem")
       el.setAttribute("data-nk-own", "")
       el.textContent = text
@@ -1412,9 +1419,19 @@
       for (const entry of groupMenuItems()) list.append(entry === "separator" ? separator() : item(entry.text, entry.run))
     }
     list.append(separator())
-    // The chat's own deleted messages (not in the menu of the own status, that one is for every chat)
-    if (key !== BG_GLOBAL) list.append(item(ownText("View Deleted Messages"), openDeletedList))
-    list.append(item(ownText(key === BG_GLOBAL ? "Global Custom Chat Background" : "Custom Chat Background"), () => openBackgroundDialog(key)))
+    const ownItems = []
+    // Deleted messages exist only in group chats (DMs only have disappearing messages)
+    if (key.startsWith("room:")) ownItems.push(item(ownText("View Deleted Messages"), openDeletedList))
+    ownItems.push(item(ownText(key === BG_GLOBAL ? "Global Custom Chat Background" : "Custom Chat Background"), () => openBackgroundDialog(key)))
+    if (key !== BG_GLOBAL) {
+      const exportLabel = /^ru/i.test(navigator.language || "") ? "Экспорт переписки (ZIP)" : "Export Chat (ZIP)"
+      ownItems.push(item(exportLabel, () => exportChatHtml(key)))
+    }
+    if (ownItems.length) {
+      ownItems[0].classList.add("nk-group-first")
+      ownItems[ownItems.length - 1].classList.add("nk-group-last")
+      for (const el of ownItems) list.append(el)
+    }
   }
 
   // A second press on the button closes the menu. Steam closes it itself on the press (a click outside the menu),
@@ -1467,7 +1484,7 @@
     const before = new Set(shownMenus())
     // In this page, not in a window of its own (that one takes Steam about half a second to make): asked from
     // Context Menu Renderer.js, which decides while the menu is being shown. Without that script: a window, as before
-    try { window.opener.__nkInlineNext = window } catch { /* no access to Steam's window */ }
+    try { (window.NEVKO_SHARED || window.opener || window).__nkInlineNext = window } catch { /* no access to Steam's window */ }
     try {
       show({
         clientX: x, clientY: y, pageX: x, pageY: y, button: 2,
@@ -1478,7 +1495,7 @@
     } catch {
       return false // Steam changed the handler
     } finally {
-      try { delete window.opener.__nkInlineNext } catch { /* no access */ }
+      try { delete (window.NEVKO_SHARED || window.opener || window).__nkInlineNext } catch { /* no access */ }
     }
     // The menu of the tab is known by its "Close Tab"
     const closeText = steamText("Chat_CloseTabAction", "")
@@ -1487,7 +1504,22 @@
       const menu = shownMenus().find(el => [...el.querySelectorAll(".contextMenuItem")].some(item => item.textContent === closeText))
       if (menu) {
         // Chats are closed by their crosses (tabs button, recent chats): no "Close Tab" here
-        for (const item of menu.querySelectorAll(".contextMenuItem")) if (item.textContent === closeText) item.style.display = "none"
+        // Also hide any orphaned leading separator right below it
+        for (const item of menu.querySelectorAll(".contextMenuItem")) {
+          if (item.textContent === closeText) {
+            item.style.display = "none"
+            const next = item.nextElementSibling
+            if (next && next.matches(".ContextMenuSeparator, hr.Separator, .Separator")) next.style.display = "none"
+          }
+        }
+        const contents = menu.querySelector(".contextMenuContents")
+        if (contents) {
+          for (const el of contents.children) {
+            if (el.style.display === "none") continue
+            if (el.matches(".ContextMenuSeparator, hr.Separator, .Separator")) el.style.display = "none"
+            else break
+          }
+        }
         addOwnItems(menu, key)
         watchClosing(menu)
         return true
@@ -1578,7 +1610,7 @@
   const TABS_MENU_ID = "nk-chat-tabs-menu"
   const TABS_ROOM_CLASS = "nk-tabs-button" // on <html>: the button stands before "more", the others step aside (Chat.css)
 
-  const rootFlag = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim()
+  const rootFlag = name => NEVKO_OPTION(name)
   // Header in place of the tabs, in a window of its own or docked to the friends list alike
   const headerInWindow = () => rootFlag("--nk-chat-title") === "header" && !!document.querySelector(".multiChatDialog .ChatTabs")
   const chatTabs = () => [...document.querySelectorAll(".ChatTabs .ChatTab")]
@@ -1677,7 +1709,9 @@
     const header = !!host && headerInWindow()
     const auto = header && rootFlag("--nk-auto-close-tabs") === "on"
     if (auto) closeOtherTabs()
-    const wanted = header && !auto && chatTabs().length > 0 // shown with one chat too: the place stays the same
+    // With tabs at the top too, in place of Steam's own list button (hidden by Chat.css: placed and working badly)
+    const tabsShown = !!host && !header && !!document.querySelector(".multiChatDialog .ChatTabs")
+    const wanted = ((header && !auto) || tabsShown) && chatTabs().length > 0 // with one chat too: the place stays the same
     document.documentElement.classList.toggle(TABS_ROOM_CLASS, wanted)
     if (!wanted) {
       closeTabsMenu()
@@ -1768,7 +1802,7 @@
   const within = (value, max) => Math.max(0, Math.min(Number(value) || 0, max))
 
   function signedInId() {
-    for (const win of [window, window.opener]) {
+    for (const win of [window, (window.NEVKO_SHARED || window.opener || window)]) {
       try {
         const id = win?.g_FriendsUIApp?.FriendStore?.self?.steamid64
         if (id) return String(id)
@@ -1823,7 +1857,7 @@
   let disk = null // { folder, write(name, buffer), remove(name) }
   async function diskAccess() {
     if (disk) return disk
-    const shared = [window, window.opener].find(win => {
+    const shared = [window, (window.NEVKO_SHARED || window.opener || window)].find(win => {
       try { return !!win?.Millennium?.callServerMethod && !!win.webpackChunksteamui } catch { return false }
     })
     const themeName = decodeURIComponent(THEME_URL.match(/\/themes\/([^/]+)\/$/)?.[1] || "")
@@ -2222,7 +2256,7 @@
   const DELETED_ID = "nk-deleted-list"
 
   function archiveEngine() {
-    for (const win of [window.opener, window]) {
+    for (const win of [(window.NEVKO_SHARED || window.opener || window), window]) {
       try { if (win?.__nkMessageArchive?.listDeleted) return win.__nkMessageArchive } catch { /* no access */ }
     }
     return null
@@ -2292,6 +2326,450 @@
     body.scrollTop = body.scrollHeight // the newest at the bottom, as in the chat
   }
 
+  // Minimal pure-JS STORE-only ZIP builder (zero dependencies) for exporting chat as a folder archive
+  const _crcTable = (() => {
+    const t = new Uint32Array(256)
+    for (let i = 0; i < 256; i++) {
+      let c = i
+      for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1)
+      t[i] = c >>> 0
+    }
+    return t
+  })()
+  function crc32(bytes) {
+    let c = 0xffffffff
+    for (let i = 0; i < bytes.length; i++) c = _crcTable[(c ^ bytes[i]) & 0xff] ^ (c >>> 8)
+    return (c ^ 0xffffffff) >>> 0
+  }
+  function buildZip(files) {
+    const enc = new TextEncoder()
+    const parts = []
+    const central = []
+    let offset = 0
+    for (const { name, data } of files) {
+      const nameBytes = enc.encode(name)
+      const bytes = data instanceof Uint8Array ? data : enc.encode(String(data))
+      const crc = crc32(bytes)
+      const lh = new DataView(new ArrayBuffer(30))
+      lh.setUint32(0, 0x04034b50, true)
+      lh.setUint16(4, 20, true)
+      lh.setUint16(6, 0x0800, true) // UTF-8
+      lh.setUint16(8, 0, true)      // STORE
+      lh.setUint16(10, 0, true)
+      lh.setUint16(12, 0, true)
+      lh.setUint32(14, crc, true)
+      lh.setUint32(18, bytes.length, true)
+      lh.setUint32(22, bytes.length, true)
+      lh.setUint16(26, nameBytes.length, true)
+      lh.setUint16(28, 0, true)
+      parts.push(new Uint8Array(lh.buffer), nameBytes, bytes)
+
+      const ch = new DataView(new ArrayBuffer(46))
+      ch.setUint32(0, 0x02014b50, true)
+      ch.setUint16(4, 20, true)
+      ch.setUint16(6, 20, true)
+      ch.setUint16(8, 0x0800, true) // UTF-8
+      ch.setUint16(10, 0, true)     // STORE
+      ch.setUint16(12, 0, true)
+      ch.setUint16(14, 0, true)
+      ch.setUint32(16, crc, true)
+      ch.setUint32(20, bytes.length, true)
+      ch.setUint32(24, bytes.length, true)
+      ch.setUint16(28, nameBytes.length, true)
+      ch.setUint16(30, 0, true)
+      ch.setUint16(32, 0, true)
+      ch.setUint16(34, 0, true)
+      ch.setUint16(36, 0, true)
+      ch.setUint32(38, 0, true)
+      ch.setUint32(42, offset, true)
+      central.push(new Uint8Array(ch.buffer), nameBytes)
+      offset += 30 + nameBytes.length + bytes.length
+    }
+    const cdSize = central.reduce((s, a) => s + a.length, 0)
+    const end = new DataView(new ArrayBuffer(22))
+    end.setUint32(0, 0x06054b50, true)
+    end.setUint16(4, 0, true)
+    end.setUint16(6, 0, true)
+    end.setUint16(8, files.length, true)
+    end.setUint16(10, files.length, true)
+    end.setUint32(12, cdSize, true)
+    end.setUint32(16, offset, true)
+    end.setUint16(20, 0, true)
+    return new Blob([...parts, ...central, new Uint8Array(end.buffer)], { type: "application/zip" })
+  }
+
+  function extFromUrlOrType(url, contentType) {
+    if (contentType?.includes("png")) return "png"
+    if (contentType?.includes("webp")) return "webp"
+    if (contentType?.includes("gif")) return "gif"
+    if (contentType?.includes("jpeg") || contentType?.includes("jpg")) return "jpg"
+    const m = String(url || "").split("?")[0].match(/\.(png|jpe?g|webp|gif|svg)$/i)
+    return m ? m[1].toLowerCase().replace("jpeg", "jpg") : "png"
+  }
+
+  // Export Chat (ZIP folder): index.html + style.css + assets/ (avatar, background, images, emoticons)
+  async function exportChatHtml(key) {
+    const shared = window.NEVKO_SHARED || window.opener || window
+    const chat = shownView()?.m_chat
+    if (!chat) return
+    const app = shared.g_FriendsUIApp
+    const myId = app?.FriendStore?.self?.accountid || 0
+    const isGroup = key.startsWith("room:")
+    const friend = !isGroup && chat.m_unAccountIDFriend ? app?.FriendStore?.GetPlayer?.(chat.m_unAccountIDFriend) : null
+
+    // Original Steam nickname + local custom nickname in parentheses
+    const personaName = friend?.m_persona?.m_strPlayerName || ""
+    const customNick = friend?.m_strNickname || ""
+    const title = isGroup
+      ? ([app?.ChatStore?.GetChatRoomGroup?.(chat.m_ulGroupID)?.name, chat.name].filter(Boolean).join(" — ") || "Group Chat")
+      : (personaName && customNick && customNick !== personaName
+          ? `${personaName} (${customNick})`
+          : (personaName || customNick || friend?.display_name || "Chat"))
+
+    const avatarUrl = friend?.persona?.avatar_url_full || friend?.persona?.avatar_url_medium || document.querySelector("#nk-chat-header .avatarHolder img.avatar")?.src || ""
+    const subText = friend?.current_game_rich_presence || friend?.persona?.state_string || (isGroup ? "Group Chat" : "")
+
+    // Collect assets into assets/ inside the zip folder
+    const assetFiles = []
+    const assetCache = new Map()
+    let assetIdx = 0
+    async function saveAsset(url, fixedName) {
+      if (!url) return ""
+      if (assetCache.has(url)) return assetCache.get(url)
+      try {
+        const res = await fetch(url)
+        if (!res.ok) return url
+        const buf = new Uint8Array(await res.arrayBuffer())
+        const ext = extFromUrlOrType(url, res.headers.get("content-type"))
+        const path = fixedName ? `assets/${fixedName}.${ext}` : `assets/media_${++assetIdx}.${ext}`
+        assetFiles.push({ name: path, data: buf })
+        assetCache.set(url, path)
+        return path
+      } catch {
+        return url
+      }
+    }
+
+    const avatarPath = avatarUrl ? await saveAsset(avatarUrl, "avatar") : ""
+
+    // Custom chat background from Chat.js store (chatBackgrounds + library)
+    const bgSettings = chatBackgrounds.get(key) || chatBackgrounds.get(BG_GLOBAL) || null
+    const bgRawUrl = bgSettings?.picture ? library.get(bgSettings.picture) : ""
+    const bgPath = bgRawUrl ? await saveAsset(bgRawUrl, "background") : ""
+    const bgBlur = bgSettings?.blur ?? 0
+    const bgDim = (bgSettings?.dim ?? 0) / 100
+    const bgFitMap = { fill: "cover", fit: "contain", stretch: "100% 100%", tile: "auto", center: "auto" }
+    const bgSize = bgFitMap[bgSettings?.fit] || "cover"
+    const bgRepeat = bgSettings?.fit === "tile" ? "repeat" : "no-repeat"
+
+    // Collect live messages + archived messages from IndexedDB
+    const msgMap = new Map()
+    const putMsg = (ts, ord, author, text, state) => {
+      if (!ts || !text) return
+      const id = `${ts}|${ord || 0}`
+      const prev = msgMap.get(id)
+      if (!prev || (!prev.text && text) || (state && !prev.state)) {
+        msgMap.set(id, { ts, ord: ord || 0, author, text, state: state || prev?.state || "" })
+      }
+    }
+    try {
+      for (const m of chat.m_rgChatMessages || []) {
+        const text = typeof m?.strMessageInternal === "string" && m.strMessageInternal !== "<deleted>" ? m.strMessageInternal : ""
+        if (m?.unAccountID && !m.eServerMsgType && text) putMsg(m.rtTimestamp, m.unOrdinal, m.unAccountID, text, m.bDeleted ? "deleted" : "")
+      }
+    } catch {}
+    try {
+      const targetId = isGroup ? `g${chat.m_ulGroupID}:${chat.m_ulChatID}` : `f${chat.m_unAccountIDFriend}`
+      const rows = await new Promise(resolve => {
+        const req = (shared.indexedDB || indexedDB).open("nevko-messages")
+        req.onsuccess = () => {
+          try {
+            const tx = req.result.transaction("messages", "readonly")
+            const all = tx.objectStore("messages").getAll()
+            all.onsuccess = () => resolve((all.result || []).filter(r => r.chat === targetId && r.text))
+            all.onerror = () => resolve([])
+          } catch { resolve([]) }
+        }
+        req.onerror = () => resolve([])
+      })
+      for (const r of rows) putMsg(r.ts, r.ord, r.author, r.text, r.deleted ? "deleted" : "expired")
+    } catch {}
+    const messages = [...msgMap.values()].sort((a, b) => a.ts - b.ts || a.ord - b.ord)
+
+    // Render message BBCode with offline assets & game invites
+    const gameName = appid => {
+      try { return shared.appStore?.GetAppOverviewByAppID?.(Number(appid))?.display_name || `App ${appid}` } catch { return `App ${appid}` }
+    }
+    async function renderMsg(text) {
+      const raw = withoutMark(text).trim()
+      // Pure single-emoticon message -> large 56x56 without bubble
+      const emoOnly = raw.match(/^\[emoticon\]([^[]+)\[\/emoticon\]$/i)
+      if (emoOnly) {
+        const emoUrl = `https://community.fastly.steamstatic.com/economy/emoticon/${encodeURIComponent(emoOnly[1])}`
+        const local = await saveAsset(emoUrl)
+        return { emoOnly: true, html: `<img class="emo-big" src="${escapeHtml(local)}" alt=":${escapeHtml(emoOnly[1])}:">` }
+      }
+      // Game / lobby invite
+      const invite = raw.match(/^\[(lobbyinvite|gameinvite)\s+[^\]]*appid=["']?(\d+)["']?[^\]]*\](?:[\s\S]*?\[\/\1\])?$/i)
+      if (invite) {
+        const gName = gameName(invite[2])
+        const isRu = /^ru/i.test(navigator.language || "")
+        return {
+          invite: true,
+          html: `<div class="invite"><div class="invite-badge">${isRu ? "Приглашение в игру" : "Game Invite"}</div><div class="invite-name">${escapeHtml(gName)}</div></div>`,
+        }
+      }
+      // General BBCode (async asset downloads for images & inline emoticons)
+      let html = escapeHtml(raw)
+      html = html.replace(/\[quote(?:=[^\]]*)?\]([\s\S]*?)\[\/quote\]/gi, (_, inner) => `<div class="quote">${inner.trim()}</div>`)
+      html = html.replace(/\[(lobbyinvite|gameinvite)\s+[^\]]*appid=(?:&quot;)?(\d+)(?:&quot;)?[^\]]*\](?:[\s\S]*?\[\/\1\])?/gi, (_, _t, id) => `<span class="invite-inline">${escapeHtml(gameName(id))}</span>`)
+
+      const imgUrls = [...html.matchAll(/\[img src=(?:&quot;)?([^\s\]&]+)(?:&quot;)?[^\]]*\](?:[\s\S]*?\[\/img\])?/gi)].map(m => m[1])
+      const imgMap = new Map()
+      for (const u of imgUrls) if (!imgMap.has(u)) imgMap.set(u, await saveAsset(u))
+      html = html.replace(/\[img src=(?:&quot;)?([^\s\]&]+)(?:&quot;)?[^\]]*\](?:[\s\S]*?\[\/img\])?/gi, (_, src) => `<img class="picture" src="${escapeHtml(imgMap.get(src) || src)}" alt="">`)
+
+      const emoNames = [...html.matchAll(/\[emoticon\]([^[]*)\[\/emoticon\]/gi)].map(m => m[1])
+      const emoMap = new Map()
+      for (const n of emoNames) {
+        if (!emoMap.has(n)) emoMap.set(n, await saveAsset(`https://community.fastly.steamstatic.com/economy/emoticon/${encodeURIComponent(n)}`))
+      }
+      html = html.replace(/\[emoticon\]([^[]*)\[\/emoticon\]/gi, (_, name) => `<img class="emo" src="${escapeHtml(emoMap.get(name) || "")}" alt=":${name}:">`)
+      html = html.replace(/\[sticker[^\]]*\][\s\S]*?\[\/sticker\]|\[sticker[^\]]*\]/gi, `<span class="note">${escapeHtml(ownText("Sticker"))}</span>`)
+      html = html.replace(/\[video[^\]]*\][\s\S]*?\[\/video\]|\[video[^\]]*\]/gi, `<span class="note">${escapeHtml(ownText("Video"))}</span>`)
+      html = html.replace(/\[\/?[a-z]+[^\]]*\]/gi, "")
+      return { html: html.replace(/\n/g, "<br>") }
+    }
+
+    // Theme tokens
+    const cs = getComputedStyle(document.documentElement)
+    const tok = (name, fb) => (cs.getPropertyValue(name) || "").trim() || fb
+    const theme = {
+      mainBg: tok("--main-background", "#161d25"),
+      secBg: tok("--secondary-background", "#23262e"),
+      plaqueBg: tok("--plaque-background", "#31343e"),
+      accent: tok("--SystemAccentColor", "#0084ff"),
+      bright: tok("--text-bright-color", "#ffffff"),
+      muted: tok("--text-muted-color", "#81878f"),
+      rCard: tok("--card-radius", "10px"),
+      rBtn: tok("--button-radius", "6px"),
+      rAv: tok("--avatar-radius", "50%"),
+    }
+
+    const lang = document.documentElement.lang || undefined
+    let lastDay = ""
+    const rowsHtml = []
+    for (const m of messages) {
+      const date = new Date(m.ts * 1000)
+      const dayText = date.toLocaleDateString(lang, { day: "numeric", month: "long", year: date.getFullYear() === new Date().getFullYear() ? undefined : "numeric" })
+      if (dayText !== lastDay) {
+        lastDay = dayText
+        rowsHtml.push(`<div class="day"><span>${escapeHtml(dayText)}</span></div>`)
+      }
+      const own = myId && m.author === myId
+      const name = authorName(m.author) || (own ? "Me" : title)
+      const time = date.toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" })
+      const tag = m.state === "deleted" ? " · deleted" : ""
+      const rendered = await renderMsg(m.text)
+      if (rendered.emoOnly) {
+        rowsHtml.push(`<div class="row ${own ? "own" : "in"}"><div class="emo-wrap">${rendered.html}<span class="time-pill">${escapeHtml(time + tag)}</span></div></div>`)
+      } else {
+        rowsHtml.push(`<div class="row ${own ? "own" : "in"}"><div class="bubble${rendered.invite ? " is-invite" : ""}">${isGroup && !own ? `<div class="author">${escapeHtml(name)}</div>` : ""}<span class="text">${rendered.html}</span><span class="time">${escapeHtml(time + tag)}</span></div></div>`)
+      }
+    }
+
+    const exportedAt = new Date().toLocaleString(lang)
+    const css = `:root {
+  --main: ${theme.mainBg};
+  --sec: ${theme.secBg};
+  --plaque: ${theme.plaqueBg};
+  --accent: ${theme.accent};
+  --bright: ${theme.bright};
+  --muted: ${theme.muted};
+  --r-card: ${theme.rCard};
+  --r-btn: ${theme.rBtn};
+  --r-av: ${theme.rAv};
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--main);
+  color: var(--bright);
+  font: 14px/19px "Motiva Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+.bg-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.bg-layer::before {
+  content: "";
+  position: absolute;
+  inset: -20px;
+  background-image: ${bgPath ? `url("${bgPath}")` : "none"};
+  background-size: ${bgSize};
+  background-repeat: ${bgRepeat};
+  background-position: center;
+  filter: blur(${bgBlur}px);
+}
+.bg-layer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, ${bgDim});
+}
+.wrap {
+  position: relative;
+  z-index: 1;
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 16px;
+}
+.header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  margin-bottom: 10px;
+  border-radius: var(--r-card);
+  background: color-mix(in srgb, var(--main) 92%, transparent);
+  backdrop-filter: blur(8px);
+}
+.avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--r-av);
+  object-fit: cover;
+  background: var(--plaque);
+  flex: none;
+}
+.h-title { font-size: 15px; font-weight: 700; color: var(--bright); }
+.h-sub { font-size: 12px; color: var(--muted); }
+.chat {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px;
+  border-radius: var(--r-card);
+  background: color-mix(in srgb, var(--sec) 72%, transparent);
+}
+.day {
+  display: flex;
+  justify-content: center;
+  margin: 10px 0 4px;
+}
+.day span {
+  padding: 3px 10px;
+  border-radius: 11px;
+  background: var(--main);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+.row { display: flex; }
+.row.own { justify-content: flex-end; }
+.bubble {
+  max-width: min(78%, 560px);
+  padding: 7px 12px;
+  border-radius: 16px;
+  background: var(--main);
+  color: var(--bright);
+  word-break: break-word;
+}
+.row.own .bubble {
+  background: color-mix(in srgb, var(--accent) 55%, var(--main));
+}
+.bubble.is-invite {
+  background: color-mix(in srgb, var(--plaque) 92%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.invite-badge { font-size: 11px; font-weight: 700; color: var(--accent); margin-bottom: 2px; }
+.invite-name { font-size: 14px; font-weight: 700; color: var(--bright); }
+.invite-inline { color: var(--accent); font-weight: 700; }
+.author { font-size: 12px; font-weight: 700; color: var(--accent); margin-bottom: 2px; }
+.time {
+  display: inline-block;
+  margin-left: 8px;
+  font-size: 11px;
+  color: rgba(255,255,255,.55);
+  vertical-align: bottom;
+}
+.emo-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.emo-big {
+  width: 56px;
+  height: 56px;
+  display: block;
+}
+.time-pill {
+  padding: 1px 7px;
+  border-radius: 10px;
+  background: rgba(22, 29, 37, 0.88);
+  color: rgba(255,255,255,.72);
+  font-size: 11px;
+}
+.emo { width: 22px; height: 22px; vertical-align: middle; }
+.quote {
+  margin: 0 0 6px;
+  padding: 4px 8px;
+  border-left: 3px solid var(--accent);
+  border-radius: 4px;
+  background: rgba(0,0,0,.22);
+  font-size: 12px;
+  color: var(--muted);
+}
+.picture { display: block; max-width: 100%; border-radius: 10px; margin: 4px 0; }
+.note { color: var(--muted); font-style: italic; }
+`
+
+    const html = `<!DOCTYPE html>
+<html lang="${escapeHtml(lang || "ru")}">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>${escapeHtml(title)} — NEVKO-UI Chat Export</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-layer"></div>
+  <div class="wrap">
+    <div class="header">
+      ${avatarPath ? `<img class="avatar" src="${escapeHtml(avatarPath)}" alt="">` : ""}
+      <div>
+        <div class="h-title">${escapeHtml(title)}</div>
+        <div class="h-sub">${escapeHtml([subText, `${messages.length} msg`, exportedAt].filter(Boolean).join(" · "))}</div>
+      </div>
+    </div>
+    <div class="chat">${rowsHtml.join("\n")}</div>
+  </div>
+</body>
+</html>`
+
+    const safeFile = title.replace(/[\\/:*?"<>|\u0000-\u001f]/g, "_").trim().slice(0, 60) || "chat"
+    const folderPrefix = `NEVKO_${safeFile}/`
+    const zipFiles = [
+      { name: `${folderPrefix}index.html`, data: html },
+      { name: `${folderPrefix}style.css`, data: css },
+      ...assetFiles.map(f => ({ name: `${folderPrefix}${f.name}`, data: f.data })),
+    ]
+    const blob = buildZip(zipFiles)
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement("a")
+    a.href = url
+    a.download = `NEVKO_${safeFile}.zip`
+    document.body.append(a)
+    a.click()
+    a.remove()
+    setTimeout(() => URL.revokeObjectURL(url), 10000)
+  }
+
   function watchDeletedList() {
     addEventListener("keydown", event => {
       if (event.key === "Escape" && document.getElementById(DELETED_ID)) closeDeletedList()
@@ -2356,7 +2834,7 @@
   const quotedText = message => plainText(message).replace(/\b(?:https?:\/\/|www\.)(?:www\.)?([^\s/?#]+)\S*/gi, "$1")
 
   function authorName(accountId) {
-    for (const win of [window, window.opener]) {
+    for (const win of [window, (window.NEVKO_SHARED || window.opener || window)]) {
       try {
         const name = win?.g_FriendsUIApp?.FriendStore?.GetPlayer(accountId)?.display_name
         if (name) return String(name)
@@ -2555,7 +3033,7 @@
   // language are one mark, and if no name fits, the nearest message with that text is taken
   function namesOf(accountId) {
     const names = new Set()
-    for (const win of [window, window.opener]) {
+    for (const win of [window, (window.NEVKO_SHARED || window.opener || window)]) {
       try {
         const player = win?.g_FriendsUIApp?.FriendStore?.GetPlayer(accountId)
         for (const name of [player?.display_name, player?.persona?.m_strPlayerName, player?.nickname]) if (name) names.add(String(name))
@@ -2685,6 +3163,61 @@
   // Start
 
   let frame = null
+  // Upgrade static avatar frame PNGs in chat messages to their animated APNG versions from miniProfileData
+  const animFrameCache = new Map()
+  const animFrameLoading = new Set()
+
+  function upgradeChatAvatarFrames() {
+    for (const img of document.querySelectorAll(".chatWindow .speakerAvatar.hasAvatarFrame img.avatarFrameImg")) {
+      if (img.dataset.nkAnimChecked) continue
+      const hover = img.closest(".speakerHoverArea") || img.closest(".speaker")
+      const person = hover ? fiberProps(hover, 6, p => (p.friend?.miniProfileData ? p.friend : p.member?.miniProfileData ? p.member : null)) : null
+      if (!person) continue
+      const id = person.accountid
+      if (id && animFrameCache.has(id)) {
+        const anim = animFrameCache.get(id)
+        img.dataset.nkAnimChecked = "1"
+        if (anim && img.src !== anim) img.src = anim
+        continue
+      }
+      const comm = person.miniProfileData?.community_data || person.miniProfileData?.m_communityData
+      const anim = comm?.avatar_frame
+      if (anim) {
+        if (id) animFrameCache.set(id, anim)
+        img.dataset.nkAnimChecked = "1"
+        if (img.src !== anim) img.src = anim
+        continue
+      }
+      if (id && !animFrameLoading.has(id)) {
+        animFrameLoading.add(id)
+        try {
+          const req = person.miniProfileData?.EnsureCommunityDataLoaded?.()
+          if (req && typeof req.then === "function") {
+            req.then(() => {
+              animFrameLoading.delete(id)
+              const c = person.miniProfileData?.community_data || person.miniProfileData?.m_communityData
+              if (!c?.avatar_frame) return
+              animFrameCache.set(id, c.avatar_frame)
+              for (const node of document.querySelectorAll(".chatWindow .speakerAvatar.hasAvatarFrame img.avatarFrameImg")) {
+                if (node.dataset.nkAnimChecked) continue
+                const h = node.closest(".speakerHoverArea") || node.closest(".speaker")
+                const who = h ? fiberProps(h, 6, pr => (pr.friend?.accountid === id ? pr.friend : pr.member?.accountid === id ? pr.member : null)) : null
+                if (who) {
+                  node.dataset.nkAnimChecked = "1"
+                  if (node.src !== c.avatar_frame) node.src = c.avatar_frame
+                }
+              }
+            }).catch(() => animFrameLoading.delete(id))
+          } else {
+            animFrameLoading.delete(id)
+          }
+        } catch {
+          animFrameLoading.delete(id)
+        }
+      }
+    }
+  }
+
   function schedule() {
     frame ??= requestAnimationFrame(() => {
       frame = null
@@ -2696,6 +3229,7 @@
       patchMemberStep()
       updateTabNav()
       markGroupLastMessages()
+      markRecentLinks()
       decorateMembers()
       markMemberSearch()
       markChannelTitles()
@@ -2717,6 +3251,7 @@
       addGlobalItem()
       ensureCallButton()
       ensureTabsButton()
+      upgradeChatAvatarFrames()
       applyBackground()
     })
   }
@@ -2742,6 +3277,7 @@
     addGlobalItem()
     ensureCallButton()
     ensureTabsButton()
+    upgradeChatAvatarFrames()
     watchSpoilers()
     watchReplies()
     watchMenu()
@@ -2760,12 +3296,17 @@
     document.addEventListener("mouseover", onSpeakerBadge)
     // attributes: the active tab changes by a class only
     new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] })
-    setInterval(updateHeader, HEADER_REFRESH)
-    setInterval(decorateMembers, HEADER_REFRESH) // a game started or ended changes no element of the row
-    setInterval(markGroupLastMessages, HEADER_REFRESH) // nor does a new message in a group that is not open
+    const refreshChat = () => {
+      if (document.hidden) return
+      updateHeader()
+      decorateMembers() // a game started or ended changes no element of the row
+      markGroupLastMessages() // nor does a new message in a group that is not open
+    }
+    setInterval(refreshChat, HEADER_REFRESH)
+    document.addEventListener("visibilitychange", refreshChat)
   }
 
   document.readyState === "loading"
     ? document.addEventListener("DOMContentLoaded", init, { once: true })
     : init()
-})()
+})

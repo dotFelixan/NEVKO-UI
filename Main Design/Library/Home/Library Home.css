@@ -1,0 +1,699 @@
+/* Library home, top: stats and filter chips | Script: Library Home.js | Option: Options/*.css */
+
+.nk-home-top {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 8px 8px 0; /* 8px, as the side panel (Library Layout.css: .nk-lib-body) */
+}
+
+/* Stats: four cards */
+.nk-home-stats {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 8px;
+}
+.nk-home-stat {
+	min-width: 0;
+	padding: 10px 12px;
+	border-radius: var(--nk-lib-radius, 10px);
+	background: var(--plaque-background);
+}
+.nk-home-stat-value {
+	overflow: hidden;
+	color: var(--text-bright-color);
+	font-size: 18px;
+	font-weight: 700;
+	line-height: 22px;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+.nk-home-stat-label {
+	overflow: hidden;
+	color: var(--text-muted-color);
+	font-size: 12px;
+	line-height: 16px;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+/* Filter chips: one at a time, a click on the active one turns it off */
+.nk-home-chips {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 8px;
+}
+.nk-home-chip {
+	height: 28px;
+	padding: 0 14px;
+	border: none;
+	border-radius: 14px;
+	background: var(--plaque-background);
+	color: var(--text-muted-color);
+	font: inherit;
+	font-size: 13px;
+	cursor: pointer;
+	transition: background-color .15s ease-out, color .15s ease-out;
+}
+.nk-home-chip:hover {
+	background: var(--button-hover-background);
+	color: var(--text-bright-color);
+}
+.nk-home-chip.active {
+	background: var(--SystemAccentColor-Transparent-Alt2);
+	color: var(--SystemAccentColor);
+}
+.nk-home-chip.active:hover {
+	background: var(--SystemAccentColor-Transparent);
+	color: var(--SystemAccentColor);
+}
+
+/* Last game: the big card (option "Last Played Game": Big) */
+.nk-home-hero {
+	position: relative;
+	height: 220px;
+	border-radius: var(--nk-lib-radius, 10px);
+	overflow: hidden;
+	background: var(--plaque-background);
+	cursor: pointer;
+}
+.nk-home-hero-art {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	transition: transform .3s ease-out;
+}
+.nk-home-hero:hover .nk-home-hero-art {
+	transform: scale(1.02);
+}
+/* Bottom: play, the time played under it on Secondary Background see-through, 8px apart */
+.nk-home-hero-info {
+	position: absolute;
+	inset: 0;
+	padding: 0 0 8px;
+	background: none;
+	transform: none;
+	z-index: 1;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 8px;
+	justify-content: flex-end;
+	pointer-events: none; /* the card under it opens the game page */
+}
+.nk-home-hero-info > * {
+	pointer-events: auto;
+}
+.nk-home-hero-play {
+	height: 36px;
+	padding: 0 24px;
+	border: none;
+	border-radius: var(--button-radius);
+	background: #5ba32b; /* Steam's play green */
+	color: #fff;
+	font: inherit;
+	font-size: 15px;
+	font-weight: 700;
+	text-transform: uppercase;
+	cursor: pointer;
+	transition: background-color .15s ease-out;
+}
+.nk-home-hero-play:hover {
+	background: #6fc23a;
+}
+.nk-home-hero-time {
+	position: static;
+	padding: 6px 14px;
+	border-radius: var(--card-radius, 10px);
+	background: rgb(from var(--secondary-background) r g b / .85); /* as the plaques of the game page */
+	color: #dcdedf;
+	font-size: 12px;
+	line-height: 16px;
+	text-align: center;
+	white-space: nowrap;
+	transform: none;
+}
+.nk-home-hero-label {
+	color: #fff;
+	font-weight: 700;
+	text-transform: uppercase;
+}
+.nk-home-hero-friends {
+	position: absolute;
+	right: 8px;
+	bottom: 8px;
+	z-index: 1;
+	display: flex;
+}
+.nk-home-hero-friends > img {
+	width: 28px;
+	height: 28px;
+	margin-left: -6px;
+	border-radius: var(--avatar-radius, 50%);
+	outline: 2px solid var(--secondary-background);
+}
+/* With the big card the first recent game (the same one) is not repeated */
+html.nk-home-big-hero .RecentGame.nk-recent-first {
+	display: none !important;
+}
+
+/* Recent games: wide cards (capsule 616x353), the first one as wide as the others */
+.BoxCarousel:has(.RecentGame) {
+	height: auto !important;
+}
+.BoxCarousel .RecentGame {
+	width: 280px !important;
+	flex: none !important;
+	height: auto !important; /* no date line: as tall as the card */
+}
+.BoxCarousel .RecentGame .otbD9L-pqbo- {
+	position: relative;
+	width: 280px !important;
+	height: 160px !important;
+	margin-top: 0 !important;
+	border-radius: var(--nk-lib-radius, 10px);
+	background: var(--plaque-background); /* no art yet: a card, not a black hole */
+	overflow: hidden;
+}
+.BoxCarousel .RecentGame .otbD9L-pqbo- > .E6FHi-jyiIw- {
+	width: 100% !important;
+	height: 100% !important;
+}
+.nk-recent-art {
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	pointer-events: none; /* Steam's card under it: click, menu, drag */
+	opacity: 0;
+	transition: transform .2s ease-out, opacity .2s ease-out;
+}
+.nk-recent-art.loaded {
+	opacity: 1;
+}
+.BoxCarousel .RecentGame .otbD9L-pqbo-:hover .nk-recent-art {
+	transform: scale(1.04);
+}
+/* Steam's overlay of the first card ("You played...") and the friends bar over our picture */
+.BoxCarousel .RecentGame .otbD9L-pqbo- .FriendsBar {
+	margin: 0 !important;
+}
+
+/* Carousel in the theme's style: no faded edges, the page buttons as our 32px buttons */
+.Showcase .BoxCarouselContents {
+	-webkit-mask-image: none !important;
+}
+.Showcase .PageButtons {
+	display: flex;
+	gap: 8px;
+	width: auto !important;
+	height: 32px !important;
+}
+.Showcase .PageButtons > div {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 32px !important;
+	height: 32px !important;
+	border-radius: var(--button-radius);
+	background: var(--button-background);
+	color: var(--text-muted-color);
+	cursor: pointer;
+	transition: background-color .15s ease-out, color .15s ease-out;
+}
+.Showcase .PageButtons > div:not(.Disabled):hover {
+	background: var(--button-hover-background);
+	color: var(--text-bright-color);
+}
+/* Nowhere to page to: the arrow is hidden */
+.Showcase .PageButtons > div.Disabled {
+	display: none;
+}
+.Showcase .PageButtons svg {
+	display: none !important;
+}
+.Showcase .PageButtons > div::before {
+	content: "";
+	width: 20px;
+	height: 20px;
+	background: currentColor;
+	-webkit-mask: url("../../../Patches/Icons/Gamescope/arrow-left.svg") center / contain no-repeat;
+}
+.Showcase .PageButtons > div:last-child::before {
+	-webkit-mask-image: url("../../../Patches/Icons/Gamescope/arrow-right.svg");
+}
+/* No capsule of the game: Steam's own cover fills the card */
+.BoxCarousel .RecentGame .otbD9L-pqbo- .LibraryItemBox,
+.BoxCarousel .RecentGame .otbD9L-pqbo- .LibraryItemBox > *,
+.BoxCarousel .RecentGame .otbD9L-pqbo- .LibraryItemBox img {
+	width: 100% !important;
+	height: 100% !important;
+	object-fit: cover;
+}
+
+/* Background: Secondary Background, Steam's gradients off */
+.MainPanel :is(.LibraryHome, .InnerContainer) {
+	background: var(--nk-lib-card, var(--secondary-background)) !important;
+}
+
+/* Shelves: each one a card in the plaque color */
+.LibraryHome .ShowcaseOuter {
+	margin-bottom: 8px;
+}
+.LibraryHome .Showcase {
+	margin: 0;
+	padding: 12px 2px 4px;
+	overflow: clip; /* the recent games carousel stays inside */
+	border-radius: var(--card-radius, 10px);
+	background: var(--plaque-background);
+}
+
+/* Add Shelf: a dashed card after the shelves */
+.LibraryHome > div:has(> .AddShowcaseRow) {
+	display: flex;
+	flex-direction: column;
+}
+.AddShowcaseRow {
+	order: 9;
+	margin: 0;
+}
+.AddShowcaseRow .Rule {
+	display: none !important;
+}
+.AddShowcaseRow .AddShowcase {
+	flex: 1;
+	justify-content: center;
+	height: 48px;
+	border: 2px dashed var(--plaque-background);
+	border-radius: var(--card-radius, 10px);
+	color: var(--text-muted-color);
+	cursor: pointer;
+	transition: background-color .15s ease-out, color .15s ease-out;
+}
+.AddShowcaseRow .AddShowcase:hover {
+	background: var(--button-background);
+	color: var(--text-bright-color);
+}
+
+
+/* Shelves: 8px from the sides and between, as the top */
+.LibraryHome {
+	padding: 8px !important;
+}
+
+/* No shadows on covers */
+.LibraryHome .LibraryItemBox {
+	box-shadow: none !important;
+}
+
+/* No scrollbar on the home (the wheel still scrolls) */
+.InnerContainer:has(.LibraryHome)::-webkit-scrollbar {
+	display: none;
+}
+
+/* Reorder button: right of the filters, as a chip; on while the shelves are reordered */
+.nk-home-reorder {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 28px;
+	height: 28px;
+	padding: 0;
+	border: none;
+	border-radius: 14px;
+	background: var(--plaque-background);
+	color: var(--text-muted-color);
+	cursor: pointer;
+	transition: background-color .15s ease-out, color .15s ease-out;
+}
+.nk-home-reorder:hover {
+	background: var(--button-hover-background);
+	color: var(--text-bright-color);
+}
+.nk-home-reorder.active {
+	background: var(--SystemAccentColor-Transparent-Alt2);
+	color: var(--SystemAccentColor);
+}
+.nk-home-reorder.active:hover {
+	background: var(--SystemAccentColor-Transparent);
+	color: var(--SystemAccentColor);
+}
+.nk-home-reorder::before {
+	content: "";
+	width: 14px;
+	height: 14px;
+	background: currentColor;
+	-webkit-mask: url("../../../Patches/Icons/Steam Export/Big Picture/Edit.svg") center / contain no-repeat;
+}
+
+/* Filter chips: an icon before the name */
+.nk-home-chip {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+.nk-home-chip::before {
+	content: "";
+	flex: none;
+	width: 14px;
+	height: 14px;
+	background: currentColor;
+	-webkit-mask: url("../../../Patches/Icons/Steam Export/Big Picture/Checkmark.svg") center / contain no-repeat;
+}
+.nk-home-chip[data-filter="notPlayed"]::before {
+	-webkit-mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/PlayTime.svg");
+}
+.nk-home-chip[data-filter="updates"]::before {
+	-webkit-mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Refresh.svg");
+}
+.nk-home-chip[data-filter="friends"]::before {
+	-webkit-mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Coop.svg"); /* as the side panel's "Joinable" */
+}
+
+/* Recent games: no "this week / 1 week ago" over the cards */
+.BoxCarousel .RecentGame :is(.AddedDate, .EmptyDate) {
+	display: none !important;
+}
+/* Its scrollbar left a strip under the cards: off (the arrows page it); the row as tall as the cards */
+.BoxCarousel:has(.RecentGame) .BoxCarouselContents {
+	align-items: flex-start;
+	height: auto !important;
+}
+.BoxCarousel:has(.RecentGame) .BoxCarouselContents::-webkit-scrollbar {
+	display: none;
+}
+
+/* Paging arrows over the cards: the left one at the left edge (only when there is somewhere to go), the right one at
+   the right edge, both in the middle of the cards */
+.Showcase:has(.RecentGame) {
+	position: relative;
+}
+.Showcase:has(.RecentGame) .ShowcaseHeader {
+	position: static !important; /* the arrows are placed in the shelf, not in its header */
+}
+.Showcase:has(.RecentGame) .PageButtons {
+	position: absolute;
+	right: var(--nk-arrows-side);
+	bottom: var(--nk-arrows-bottom);
+	left: var(--nk-arrows-side);
+	z-index: 4;
+	display: flex;
+	align-items: center;
+	height: 160px !important; /* the cards */
+	pointer-events: none;
+	--nk-arrows-side: 8px;
+	margin: 0 !important; /* Steam: 16px on the left */
+	--nk-arrows-bottom: 4px;
+}
+.Showcase:has(.RecentGame) .PageButtons > div {
+	pointer-events: auto;
+}
+.Showcase:has(.RecentGame) .PageButtons > div:last-child {
+	margin-left: auto !important;
+}
+/* Over the art: solid Secondary Background */
+.Showcase:has(.RecentGame) .PageButtons > div {
+	margin: 0 !important; /* Steam: 10px on the right */
+	background: var(--secondary-background);
+	color: var(--text-muted-color); /* as the other buttons */
+	opacity: 1;
+}
+.Showcase:has(.RecentGame) .PageButtons > div:hover {
+	background: var(--plaque-background);
+	color: var(--text-bright-color);
+}
+
+/* Shelf header: no drag handle and no drag cursor unless the shelves are reordered (the button by the filters) */
+.ShowcaseHeader .DragHandle {
+	display: none !important;
+}
+.ShowcaseHeader {
+	cursor: default !important;
+}
+
+/* Stats: an icon on the left, 32px as our buttons */
+.nk-home-stat {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+.nk-home-stat-text {
+	min-width: 0;
+}
+.nk-home-stat-icon {
+	flex: none;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	border-radius: var(--button-radius);
+	background: var(--button-background);
+	color: var(--text-muted-color);
+}
+.nk-home-stat-icon::before {
+	content: "";
+	width: 16px;
+	height: 16px;
+	background: currentColor;
+	-webkit-mask: url("../../../Patches/Icons/Steam Export/Big Picture/Library.svg") center / contain no-repeat;
+}
+.nk-home-stat[data-stat="twoWeeks"] .nk-home-stat-icon::before {
+	-webkit-mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/ClockOutline.svg");
+}
+.nk-home-stat[data-stat="installed"] .nk-home-stat-icon::before {
+	-webkit-mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Download.svg");
+}
+.nk-home-stat[data-stat="disk"] .nk-home-stat-icon::before {
+	-webkit-mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/HardDrive.svg");
+}
+
+/* Last game: no friends' avatars on the card */
+.nk-home-hero-friends {
+	display: none !important;
+}
+
+/* Recent games, hover: play on the left; the game's page, properties and menu on the right, 8px from the edges */
+.nk-recent-actions {
+	position: absolute;
+	right: 8px;
+	bottom: 8px;
+	left: 8px;
+	z-index: 3;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	opacity: 0;
+	pointer-events: none;
+	transition: opacity .15s ease-out;
+}
+.BoxCarousel .RecentGame .otbD9L-pqbo-:hover .nk-recent-actions {
+	opacity: 1;
+	pointer-events: auto;
+}
+.nk-recent-actions .nk-home-hero-play {
+	height: 32px;
+	padding: 0 16px;
+	font-size: 13px;
+}
+.nk-recent-actions-space {
+	flex: 1;
+}
+.nk-recent-action {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	padding: 0;
+	border: none;
+	border-radius: var(--button-radius);
+	background: var(--secondary-background);
+	color: var(--text-muted-color);
+	cursor: pointer;
+	transition: background-color .15s ease-out, color .15s ease-out;
+}
+.nk-recent-action:hover {
+	background: var(--plaque-background);
+	color: var(--text-bright-color);
+}
+.nk-recent-action::before {
+	content: "";
+	width: 16px;
+	height: 16px;
+	background: currentColor;
+	-webkit-mask: url("../../../Patches/Icons/Steam Export/Big Picture/Library.svg") center / contain no-repeat;
+}
+.nk-recent-properties::before {
+	-webkit-mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Information.svg");
+}
+.nk-recent-menu::before {
+	-webkit-mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Dots.svg");
+	transform: rotate(90deg);
+}
+
+/* Last game: play as an icon (the word stays as the tooltip) */
+.nk-home-hero-info .nk-home-hero-play {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 56px;
+	padding: 0;
+	font-size: 0;
+}
+.nk-home-hero-info .nk-home-hero-play::before {
+	content: "";
+	width: 18px;
+	height: 18px;
+	background: currentColor;
+	-webkit-mask: url("../../../Patches/Icons/Steam Export/Other/Play.svg") center / contain no-repeat;
+}
+
+/* Recent games: the shine (Skeleton.css) until the capsule has loaded */
+.BoxCarousel .RecentGame .otbD9L-pqbo-:has(> .nk-recent-art:not(.loaded)) {
+	background: linear-gradient(90deg,
+		var(--nk-skeleton-color) 0%,
+		var(--nk-skeleton-shine) 50%,
+		var(--nk-skeleton-color) 100%) 0 0 / 200% 100%;
+	animation: nk-skeleton 1.4s ease-in-out infinite;
+}
+
+/* Skeletons of the top while Steam starts (Library Home.js): the sizes of the real blocks */
+.nk-home-stat.nk-skeleton {
+	height: 58px; /* as a real card: 10px + 38px of text + 10px */
+	border-radius: var(--nk-lib-radius, 10px);
+}
+.nk-home-chip.nk-skeleton {
+	width: 110px;
+}
+.nk-home-hero.nk-skeleton {
+	border-radius: var(--nk-lib-radius, 10px);
+	cursor: default;
+}
+.nk-home-reorder.nk-skeleton {
+	border-radius: 14px;
+}
+
+/* Recent games, no wide art (Library Home.js: noArt): the portrait cover whole in the middle, blurred behind */
+.nk-recent-noart {
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	overflow: hidden;
+	pointer-events: none; /* Steam's card under it: click, menu, drag */
+}
+.nk-recent-noart-back {
+	position: absolute;
+	inset: -20px;
+	width: calc(100% + 40px);
+	height: calc(100% + 40px);
+	object-fit: cover;
+	filter: blur(16px) brightness(.6);
+}
+.nk-recent-noart-cover {
+	position: relative;
+	display: block;
+	height: 100%;
+	margin: 0 auto;
+	aspect-ratio: 2 / 3;
+	object-fit: cover;
+	transition: transform .2s ease-out;
+}
+.BoxCarousel .RecentGame .otbD9L-pqbo-:hover .nk-recent-noart-cover {
+	transform: scale(1.04);
+}
+
+/* Family Sharing copies badge (Variant B): solid Secondary Background pill, always pinned bottom-right */
+.LibraryItemIcons {
+	position: static !important;
+}
+.LibraryItemIcons .NumberOfCopies {
+	position: absolute !important;
+	top: auto !important;
+	left: auto !important;
+	right: 8px !important;
+	bottom: 8px !important;
+	display: inline-flex !important;
+	align-items: center !important;
+	justify-content: center !important;
+	gap: 4px !important;
+	width: auto !important;
+	min-width: 22px !important;
+	height: 22px !important;
+	padding: 0 7px 0 6px !important;
+	margin: 0 !important;
+	box-sizing: border-box !important;
+	border: none !important;
+	border-radius: var(--button-radius) !important;
+	background: var(--secondary-background) !important;
+	box-shadow: none !important;
+	color: var(--text-bright-color) !important;
+	font-size: 11.5px !important;
+	font-weight: 700 !important;
+	line-height: 1 !important;
+}
+.LibraryItemIcons .NumberOfCopies::before {
+	content: "";
+	flex: none;
+	width: 12px;
+	height: 12px;
+	background: var(--text-muted-color);
+	-webkit-mask: url("../../../Patches/Icons/Steam Export/Big Picture/Friends.svg") center / contain no-repeat;
+	mask: url("../../../Patches/Icons/Steam Export/Big Picture/Friends.svg") center / contain no-repeat;
+}
+
+/* In-game friends on Library Home covers (Variant B): stacked overlapping avatars, pinned bottom-left inside .LibraryItemBox */
+/* Moved inside .LibraryItemBox by Library Home.js so it tilts & lifts in 3D with the cover, matching .NumberOfCopies */
+:is(.Draggable, .LibraryItemBox) > .FriendsBar.IconsView {
+	position: absolute !important;
+	top: auto !important;
+	right: auto !important;
+	bottom: 8px !important;
+	left: 8px !important;
+	z-index: 4 !important;
+	display: flex !important;
+	align-items: center !important;
+	gap: 0 !important;
+	width: fit-content !important;
+	height: 22px !important;
+	padding: 2px !important;
+	box-sizing: border-box !important;
+	border: none !important;
+	border-radius: var(--button-radius) !important;
+	background: var(--secondary-background) !important;
+	box-shadow: none !important;
+	opacity: 1 !important;
+	visibility: visible !important;
+}
+:is(.Draggable, .LibraryItemBox) > .FriendsBar.IconsView > * {
+	position: relative !important;
+	flex: none !important;
+	margin: 0 !important;
+	padding: 0 !important;
+}
+:is(.Draggable, .LibraryItemBox) > .FriendsBar.IconsView > * + * {
+	margin-left: -5px !important;
+}
+:is(.Draggable, .LibraryItemBox) > .FriendsBar.IconsView .avatarHolder {
+	width: 18px !important;
+	height: 18px !important;
+	border-radius: var(--avatar-radius, 4px) !important;
+}
+:is(.Draggable, .LibraryItemBox) > .FriendsBar.IconsView > * + * .avatarHolder {
+	box-shadow: 0 0 0 1.5px var(--secondary-background) !important;
+}
+:is(.Draggable, .LibraryItemBox) > .FriendsBar.IconsView .avatarHolder .avatar {
+	width: 100% !important;
+	height: 100% !important;
+	border-radius: var(--avatar-radius, 4px) !important;
+}
+
+/* Remove Steam's 1px grey top border on library game covers */
+.LibraryItemBox {
+	border-top: none !important;
+}

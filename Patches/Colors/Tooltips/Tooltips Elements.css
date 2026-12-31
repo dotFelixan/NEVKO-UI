@@ -16,3 +16,18 @@
 	background-color: var(--tooltip-background) !important;
 	color: var(--tooltip-text) !important;
 }
+
+/* Tooltips and mini profiles blinked when appearing: Steam switches their outer layer between block and flex while it places */
+/* them, and for a frame nothing inside is drawn. The place doesn't depend on it */
+._2_lmTz0tA4NOSle5WaO1PZ {
+	display: block !important;
+}
+
+/* Going quickly from one mini profile to another: the old one faded out where it was, and the new one began to appear there */
+/* too, Steam moves it up to 75ms later. Old one: gone at once. New one: its fade in waits till it is in place */
+._3vg1vYU7iTWqONciv9cuJN.miniProfileHover:not(._1Ye_0niF2UqB8uQTbm8B6B) {
+	transition: none !important;
+}
+._3vg1vYU7iTWqONciv9cuJN.miniProfileHover._1Ye_0niF2UqB8uQTbm8B6B {
+	transition-delay: .08s;
+}

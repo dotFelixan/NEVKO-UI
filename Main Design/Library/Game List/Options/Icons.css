@@ -1,0 +1,4 @@
+/* Game list: grid of icons */
+:root {
+	--nk-gamelist: icons;
+}

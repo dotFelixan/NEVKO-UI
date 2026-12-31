@@ -22,6 +22,25 @@
     "._2EQ7ghgqIdjKv9jsQC0Zq9",  // downloads
     "#nk-custom-btn",            // Steam Modes
     ".title-area-icon",          // window buttons
+    // Library
+    "._1J21tLst5SEhBPkVRT53UV > div", // scroll to top
+    ".nk-lib-tab",               // right panel tabs (News / Friends)
+    ".nk-lib-toggle",            // right panel collapse/expand
+    ".nk-lib-rail-news",         // right rail news
+    ".nk-lib-rail-av",           // right rail friend avatars
+    ".nk-lib-rail-more",         // right rail +N
+    ".nk-lib-chat",              // right panel friends chat button
+    ".nk-lib-pane .HeaderPageControls .SettingsButton", // News settings button
+    ".nk-lib-friends-bar button", // Friends tab filter buttons
+    ".nk-home-chip",             // Library Home filter chips
+    ".nk-home-stat",             // Library Home stat cards
+    ".nk-gl-game",               // Game list items (Classic / Plaques / Covers)
+    ".nk-gl-header",             // Game list category headers
+    "._3AhYljPF4e4E8LaBt-FoY0",  // Game list Home button
+    "._2CEKFex6JMsAse2lqMMjUp",  // Game list Collections button
+    ".nk-gp-abtn",               // Game page action buttons
+    ".nk-gp-fall-btn",           // Game page fallback buttons
+    ".nk-gp-cbtn",               // Game page compact buttons
     // Friends
     "#nk-nodrag-hole :is(.friendRequestButton, .addFriendButton)",
     ".chatWindow .inviteAnotherFriendButton, #nk-chat-call:not(.Disabled), #nk-chat-more", // chat: invite a friend, call, menu
@@ -32,6 +51,7 @@
     ".Picker .StickerButton",    // emoticon menu: stickers
     "#nk-emoji-pane .nk-emoji",  // emoticon menu: emoji
     "#nk-gif-pane :is(.nk-gif-sections > button, .nk-gif-upload, .nk-gif-key-save, .nk-gif)", // GIF tab: sections, buttons, GIFs
+    ".nk-gif-tab",               // GIF tab button
     ".currentUserContainer .AvatarAndUser", // nickname plate
     ".socialTabContainer > .friendTab:not(#recent-chats-tab-host, #nk-chats-tab) > .tabLabel", // Friends tab
     ".socialTabContainer > :is(#recent-chats-tab-host, #nk-chats-tab)", // Chats tab (plugin / placeholder)
@@ -40,6 +60,10 @@
     ".FriendsListChatSection .ChatRoomListGroupItem_header", // Chats: a group chat
     ".nk-friend-button",         // friend row: chat / join
     // Chat
+    ".nk-tab-nav",               // chat tab scroll arrows
+    "#nk-chat-tabs",             // chat tabs list button (NOT .nk-tabs-button, which is a state class on <html>!)
+    ".nk-tabs-item",             // chat tabs item
+    ".nk-tabs-close",            // chat tabs close button
     ".chatEntry .chatSubmitButton:not(.disabled)", // attach, send, emoticons
     ".chatWindow .msg > .Addons > *",              // message buttons: reply, reaction, more
     ".chatWindow .MessageReaction",                // reaction under a message
@@ -49,9 +73,18 @@
     ".nk-bg-button, .nk-bg-tile, .nk-bg-fit",      // chat background window
     ".nk-qa-nav",                // Quick Access arrows
     QUICK_TILE,                  // Quick Access tiles (+ name)
-    // Settings
+    // Settings (preview header buttons stay handled by Theme Settings.js)
     ".nevko-boosty-btn",
     ".nk-reset",
+    ".nk-set-nav-btn",           // Settings sidebar category buttons
+    ".nk-set-seg > button",      // Settings segmented option buttons
+    ".nk-wb-btn",                // Window Buttons editor toggles
+    ".nk-pl-opt",                // Game List Style cards
+    ".nk-cw-opt",                // Chat Window Title cards
+    ".nk-pm-opt",                // Context Menu cards
+    ".nk-set-dd-accent",         // Settings accent dropdown button
+    ".DialogButton:not(:disabled)",
+    ".DialogDropDown:not(.nk-set-dd-hidden)",
     // Context Menu
     MENU_ITEM,                   // context menu items
     ".ContextMenuAction:not(.disabled)", // menu action button (Install)
@@ -252,7 +285,7 @@
   function press(event) {
     if (event.button !== 0 || reduceMotion.matches) return
     const button = event.target instanceof Element && event.target.closest(BUTTONS)
-    if (!button || button.matches(":disabled")) return
+    if (!button || button === document.documentElement || button === document.body || button.matches(":disabled")) return
 
     release()
     const list = targets(button).map(target => (target.cleanup ? target : { ...target, cleanup: centerOrigin(target.element) }))

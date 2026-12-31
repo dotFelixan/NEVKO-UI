@@ -365,15 +365,15 @@
 /* Arrows of the icon pack */
 .quickAccessFriends .nk-qa-nav::before {
 	content: "";
-	width: 16px;
-	height: 16px;
+	width: 14px;
+	height: 14px;
 	background: currentColor;
-	-webkit-mask: url("../../../../Patches/Icons/Gamescope/arrow-left.svg") center / contain no-repeat;
-	mask: url("../../../../Patches/Icons/Gamescope/arrow-left.svg") center / contain no-repeat;
+	transform: rotate(90deg);
+	-webkit-mask: url("../../../../Patches/Icons/Steam Export/Big Picture/Chevron.svg") center / contain no-repeat;
+	mask: url("../../../../Patches/Icons/Steam Export/Big Picture/Chevron.svg") center / contain no-repeat;
 }
 .quickAccessFriends .nk-qa-nav-next::before {
-	-webkit-mask-image: url("../../../../Patches/Icons/Gamescope/arrow-right.svg");
-	mask-image: url("../../../../Patches/Icons/Gamescope/arrow-right.svg");
+	transform: rotate(-90deg);
 }
 
 /* Hover */
@@ -580,7 +580,7 @@ body.in_global_drag .quickAccessFriends.emptyQuickAccess.hintDismissed > :is(.nk
 	margin: 0 !important;
 
 	border: none !important;
-	border-radius: calc(var(--button-radius, 6px) + 4px) !important;
+	border-radius: var(--card-radius, 10px) !important;
 	transform: none !important;
 	transition: opacity .15s, background-color .15s !important;
 }

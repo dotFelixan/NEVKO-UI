@@ -1,0 +1,14 @@
+/* Scrollbars: Default - restores visible scrollbars across Steam */
+
+::-webkit-scrollbar {
+	width: 10px !important;
+	height: 10px !important;
+	display: block !important;
+}
+::-webkit-scrollbar-track {
+	background: transparent !important;
+}
+::-webkit-scrollbar-thumb {
+	background: var(--button-hover-background) !important;
+	border-radius: 999px !important;
+}

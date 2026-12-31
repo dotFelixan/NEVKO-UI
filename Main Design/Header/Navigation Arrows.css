@@ -1,0 +1,35 @@
+/* Navigation Arrows: back first, before every nav button (whatever their order), forward after the last one */
+._2D64jIEK7wpUR_NlObDW76 ._25lBLzuVeYAUG279up4xP8,
+._2D64jIEK7wpUR_NlObDW76 ._25lBLzuVeYAUG279up4xP8:first-child,
+._2D64jIEK7wpUR_NlObDW76 ._25lBLzuVeYAUG279up4xP8._2cO0HdvLEGAdhosLekWsmo {
+	display: block !important;
+	flex: none;
+	align-self: auto;
+	width: 32px !important;
+	height: 32px !important;
+	margin: 0 0 14px !important; /* as the buttons: 14px under them, the row has its own gap */
+	padding: 9px !important;
+	box-sizing: border-box;
+	border-radius: var(--button-radius);
+	background: var(--button-background);
+	color: var(--text-muted-color);
+	fill: currentColor;
+	cursor: pointer;
+	transition: background-color .15s ease-out, color .15s ease-out;
+}
+._2D64jIEK7wpUR_NlObDW76 ._25lBLzuVeYAUG279up4xP8:first-of-type {
+	order: -1;
+}
+._2D64jIEK7wpUR_NlObDW76 ._25lBLzuVeYAUG279up4xP8:nth-of-type(2) {
+	order: 99;
+}
+._2D64jIEK7wpUR_NlObDW76 ._25lBLzuVeYAUG279up4xP8:not(._2cO0HdvLEGAdhosLekWsmo):hover {
+	background: var(--button-hover-background);
+	color: var(--text-bright-color);
+}
+/* Nowhere to go */
+._2D64jIEK7wpUR_NlObDW76 ._25lBLzuVeYAUG279up4xP8._2cO0HdvLEGAdhosLekWsmo {
+	background: var(--button-background-disabled);
+	opacity: .5;
+	cursor: default;
+}

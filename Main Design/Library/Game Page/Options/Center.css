@@ -1,0 +1,88 @@
+/* Game page layout: Center - play in the middle of the banner, the links under it, the stats at the top right of the */
+/* banner, the buttons at the right of the links */
+
+:root {
+	--nk-gp-pull: 136px; /* play and links, 8px above the page's panel (it goes 10px over the banner) */
+}
+
+/* Play in the middle */
+._3Yf8b2v5oOD8Wqsxu04ar._1U7LKpx70kEsz3jJwAFOi- ._9EHg918wH6CQCQlD5PWOO {
+	position: relative; /* the stats and the buttons are placed from this row */
+	justify-content: center;
+}
+/* Stats: at the top right of the banner, 18px from right edge (flips to left via Mirrored.css) */
+._3Yf8b2v5oOD8Wqsxu04ar._1U7LKpx70kEsz3jJwAFOi- ._1YbtIWcfkQJOysLXQbwzRf {
+	position: absolute;
+	top: calc(-2px - var(--nk-gp-banner, 320px) + var(--nk-gp-pull)); /* 8px from the banner's top (the row starts 10px down) */
+	left: var(--nk-gp-c-stats-left, auto);
+	right: var(--nk-gp-c-stats-right, -2px); /* 18px from the banner's edge (the row has 20px inside), matching Settings button */
+	width: auto !important;
+}
+/* Buttons: at the right, on the line of the links (flips to left via Mirrored.css) */
+._3Yf8b2v5oOD8Wqsxu04ar._1U7LKpx70kEsz3jJwAFOi- ._1EAxK56o5a9Nieu5HYkJ4k {
+	position: absolute;
+	left: var(--nk-gp-c-rc-left, auto);
+	right: var(--nk-gp-c-rc-right, -2px); /* 18px from the banner's edge (margin & trailing margin reset below) */
+	top: calc(100% + 18px); /* in the middle of the links' plaque (56px) */
+	margin: 0 !important;
+	z-index: 3;
+}
+/* Links: as wide as they are, in the middle */
+._2r4TK4BAuU-J4FuF_O7v_5._3-V8vjmrwuJM6Ws3tsjFJj > ._31ptFGGMZrSQc5BCX1e5lm { /* stronger than Game Page.css, whatever loads first */
+	width: fit-content; /* as wide as its links (icons only in a narrow window: a short plaque) */
+	max-width: calc(100% - 300px); /* clear of the buttons on the right (116px + 8px from the edge) on both sides */
+	min-width: min(344px, calc(100% - 16px)); /* never narrower than its 7 icons (44px + 4px gaps + 6px inside) */
+}
+/* A very narrow banner (the links' plaque in the middle would go under the buttons): the plaque at the left edge */
+@container (max-width: 640px) {
+	._2r4TK4BAuU-J4FuF_O7v_5._3-V8vjmrwuJM6Ws3tsjFJj > ._31ptFGGMZrSQc5BCX1e5lm {
+		margin: 0 auto 0 8px !important;
+	}
+}
+/* The links clear of the copy button too (40px more on both sides) */
+._2OOzYVWIHaKXm6_7sscT9i[data-nk-copy] ._2r4TK4BAuU-J4FuF_O7v_5._3-V8vjmrwuJM6Ws3tsjFJj > ._31ptFGGMZrSQc5BCX1e5lm {
+	max-width: calc(100% - 380px);
+}
+/* Current Vite Steam classes for Center layout (moved out of Game Page.css so Bar layout is never overridden) */
+.Ts7QPz3pNsA- .Aq5NYlWgszU-.InPage .PlayBar .InnerContainer {
+	background: transparent !important;
+}
+.Aq5NYlWgszU-.xs-pwV5Sklo- .NSmu54j2n44- {
+	position: relative !important;
+	justify-content: center !important;
+}
+.Aq5NYlWgszU-.xs-pwV5Sklo- .r-2mVh4ikSM- {
+	position: absolute !important;
+	top: calc(-2px - var(--nk-gp-banner, 320px) + var(--nk-gp-pull)) !important;
+	left: var(--nk-gp-c-stats-left, auto) !important;
+	right: var(--nk-gp-c-stats-right, -2px) !important; /* 18px from banner's edge, matching Settings button */
+	width: auto !important;
+}
+.Aq5NYlWgszU-.xs-pwV5Sklo- .adOMewsWMfo- {
+	position: absolute !important;
+	left: var(--nk-gp-c-rc-left, auto) !important;
+	right: var(--nk-gp-c-rc-right, -2px) !important; /* 18px from banner's edge */
+	top: calc(100% + 18px) !important;
+	margin: 0 !important;
+	z-index: 6 !important;
+}
+.Aq5NYlWgszU-.xs-pwV5Sklo- .AppButtonsContainer {
+	display: flex !important;
+	flex-direction: var(--nk-gp-rc-dir, row) !important;
+	gap: 10px !important;
+}
+.Aq5NYlWgszU-.xs-pwV5Sklo- .AppButtonsContainer > *,
+.Aq5NYlWgszU-.xs-pwV5Sklo- .MenuButtonContainer > .MenuButton {
+	margin: 0 !important;
+}
+/* "Choose copy" button in Center layout: aligned with Favorite/Info/Settings, 10px gap next to Favorite */
+html .Ts7QPz3pNsA- .Aq5NYlWgszU-.InPage .InnerContainer > div:has(> .SharedLibrary) {
+	position: absolute !important;
+	top: 74px !important;
+	left: var(--nk-gp-c-copy-left, auto) !important;
+	right: var(--nk-gp-c-copy-right, 144px) !important;
+	z-index: 6 !important;
+}
+.Ts7QPz3pNsA- .Glassy.Container:has(.SharedLibrary) .LinksSection > .RightColumnSection {
+	max-width: calc(100% - 380px) !important;
+}

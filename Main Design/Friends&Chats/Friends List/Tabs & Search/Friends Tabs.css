@@ -277,7 +277,7 @@ html:has(#recent-chats-tab-host):not([data-recent-chats-open]) .FriendsListChatS
 }
 /* The plaque color of the Chats tab already: opened, the plaques faded into it (the hover transition) */
 html:has(#recent-chats-tab-host):not([data-recent-chats-open]) .FriendsListChatSection .ChatRoomListGroupItem_header {
-	background: var(--button-background) !important;
+	background: var(--plaque-background) !important;
 }
 /* Steam keeps the list of the section 0px high there: its plaques were off screen all the same */
 html:has(#recent-chats-tab-host):not([data-recent-chats-open]) .FriendsListChatSection .chatRoomListContainer {
@@ -363,7 +363,7 @@ html[data-recent-chats-open] .rcp-panel > .rcp-list::before {
 	flex: 0 0 auto;
 
 	width: 100%;
-	height: 28px;
+	height: 32px;
 	margin: 0;
 	padding: 0 15px;
 	box-sizing: border-box;
@@ -393,8 +393,8 @@ html[data-recent-chats-open] .FriendsListChatSection .groupChatSectionTitle {
 	padding: 0;
 	color: inherit;
 	font: inherit;
-	height: 28px;
-	line-height: 28px;
+	height: 32px;
+	line-height: 32px;
 	text-transform: none;
 	letter-spacing: 0;
 	cursor: default;
@@ -492,7 +492,7 @@ html[data-recent-chats-open] .FriendsListChatSection .ChatRoomListGroupItem_head
 
 	border: none !important;
 	border-radius: var(--button-radius);
-	background: var(--button-background) !important;
+	background: var(--plaque-background) !important;
 	box-shadow: none !important;
 
 	cursor: pointer;
@@ -908,4 +908,34 @@ html[data-recent-chats-open] .FriendsListChatSection .ChatRoomListGroupItem_head
 /* Link */
 .ChatRoomList_Empty a {
 	color: var(--text-bright-color) !important;
+}
+
+/* Chats tab: recent chats and group chats each on a card of Secondary Background, as the friends list */
+html[data-recent-chats-open] .rcp-panel > .rcp-list,
+html[data-recent-chats-open] .FriendsListChatSection {
+	margin: 0 15px 8px !important;
+	width: auto !important; /* Steam: 100%, the card would stand out of the window */
+	padding: 0 !important;
+	box-sizing: border-box;
+	border-radius: var(--card-radius, 10px);
+	background: var(--secondary-background) !important;
+}
+html[data-recent-chats-open] .FriendsListChatSection .chatSectionTitle,
+html[data-recent-chats-open] .rcp-panel > .rcp-list::before {
+	height: 32px !important;
+	padding: 0 8px !important;
+}
+html[data-recent-chats-open] .FriendsListChatSection .groupChatSectionTitle {
+	height: 32px !important;
+	line-height: 32px !important;
+}
+html[data-recent-chats-open] .rcp-panel > .rcp-list > .rcp-list-content {
+	padding-bottom: 4px !important;
+}
+html[data-recent-chats-open] .FriendsListChatSection:not(.Collapsed) .chatRoomListContainer {
+	padding-bottom: 4px !important;
+}
+.rcp-list .rcp-row,
+html[data-recent-chats-open] .FriendsListChatSection .ChatRoomListGroupItem_header {
+	margin: 0 8px 4px !important; /* 4px between rows, as the game list of the library */
 }

@@ -8,7 +8,7 @@
 // The chats live in Steam's shared window, not in this one: the part that changes them (the engine) is made there,
 // from its source, and lives as long as Steam - not as long as this window. This window only marks the bubbles
 
-;(() => {
+;(start => window.NEVKO_TEXT ? start() : addEventListener("nevko-text", start, { once: true }))(() => { // texts: Patches/Translations/Translations.js
   "use strict"
 
   // Engine: runs in the shared window (created there with that window's Function, so nothing of it belongs here)
@@ -50,13 +50,15 @@
     let disk = null
     async function diskAccess() {
       if (disk) return disk
+      // Steam Vite build removed webpackChunksteamui and SteamClient.System has no direct WriteFile API
+      if (!win.webpackChunksteamui) return null
       const config = await win.Millennium.callServerMethod("core", "Core_GetStartConfig")
       const themes = String((typeof config === "string" ? JSON.parse(config) : config).themesPath || "").split("\\").join("/")
       let load = null
       win.webpackChunksteamui.push([[Symbol("nevko")], {}, require => { load = require }])
       const id = Object.keys(load.m).find(key => String(load.m[key]).includes("SystemManager.WriteFile#1"))
       const service = id && Object.values(load(id)).find(value => typeof value?.WriteFile === "function")
-      if (!themes || !service) throw new Error("no file writing")
+      if (!themes || !service) return null
       disk = async (path, text) => {
         const result = await service.WriteFile({ path: `${themes}/${themeName}/${path}`, data: new win.TextEncoder().encode(text) })
         if (!result.BSuccess()) throw new Error(`"${path}" is not written`)
@@ -307,7 +309,7 @@
 
   // This Window: the bubbles of the kept messages are marked (look: Message Archive.css)
 
-  const host = [window.opener, window].find(win => { try { return !!win?.g_FriendsUIApp } catch { return false } })
+  const host = [(window.NEVKO_SHARED || window.opener || window), window].find(win => { try { return !!win?.g_FriendsUIApp } catch { return false } })
   if (!host) return
   let archive = null
   try {
@@ -326,7 +328,7 @@
 
   // Steam's own word for a deleted message; ours for an expired one
   function steamText(token, fallback) {
-    for (const win of [window, window.opener]) {
+    for (const win of [window, (window.NEVKO_SHARED || window.opener || window)]) {
       try {
         const text = win?.LocalizationManager?.LocalizeString(`#${token}`)
         if (text) return text
@@ -334,37 +336,7 @@
     }
     return fallback
   }
-  const EXPIRED = {
-    en: "Expired on Steam's servers, only you can see it",
-    ru: "Истекло на серверах Steam, видно только вам",
-    uk: "Минуло на серверах Steam, бачите лише ви",
-    bg: "Изтекло на сървърите на Steam, виждате го само вие",
-    de: "Auf den Steam-Servern abgelaufen, nur du siehst es",
-    fr: "Expiré sur les serveurs de Steam, vous seul le voyez",
-    es: "Caducado en los servidores de Steam, solo tú lo ves",
-    pt: "Expirou nos servidores do Steam, só tu o vês",
-    "pt-br": "Expirou nos servidores do Steam, só você vê",
-    it: "Scaduto sui server di Steam, lo vedi solo tu",
-    nl: "Verlopen op de servers van Steam, alleen jij ziet het",
-    pl: "Wygasło na serwerach Steam, widzisz to tylko ty",
-    cs: "Vypršelo na serverech Steamu, vidíte jen vy",
-    hu: "Lejárt a Steam szerverein, csak te látod",
-    ro: "Expirat pe serverele Steam, doar tu îl vezi",
-    el: "Έληξε στους διακομιστές του Steam, το βλέπετε μόνο εσείς",
-    da: "Udløbet på Steams servere, kun du kan se det",
-    sv: "Utgånget på Steams servrar, bara du ser det",
-    no: "Utløpt på Steams servere, bare du ser det",
-    fi: "Vanhentunut Steamin palvelimilla, vain sinä näet sen",
-    tr: "Steam sunucularında süresi doldu, yalnızca sen görüyorsun",
-    ar: "انتهت صلاحيتها على خوادم Steam، تراها أنت فقط",
-    ja: "Steam のサーバーで期限切れ、あなただけに表示",
-    ko: "Steam 서버에서 만료됨, 나만 볼 수 있음",
-    "zh-cn": "已在 Steam 服务器上过期，仅你可见",
-    "zh-tw": "已在 Steam 伺服器上過期，僅你可見",
-    th: "หมดอายุบนเซิร์ฟเวอร์ Steam แล้ว เห็นได้เฉพาะคุณ",
-    vi: "Đã hết hạn trên máy chủ Steam, chỉ bạn thấy",
-    id: "Kedaluwarsa di server Steam, hanya kamu yang melihatnya",
-  }
+  const EXPIRED = NEVKO_TEXT.archiveExpired
   function expiredText() {
     const lang = (document.documentElement.lang || "en").toLowerCase()
     const zh = lang.startsWith("zh") && (/tw|hk|hant/.test(lang) ? "zh-tw" : "zh-cn")
@@ -424,4 +396,4 @@
   document.readyState === "loading"
     ? document.addEventListener("DOMContentLoaded", init, { once: true })
     : init()
-})()
+})

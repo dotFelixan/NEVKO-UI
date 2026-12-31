@@ -128,51 +128,51 @@
 	position: absolute;
 	top: auto;
 	right: auto;
-	bottom: calc(100% - 45px);
+	bottom: calc(50% - 16px);
 	left: auto;
-	inset-inline-end: calc(100% - 45px);
+	inset-inline-end: calc(100% - 44px);
 	z-index: 3;
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	width: auto; /* the patch is the icon and 2px around it */
+	width: auto; /* tight patch around the icon */
 	height: auto;
 	margin: 0;
-	padding: 2px;
+	padding: 1px;
 
-	border-radius: 5px;
+	border-radius: 4px;
 	background: var(--main-background);
-	box-shadow: inset 0 0 0 20px transparent, inset 0 0 0 20px var(--button-background); /* layers of the row's color */
+	box-shadow: inset 0 0 0 20px transparent, inset 0 0 0 20px var(--plaque-background); /* layers of the row's color */
 
 	transition: box-shadow .15s ease-out;
 }
 .friendlistListContainer:not(.rcp-list) .friend .PersonaStatusIcon svg {
-	width: 14px;
-	height: 14px;
+	width: 12px;
+	height: 12px;
 	margin: 0;
 }
-/* The phone takes under half of its picture: drawn bigger, and the patch is cut to the phone itself (7x12px) */
+/* The phone takes under half of its picture: drawn bigger, and the patch is cut tightly to the phone */
 .friendlistListContainer:not(.rcp-list) .friend .PersonaStatusIcon.MobilePhoneIcon {
-	bottom: calc(100% - 45px);
-	inset-inline-end: calc(100% - 46px);
-	width: 15px; /* 2px around the phone: the status dot under it is covered */
-	height: 20px;
+	bottom: calc(50% - 17px);
+	inset-inline-end: calc(100% - 45px);
+	width: 13px;
+	height: 17px;
 	padding: 0;
-	border-radius: 6px;
+	border-radius: 4px;
 }
 .friendlistListContainer:not(.rcp-list) .friendGroup.gameGroup:not(.OtherGamesGroup) .friend .PersonaStatusIcon.MobilePhoneIcon {
-	bottom: calc(100% - 43px);
-	inset-inline-end: calc(100% - 44px);
+	bottom: calc(50% - 17px);
+	inset-inline-end: calc(100% - 43px);
 }
 .friendlistListContainer:not(.rcp-list) .friend .PersonaStatusIcon.MobilePhoneIcon svg {
 	flex: none;
-	width: 17px;
-	height: 17px;
+	width: 15px;
+	height: 15px;
 }
 /* Game card: its rows are 2px tighter */
 .friendlistListContainer:not(.rcp-list) .friendGroup.gameGroup:not(.OtherGamesGroup) .friend .PersonaStatusIcon {
-	bottom: calc(100% - 43px);
-	inset-inline-end: calc(100% - 43px);
+	bottom: calc(50% - 16px);
+	inset-inline-end: calc(100% - 42px);
 }
 
 /* Party in one row (several avatars side by side): the dots stand at the left corner, where the next avatar */
@@ -202,8 +202,8 @@
 }
 /* Game card: the row lies on the card's plaque */
 .friendlistListContainer:not(.rcp-list) .friendGroup.gameGroup:not(.OtherGamesGroup) .friend:hover .avatarHolder > .avatarStatus {
-	box-shadow: 0 0 0 2px var(--nk-row-tint), 0 0 0 2px var(--button-background), 0 0 0 2px var(--main-background);
+	box-shadow: 0 0 0 2px var(--nk-row-tint), 0 0 0 2px var(--plaque-background), 0 0 0 2px var(--main-background);
 }
 .friendlistListContainer:not(.rcp-list) .friendGroup.gameGroup:not(.OtherGamesGroup) .friend:hover .PersonaStatusIcon {
-	box-shadow: inset 0 0 0 20px var(--nk-row-tint), inset 0 0 0 20px var(--button-background);
+	box-shadow: inset 0 0 0 20px var(--nk-row-tint), inset 0 0 0 20px var(--plaque-background);
 }

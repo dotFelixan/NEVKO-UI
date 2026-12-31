@@ -1,0 +1,140 @@
+/* Game page layout: Bar - play, the stats and the buttons on one plaque at the bottom of the banner, the links */
+/* under it, both see-through Secondary Background */
+
+:root {
+	--nk-gp-pull: 152px; /* bar and links, 8px above the page's panel (it goes 10px over the banner) */
+}
+
+/* The bar: a plaque 18px from the sides (matching Settings button edge margin), symmetric 8px padding inside */
+html .Ts7QPz3pNsA- .Aq5NYlWgszU-.InPage .PlayBar .InnerContainer,
+._3Yf8b2v5oOD8Wqsxu04ar._1U7LKpx70kEsz3jJwAFOi- ._3Y87YQY56ZCOqhgcZFaDc5 {
+	position: relative !important;
+	margin: 0 18px 8px !important;
+	padding: 8px !important;
+	border-radius: var(--card-radius, 10px);
+	background: rgb(from var(--secondary-background) r g b / .85) !important;
+}
+.Aq5NYlWgszU-.xs-pwV5Sklo- .NSmu54j2n44- {
+	flex-direction: var(--nk-gp-bar-dir, row) !important;
+}
+.Ts7QPz3pNsA- .Aq5NYlWgszU-.InPage .ActionSection {
+	margin: var(--nk-gp-bar-act-mar, 0 10px 0 0) !important;
+}
+.Ts7QPz3pNsA- .Aq5NYlWgszU-.InPage .PlayButtonContainer {
+	flex-direction: var(--nk-gp-play-dir, row) !important;
+}
+.Ts7QPz3pNsA- .Aq5NYlWgszU-.InPage .PlayButtonContainer:has(.StreamingSelector) .PlayButton {
+	border-radius: var(--nk-gp-bar-play-br-s, var(--button-radius, 6px) 0 0 var(--button-radius, 6px)) !important;
+}
+.Ts7QPz3pNsA- .Aq5NYlWgszU-.InPage .StreamingSelector {
+	display: flex !important;
+	align-items: center !important;
+	justify-content: center !important;
+	margin: var(--nk-gp-bar-stream-mar, 0 0 0 3px) !important;
+	border-radius: var(--nk-gp-bar-stream-br, 0 var(--button-radius, 6px) var(--button-radius, 6px) 0) !important;
+}
+.Ts7QPz3pNsA- .Aq5NYlWgszU-.InPage .StreamingSelector svg {
+	width: 14px !important;
+	height: 14px !important;
+	flex: none !important;
+	margin: 0 !important;
+}
+.Aq5NYlWgszU-.xs-pwV5Sklo- .adOMewsWMfo- {
+	margin: var(--nk-gp-bar-rc-mar, 0 0 0 16px) !important;
+}
+/* Remove Steam's trailing margin-right on Settings button inside Bar so left & right edges stay symmetric */
+.Aq5NYlWgszU-.xs-pwV5Sklo- .AppButtonsContainer {
+	display: flex !important;
+	flex-direction: var(--nk-gp-rc-dir, row) !important;
+	gap: 10px !important;
+}
+.Aq5NYlWgszU-.xs-pwV5Sklo- .AppButtonsContainer > *,
+.Aq5NYlWgszU-.xs-pwV5Sklo- .MenuButtonContainer > .MenuButton {
+	margin: 0 !important;
+}
+.Aq5NYlWgszU-.xs-pwV5Sklo- .r-2mVh4ikSM-,
+.Aq5NYlWgszU-.xs-pwV5Sklo- .StatusNameContainer {
+	justify-content: var(--nk-gp-bar-stats-jc, flex-start) !important;
+}
+.Aq5NYlWgszU-.xs-pwV5Sklo- .GameStatsSection {
+	justify-content: var(--nk-gp-bar-gs-jc, flex-start) !important;
+}
+.Ts7QPz3pNsA- .LinksSection .Links {
+	flex-direction: var(--nk-gp-links-dir, row) !important;
+	justify-content: var(--nk-gp-bar-links-jc, flex-start) !important;
+}
+/* The stats are on the bar's plaque already */
+._3Yf8b2v5oOD8Wqsxu04ar._1U7LKpx70kEsz3jJwAFOi- ._1mDAVT4sTzFRwJtlKCw2Ws {
+	background: none;
+}
+._3Yf8b2v5oOD8Wqsxu04ar._1U7LKpx70kEsz3jJwAFOi- ._1YbtIWcfkQJOysLXQbwzRf {
+	flex: 1 !important;
+}
+/* Buttons on the plaque: the plaque's own color, not Secondary Background */
+._3Yf8b2v5oOD8Wqsxu04ar._1U7LKpx70kEsz3jJwAFOi- ._1EAxK56o5a9Nieu5HYkJ4k ._3qDWQGB0rtwM3qpXTb11Q- {
+	background: var(--button-background) !important;
+}
+._3Yf8b2v5oOD8Wqsxu04ar._1U7LKpx70kEsz3jJwAFOi- ._1EAxK56o5a9Nieu5HYkJ4k ._3qDWQGB0rtwM3qpXTb11Q-:hover {
+	background: var(--button-hover-background) !important;
+}
+/* Links: the bar's width (18px from sides) */
+.Ts7QPz3pNsA- .LinksSection > .RightColumnSection,
+._2r4TK4BAuU-J4FuF_O7v_5._3-V8vjmrwuJM6Ws3tsjFJj > ._31ptFGGMZrSQc5BCX1e5lm { /* stronger than Game Page.css, whatever loads first */
+	margin: 0 18px !important;
+}
+/* Game logo: its area of the banner ends above the bar (Steam places the logo in percent of it) */
+.NZMJ6g2iVnFsOOp-lDmIP > .A14yd24JRjhFI-Q1ae6tN {
+	height: calc(var(--nk-gp-banner, 320px) - var(--nk-gp-pull) - 32px) !important;
+}
+/* "Choose copy" button inside Bar: vertically centered next to Favorite/Info/Settings, never outside the plaque */
+html .Ts7QPz3pNsA- .Aq5NYlWgszU-.InPage .InnerContainer > div:has(> .SharedLibrary) {
+	position: absolute !important;
+	top: 15px !important; /* (62 - 32) / 2 */
+	left: var(--nk-gp-bar-copy-left, auto) !important;
+	right: var(--nk-gp-bar-copy-right, 134px) !important; /* 8px pad + 116px buttons + 10px gap */
+	z-index: 6 !important;
+}
+html .Ts7QPz3pNsA- .Aq5NYlWgszU-.InPage .InnerContainer:has(> div > .SharedLibrary) .adOMewsWMfo- {
+	margin: var(--nk-gp-bar-rc-mar-copy, 0 0 0 58px) !important;
+}
+/* The copy button: the plaque's own color too */
+._1U7LKpx70kEsz3jJwAFOi- .z8GYwNt_nbBZrf7OVjs-s > .ChooseButton {
+	background: var(--button-background) !important;
+}
+._1U7LKpx70kEsz3jJwAFOi- .z8GYwNt_nbBZrf7OVjs-s > .ChooseButton:hover {
+	background: var(--button-hover-background) !important;
+}
+/* Collection tags in Bar: single row with a 1px vertical divider (Variant 3), higher specificity than Game Page.css */
+html:not(.nk-gp-scrolled) .Ts7QPz3pNsA- .Aq5NYlWgszU-.InPage.xs-pwV5Sklo- .PlayBar .StatusNameContainer:has(> .nk-gp-tags-row) {
+	flex-direction: var(--nk-gp-bar-tags-dir, row) !important;
+	align-items: center !important;
+	justify-content: var(--nk-gp-bar-stats-jc, flex-start) !important;
+	background: none !important;
+	border-radius: 0 !important;
+	overflow: visible !important;
+	width: auto !important;
+	flex: 0 1 auto !important;
+}
+html:not(.nk-gp-scrolled) .Ts7QPz3pNsA- .Aq5NYlWgszU-.InPage.xs-pwV5Sklo- .PlayBar .StatusNameContainer:has(> .nk-gp-tags-row) > .GameStatsSection {
+	background: transparent !important;
+	flex: 0 1 auto !important;
+}
+html:not(.nk-gp-scrolled) .Ts7QPz3pNsA- .Aq5NYlWgszU-.InPage.xs-pwV5Sklo- .PlayBar .StatusNameContainer > .nk-gp-tags-row {
+	flex: none !important;
+	align-self: stretch !important;
+	padding: var(--nk-gp-bar-tags-pad, 0 12px 0 14px) !important;
+	margin: 0 !important;
+}
+html:not(.nk-gp-scrolled) .Ts7QPz3pNsA- .Aq5NYlWgszU-.InPage.xs-pwV5Sklo- .PlayBar .StatusNameContainer > .nk-gp-tags-row::before {
+	top: 8px !important;
+	bottom: 8px !important;
+	left: var(--nk-gp-bar-tags-div-l, 0) !important;
+	right: var(--nk-gp-bar-tags-div-r, auto) !important;
+	width: 1px !important;
+	height: auto !important;
+}
+
+/* Busy game (update, launching...): on the bar's plaque already, as the stats */
+._3Yf8b2v5oOD8Wqsxu04ar._1U7LKpx70kEsz3jJwAFOi- ._1dg8hJMsAYISbeQUxcCJcv:not(:empty) {
+	background: none;
+}

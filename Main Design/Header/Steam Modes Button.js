@@ -1,6 +1,6 @@
 // Steam Modes button in header (Big Picture, SteamVR)
 
-;(() => {
+;(start => window.NEVKO_TEXT ? start() : addEventListener("nevko-text", start, { once: true }))(() => { // texts: Patches/Translations/Translations.js
   "use strict"
 
   const BUTTON_ID = "nk-custom-btn"
@@ -36,15 +36,7 @@
     return table[lang] ?? table[lang.split("-")[0]] ?? table.en
   }
 
-  const TOOLTIP_TEXT = translate({
-    en: "Steam Modes", ru: "Режимы Steam", uk: "Режими Steam", de: "Steam-Modi",
-    fr: "Modes Steam", pl: "Tryby Steam", es: "Modos de Steam", pt: "Modos Steam",
-    it: "Modalità Steam", nl: "Steam-modi", cs: "Režimy Steam", hu: "Steam módok",
-    ro: "Moduri Steam", el: "Λειτουργίες Steam", fi: "Steam-tilat", sv: "Steam-lägen",
-    no: "Steam-modi", da: "Steam-tilstande", tr: "Steam Modları", ar: "أوضاع Steam",
-    th: "โหมด Steam", vi: "Chế độ Steam", id: "Mode Steam", ko: "Steam 모드",
-    ja: "Steamモード", "zh-cn": "Steam 模式", "zh-tw": "Steam 模式",
-  })
+  const TOOLTIP_TEXT = translate(NEVKO_TEXT.steamModes)
 
 
   // Menu: a real Steam menu (theme style, in the page or above a web page like the other menus)
@@ -56,10 +48,18 @@
   let instance = null
   let openOnMouseDown = false
 
-  // Steam menu manager of this window (SharedJSContext webpack), looked up on first click
+  // Steam menu manager of this window (Steam Vite via MILLENNIUM_API or legacy webpack), looked up on first click
   function getRegistry() {
     if (registry) return registry
-    const shared = window.opener
+    const shared = (window.NEVKO_SHARED || window.opener || window)
+    const api = shared.MILLENNIUM_API || window.MILLENNIUM_API
+    if (typeof api?.findModule === "function") {
+      try {
+        const mod = api.findModule(m => m && typeof m === "object" && Object.values(m).some(v => v && typeof v.GetContextMenuManager === "function"))
+        if (mod) registry = Object.values(mod).find(v => v && typeof v.GetContextMenuManager === "function") || null
+      } catch {}
+    }
+    if (registry) return registry
     let req
     try { shared.webpackChunksteamui.push([[Symbol("nk-modes")], {}, r => { req = r }]) } catch { return null }
     for (const [id, factory] of Object.entries(req?.m || {})) {
@@ -70,12 +70,58 @@
     return registry
   }
 
-  const isMenuOpen = () => !!instance?.visible
+  const isMenuOpen = () => !!instance?.visible || !!document.getElementById("nk-modes-fallback-menu")
+
+  function openFallbackMenu(button) {
+    closeMenu()
+    const menu = document.createElement("div")
+    menu.id = "nk-modes-fallback-menu"
+    // Reuse the theme's exact native context menu classes (styled by Context Menu.css)
+    menu.className = `${MENU_CLASS} visible`
+    menu.style.position = "fixed"
+    menu.style.zIndex = "99999"
+
+    for (const mode of MODES) {
+      const item = document.createElement("div")
+      item.className = ITEM_CLASS
+      item.textContent = mode.label
+      item.addEventListener("click", event => {
+        event.stopPropagation()
+        closeMenu()
+        location.href = mode.url
+      })
+      menu.append(item)
+    }
+
+    document.body.append(menu)
+    const r = button.getBoundingClientRect()
+    const mw = menu.offsetWidth || 150
+    menu.style.left = `${Math.round(Math.max(8, Math.min(r.right - mw, innerWidth - mw - 8)))}px`
+    menu.style.top = `${Math.round(r.bottom + 6)}px`
+    button.classList.add("nk-menu-open")
+
+    const onDocClick = event => {
+      if (event.target?.closest?.("#nk-modes-fallback-menu") || event.target?.closest?.(`#${BUTTON_ID}`)) return
+      closeMenu()
+    }
+    const onKey = event => {
+      if (event.key === "Escape") closeMenu()
+    }
+    menu._nkCleanup = () => {
+      document.removeEventListener("mousedown", onDocClick, true)
+      document.removeEventListener("keydown", onKey, true)
+    }
+    document.addEventListener("mousedown", onDocClick, true)
+    document.addEventListener("keydown", onKey, true)
+  }
 
   function openMenu(button) {
-    const React = window.opener?.SP_REACT
+    const React = (window.NEVKO_SHARED || window.opener || window)?.SP_REACT
     const manager = React && getRegistry()?.GetContextMenuManager(window)
-    if (!manager) return
+    if (!manager) {
+      openFallbackMenu(button)
+      return
+    }
 
     const items = MODES.map(mode => React.createElement("div", {
       key: mode.url,
@@ -97,6 +143,11 @@
 
   function closeMenu() {
     try { instance?.Hide() } catch {}
+    const fb = document.getElementById("nk-modes-fallback-menu")
+    if (fb) {
+      fb._nkCleanup?.()
+      fb.remove()
+    }
     document.getElementById(BUTTON_ID)?.classList.remove("nk-menu-open")
   }
 
@@ -230,4 +281,4 @@
   document.readyState === "loading"
     ? document.addEventListener("DOMContentLoaded", init, { once: true })
     : init()
-})()
+})

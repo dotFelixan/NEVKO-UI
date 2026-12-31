@@ -464,6 +464,16 @@ html[data-nk-menu-open] #nevko-tooltip {
 }
 /* Device icon after the nickname (gamepad of Big Picture, phone...): the gap of the badges (--nk-badge-gap) after the */
 /* name or its badge - nickname plate, member list, voice channel */
+/* Device icons (phone, Steam Deck, VR, Big Picture): Steam nudges each by its own 1-4px, they stood uneven. All in */
+/* the middle of the line, the same gap as the badges */
 .statusAndName > .PersonaStatusIcon {
-	margin-inline-start: var(--nk-badge-gap, 5px);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	align-self: center;
+	flex-shrink: 0;
+	margin: 0 0 0 var(--nk-badge-gap, 5px) !important;
+}
+.statusAndName > .PersonaStatusIcon svg {
+	display: block;
 }

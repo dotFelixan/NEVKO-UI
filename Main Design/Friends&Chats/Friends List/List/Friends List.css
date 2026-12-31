@@ -10,6 +10,9 @@
 }
 
 /* No scrollbar (as in the Chats tab): rows keep the same 15px sides as everything above */
+.friendlistListContainer:not(.rcp-list) {
+	padding-bottom: 8px;
+}
 .friendlistListContainer:not(.rcp-list)::-webkit-scrollbar {
 	width: 0;
 	height: 0;
@@ -93,7 +96,7 @@
 	margin: 0 15px 8px; /* 8px between plaques, as between the Quick Access tiles */
 	padding: 2px 0 4px;
 	border-radius: var(--button-radius);
-	background: var(--button-background);
+	background: var(--plaque-background);
 }
 .friendlistListContainer:not(.rcp-list) .friendGroup.gameGroup:not(.OtherGamesGroup) > .groupName {
 	height: 34px;
@@ -119,7 +122,7 @@
 
 	border: none !important;
 	border-radius: var(--button-radius);
-	background: var(--button-background) !important;
+	background: var(--plaque-background) !important;
 	box-shadow: none !important;
 
 	transition: background-color .15s ease-out;
@@ -171,6 +174,22 @@
 	height: 22px !important;
 	margin: 0 !important;
 	border-radius: 4px;
+}
+.friendlistListContainer:not(.rcp-list) .friend > .FriendInGameIcon .FriendInGameIcon_NA {
+	position: static !important;
+	display: flex !important;
+	align-items: center;
+	justify-content: center;
+	width: 22px !important;
+	height: 22px !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	border-radius: 4px !important;
+	font-size: 9px !important;
+	font-weight: 700 !important;
+	line-height: 1 !important;
+	box-sizing: border-box !important;
+	box-shadow: none !important;
 }
 /* Remove: Steam's shadow under game icons (rows, game card headers, favorites) */
 .FriendInGameIcon,
@@ -364,6 +383,20 @@
 	display: flex;
 	align-items: center;
 }
+.friendlistListContainer .friend .avatarHolder > .nk-fl-avatar-frame {
+	position: absolute;
+	inset: -11%;
+	z-index: 1;
+	width: 122%;
+	height: 122%;
+	pointer-events: none;
+}
+.friendlistListContainer .friend .avatarHolder > .nk-fl-avatar-frame > .avatarFrameImg {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+}
 /* The others' avatars: same structure as Steam's, so the status indicator of the theme works on them */
 .friendlistListContainer:not(.rcp-list) .friend .nk-party-avatars > .avatarHolder {
 	margin-left: -12px !important;
@@ -378,10 +411,10 @@
 }
 /* Game card: the row lies on the card's plaque */
 .friendlistListContainer:not(.rcp-list) .friendGroup.gameGroup:not(.OtherGamesGroup) .friend .nk-party-avatars > .avatarHolder {
-	box-shadow: 0 0 0 2px transparent, 0 0 0 2px var(--button-background), 0 0 0 2px var(--main-background);
+	box-shadow: 0 0 0 2px transparent, 0 0 0 2px var(--plaque-background), 0 0 0 2px var(--main-background);
 }
 .friendlistListContainer:not(.rcp-list) .friendGroup.gameGroup:not(.OtherGamesGroup) .friend:hover .nk-party-avatars > .avatarHolder {
-	box-shadow: 0 0 0 2px var(--nk-row-tint, transparent), 0 0 0 2px var(--button-background), 0 0 0 2px var(--main-background);
+	box-shadow: 0 0 0 2px var(--nk-row-tint, transparent), 0 0 0 2px var(--plaque-background), 0 0 0 2px var(--main-background);
 }
 /* Names of the whole party instead of the first one */
 .friendlistListContainer:not(.rcp-list) .friend[data-nk-party="lead"] .statusAndName > :not(.nk-party-names) {
@@ -552,6 +585,28 @@
 .friendlistListContainer:not(.rcp-list) .friend .playerName > :is(.nevko-badge, .nevko-badge-mini, .nevko-badge-modern) {
 	flex-shrink: 0;
 }
+/* Short row: the name gives way ("..."), the badges, device icons and buttons after it keep their size. The name is */
+/* a copy in a span of ours (Friends List.js); Steam's own text beside it is hidden by its size once the copy is there */
+.friendlistListContainer:not(.rcp-list) .friend .statusAndName > .playerName {
+	flex: 0 1 auto;
+}
+.friendlistListContainer:not(.rcp-list) .friend .statusAndName > :not(.playerName) {
+	flex-shrink: 0;
+}
+.friendlistListContainer:not(.rcp-list) .friend .playerName:has(> .nk-name-text) {
+	font-size: 0 !important;
+}
+.friendlistListContainer:not(.rcp-list) .friend .playerName > :is(.nk-name-text, [class*="playerNickname"]) {
+	font-size: 14px;
+	line-height: 19px;
+}
+.friendlistListContainer:not(.rcp-list) .friend .playerName > .nk-name-text {
+	flex: 0 1 auto;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
 
 /* "More players" of a party ("+3 With 3 more players"): Steam's own line is hidden, its number stands in the row */
 /* of the party as a chip before the buttons (from script), the phrase is its tooltip */
@@ -633,7 +688,7 @@
 	margin: 0 15px 8px;
 	padding: 0 0 8px;
 	border-radius: var(--button-radius);
-	background: var(--button-background);
+	background: var(--plaque-background);
 }
 .friendlistListContainer:not(.rcp-list) .friendInviteContainer > .friend {
 	flex: 0 0 100%;
@@ -757,8 +812,9 @@
 	padding: 0;
 
 	background-color: var(--text-muted-color);
-	-webkit-mask: url("../../../../Patches/Icons/Gamescope/arrow-left.svg") center / 20px no-repeat;
-	mask: url("../../../../Patches/Icons/Gamescope/arrow-left.svg") center / 20px no-repeat;
+	transform: rotate(90deg);
+	-webkit-mask: url("../../../../Patches/Icons/Steam Export/Big Picture/Chevron.svg") center / 14px no-repeat;
+	mask: url("../../../../Patches/Icons/Steam Export/Big Picture/Chevron.svg") center / 14px no-repeat;
 	cursor: pointer;
 	transition: background-color .1s ease-in-out;
 }
@@ -810,7 +866,30 @@ html.nk-accepting-invite .friendlistListContainer:not(.rcp-list) .confirmInvites
 	margin: 0 !important;
 
 	border: none !important;
-	border-radius: calc(var(--button-radius, 6px) + 4px) !important;
+	border-radius: var(--card-radius, 10px) !important;
 	transform: none !important;
 	transition: opacity .15s !important;
+}
+
+/* List card: the list on Secondary Background with rounded corners, as the lists of the library. */
+/* The card keeps the 15px of the window sides, the rows inside it 8px */
+.friendlistListContainer:not(.rcp-list) {
+	margin: 0 15px 8px !important;
+	width: auto !important;
+	padding-top: 4px;
+	box-sizing: border-box;
+	border-radius: var(--card-radius, 10px);
+	background: var(--secondary-background) !important;
+}
+.friendlistListContainer:not(.rcp-list) :is(.groupName, .groupHeaderContainer) {
+	padding: 0 8px !important;
+}
+.friendlistListContainer:not(.rcp-list) :is(.friendGroup.gameGroup:not(.OtherGamesGroup), .friendInviteContainer, .confirmInviteRequestContainer) {
+	margin: 0 8px 8px !important;
+}
+.friendlistListContainer:not(.rcp-list) .friend {
+	margin: 0 8px 4px !important; /* 4px between rows, as the game list of the library */
+}
+.friendlistListContainer:not(.rcp-list) .friendGroup.gameGroup:not(.OtherGamesGroup) .friend {
+	margin: 0 4px !important;
 }

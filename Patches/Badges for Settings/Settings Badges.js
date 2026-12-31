@@ -8,30 +8,40 @@
   const BETA = { label: "Beta", color: "var(--badge-beta-color)", tooltip: UNSTABLE }
   const ALPHA = { label: "Alpha", color: "var(--badge-alpha-color)", tooltip: UNSTABLE }
   const UNFINISHED = { label: "Unfinished", color: "var(--badge-unfinished-color)", tooltip: "This feature is not finished yet and may not work." }
+  const PLACEHOLDER = { label: "Placeholder", color: "var(--badge-unfinished-color)", tooltip: "Placeholder only - this feature has no functionality yet." }
   const UNTESTED = { label: "Untested", color: "var(--badge-untested-color)", tooltip: "This feature has not been fully tested yet and may behave unexpectedly." }
   const PLUGIN = { label: "Plugin", color: "var(--badge-plugin-color)", tooltip: "Requires the Recent Chats plugin to work correctly." }
+  const LINUX_ISSUE = { label: "Linux Issue", color: "var(--badge-linux-color)", tooltip: "On Linux, Popup Windows (Steam's standard menus) has visual issues. In Window is recommended, Popup Windows (Experimental) tries to fix them." }
+  const IS_LINUX = /Linux/.test(navigator.userAgent)
 
   const BADGES = {
-    "Rounding Avatars": BETA,
-    "Rounding Framed Avatars": BETA,
-    "Rounding Group Avatars": BETA,
-    "Avatar Decoration": BETA,
-    "Rounding Buttons": BETA,
-    "Badges for Contributors": ALPHA,
-    "Bypass Age Verification": ALPHA,
+    "Hide Avatar Frames": BETA,
     "Default Friends Tab": PLUGIN,
-    "Auto Close Chat Tabs": UNTESTED,
-    "Chat Header Background": BETA,
     "Faded Deleted Messages": ALPHA,
     "Save Deleted Messages": ALPHA,
-    "Menu Rendering": UNTESTED,
+    "Menu Rendering": IS_LINUX ? LINUX_ISSUE : UNTESTED,
     "Button Press Animation": BETA,
     "Context Menu": ALPHA,
     "Emoticon Side Panel": ALPHA,
     "Emoticons in Message Field": ALPHA,
-    "Compact Manage Downloads Button": BETA,
-    "Fake Device Status": ALPHA,
+    "Compact Downloads Button": BETA,
     "Blur Account Name": UNFINISHED,
+    "Streamer Mode": PLACEHOLDER,
+    "Blur Friends List": PLACEHOLDER,
+    "Blur SteamID & Friend Code": PLACEHOLDER,
+    "Blur Chat Messages": PLACEHOLDER,
+    "Blur Notifications & Market": PLACEHOLDER,
+    "Blur Email & Phone": PLACEHOLDER,
+    "Hide Recent Activity": PLACEHOLDER,
+    "Tooltip Style": PLACEHOLDER,
+    "Copy SteamID": BETA,
+    "Skip Special Offers Popup": BETA,
+    "Time Format": BETA,
+    "UI Font": BETA,
+    "Reduce Motion": BETA,
+    "Scrollbars": BETA,
+    "Mini-Profile Backgrounds": BETA,
+    "Bypass Link Filter": BETA,
   }
 
 
@@ -46,27 +56,49 @@
     for (let node = walker.nextNode(); node; node = walker.nextNode()) checkTextNode(node)
   }
 
+  function resolveBadge(label, fallbackText) {
+    if (!label.matches?.(".FieldLabel, [class*='FieldLabel_']")) return null
+    if (BADGES[fallbackText]) return BADGES[fallbackText]
+    const row = label.closest?.("[data-condition], [data-nk-orig-key]")
+    const key = row?.getAttribute("data-nk-orig-key") || row?.getAttribute("data-condition") || label.dataset?.nkOrigKey
+    return key ? (BADGES[key] || null) : null
+  }
+
   function checkTextNode(node) {
-    const badge = BADGES[node.textContent.trim()]
     const label = node.parentElement
-    if (!badge || !label || label.querySelector(":scope > .nk-badge")) return
+    if (!label || label.classList?.contains("nk-badge") || label.querySelector(":scope > .nk-badge")) return
+    const text = node.textContent.trim()
+    if (!text) return
+    const badge = resolveBadge(label, text)
+    if (!badge) return
     addBadge(label, badge)
   }
 
 
   // Badge & Tooltip
 
-  const liveBadges = new Map() // badge -> tooltip text
+  const liveBadges = new Map() // badge -> { key, fallbackTooltip }
   let tooltip = null
 
-  function addBadge(label, { label: text, color, tooltip: hint }) {
+  function localizeBadge(badgeObj) {
+    const st = window.NEVKO_SETTINGS_TEXT
+    if (st?.badge) {
+      const tr = st.badge(badgeObj.label)
+      if (tr) return tr
+    }
+    return badgeObj
+  }
+
+  function addBadge(label, badgeObj) {
+    const tr = localizeBadge(badgeObj)
     const badge = document.createElement("span")
     badge.className = "nk-badge"
-    badge.textContent = text
-    badge.style.backgroundColor = color
+    badge.dataset.nkBadgeKey = badgeObj.label
+    badge.textContent = tr.label
+    badge.style.backgroundColor = badgeObj.color
     label.append(badge)
 
-    if (hint) liveBadges.set(badge, hint)
+    if (badgeObj.tooltip) liveBadges.set(badge, badgeObj)
   }
 
   // Shared mousemove (mouseenter may not reach badge)
@@ -107,7 +139,8 @@
       document.documentElement.append(tooltip)
     }
     const r = badge.getBoundingClientRect()
-    tooltip.textContent = liveBadges.get(badge)
+    const tr = localizeBadge(liveBadges.get(badge))
+    tooltip.textContent = tr.tooltip || ""
     tooltip.style.left = `${r.left - 40}px`
     tooltip.style.top = `${r.bottom + 6}px`
     tooltip.style.opacity = "1"
@@ -125,17 +158,20 @@
     style.id = "nevko-badge-style"
     style.textContent = `
       .nk-badge {
-        display: inline-block;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
         align-self: center;
         flex-shrink: 0;
-        height: 18px;
-        margin-left: 12px;
-        padding: 1px 6px;
+        box-sizing: border-box;
+        height: 16px;
+        margin-left: 10px;
+        padding: 0 6px;
         border-radius: 3px;
         color: var(--text-dark-color);
         font-size: 10px;
         font-weight: bold;
-        line-height: 16px;
+        line-height: 1;
         letter-spacing: .04em;
         text-transform: uppercase;
         user-select: none;
@@ -174,6 +210,14 @@
     }).observe(document.body, { childList: true, subtree: true, characterData: true })
 
     document.addEventListener("mousemove", onMouseMove, { passive: true })
+    window.addEventListener("nevko-settings-text", () => {
+      for (const badge of liveBadges.keys()) {
+        if (!badge.isConnected) continue
+        const obj = liveBadges.get(badge)
+        const tr = localizeBadge(obj)
+        badge.textContent = tr.label
+      }
+    })
   }
 
   document.readyState === "loading"

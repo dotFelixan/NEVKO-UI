@@ -4,7 +4,7 @@
 // from the computer (by the button there, or by Steam's own attach / drop of a .gif). Rows of one height (as Giphy).
 // A GIF is sent as a file through Steam's own upload of the chat: everybody sees it, animated, from Steam
 
-;(() => {
+;(start => window.NEVKO_TEXT ? start() : addEventListener("nevko-text", start, { once: true }))(() => { // texts: Patches/Translations/Translations.js
   "use strict"
 
   const PICKER = ".contextMenu:not([data-nk-ghost]) .Picker[data-nk-entry='1']" // the mark: Emoji Pack.js
@@ -26,41 +26,8 @@
 
 
   // Texts, in the languages of Steam. One row per language, in the order of KEYS; others get English. %s: the service
-  const KEYS = [
-    "Search %s", "Favorites", "History", "Enter your %s API key", "API key", "Save", "How to get a key",
-    "This key does not work", "Nothing found", "No favorites yet", "History is empty", "Upload GIF",
-    "Could not load GIFs", "Add to favorites", "Remove from favorites",
-  ]
-  const TEXTS = {
-    ru: ["Поиск в %s", "Избранное", "История", "Введите свой API-ключ %s", "API-ключ", "Сохранить", "Как получить ключ", "Этот ключ не работает", "Ничего не найдено", "В избранном пока пусто", "История пуста", "Загрузить GIF", "Не удалось загрузить GIF", "В избранное", "Убрать из избранного"],
-    uk: ["Пошук у %s", "Обране", "Історія", "Введіть свій API-ключ %s", "API-ключ", "Зберегти", "Як отримати ключ", "Цей ключ не працює", "Нічого не знайдено", "В обраному поки порожньо", "Історія порожня", "Завантажити GIF", "Не вдалося завантажити GIF", "До обраного", "Прибрати з обраного"],
-    bg: ["Търсене в %s", "Любими", "История", "Въведете своя API ключ за %s", "API ключ", "Запазване", "Как да получите ключ", "Този ключ не работи", "Нищо не е намерено", "Още няма любими", "Историята е празна", "Качване на GIF", "GIF не можаха да се заредят", "Към любими", "Премахване от любими"],
-    de: ["%s durchsuchen", "Favoriten", "Verlauf", "Gib deinen API-Schlüssel für %s ein", "API-Schlüssel", "Speichern", "Wie bekomme ich einen Schlüssel", "Dieser Schlüssel funktioniert nicht", "Nichts gefunden", "Noch keine Favoriten", "Der Verlauf ist leer", "GIF hochladen", "GIFs konnten nicht geladen werden", "Zu Favoriten", "Aus Favoriten entfernen"],
-    fr: ["Rechercher sur %s", "Favoris", "Historique", "Saisissez votre clé API %s", "Clé API", "Enregistrer", "Comment obtenir une clé", "Cette clé ne fonctionne pas", "Aucun résultat", "Aucun favori pour l'instant", "L'historique est vide", "Importer un GIF", "Impossible de charger les GIF", "Ajouter aux favoris", "Retirer des favoris"],
-    es: ["Buscar en %s", "Favoritos", "Historial", "Introduce tu clave API de %s", "Clave API", "Guardar", "Cómo obtener una clave", "Esta clave no funciona", "No se ha encontrado nada", "Aún no hay favoritos", "El historial está vacío", "Subir GIF", "No se pudieron cargar los GIF", "Añadir a favoritos", "Quitar de favoritos"],
-    pt: ["Pesquisar no %s", "Favoritos", "Histórico", "Introduz a tua chave API do %s", "Chave API", "Guardar", "Como obter uma chave", "Esta chave não funciona", "Nada encontrado", "Ainda não há favoritos", "O histórico está vazio", "Carregar GIF", "Não foi possível carregar os GIF", "Adicionar aos favoritos", "Remover dos favoritos"],
-    "pt-br": ["Pesquisar no %s", "Favoritos", "Histórico", "Digite sua chave de API do %s", "Chave de API", "Salvar", "Como conseguir uma chave", "Esta chave não funciona", "Nada encontrado", "Ainda não há favoritos", "O histórico está vazio", "Enviar GIF", "Não foi possível carregar os GIFs", "Adicionar aos favoritos", "Remover dos favoritos"],
-    it: ["Cerca su %s", "Preferiti", "Cronologia", "Inserisci la tua chiave API di %s", "Chiave API", "Salva", "Come ottenere una chiave", "Questa chiave non funziona", "Nessun risultato", "Ancora nessun preferito", "La cronologia è vuota", "Carica GIF", "Impossibile caricare le GIF", "Aggiungi ai preferiti", "Rimuovi dai preferiti"],
-    nl: ["Zoeken op %s", "Favorieten", "Geschiedenis", "Voer je API-sleutel van %s in", "API-sleutel", "Opslaan", "Hoe krijg ik een sleutel", "Deze sleutel werkt niet", "Niets gevonden", "Nog geen favorieten", "De geschiedenis is leeg", "GIF uploaden", "GIF's konden niet worden geladen", "Toevoegen aan favorieten", "Verwijderen uit favorieten"],
-    pl: ["Szukaj w %s", "Ulubione", "Historia", "Wpisz swój klucz API %s", "Klucz API", "Zapisz", "Jak zdobyć klucz", "Ten klucz nie działa", "Nic nie znaleziono", "Brak ulubionych", "Historia jest pusta", "Prześlij GIF", "Nie udało się wczytać GIF-ów", "Dodaj do ulubionych", "Usuń z ulubionych"],
-    cs: ["Hledat na %s", "Oblíbené", "Historie", "Zadejte svůj API klíč pro %s", "API klíč", "Uložit", "Jak získat klíč", "Tento klíč nefunguje", "Nic nenalezeno", "Zatím žádné oblíbené", "Historie je prázdná", "Nahrát GIF", "GIFy se nepodařilo načíst", "Přidat do oblíbených", "Odebrat z oblíbených"],
-    hu: ["Keresés: %s", "Kedvencek", "Előzmények", "Add meg a(z) %s API-kulcsodat", "API-kulcs", "Mentés", "Hogyan kapok kulcsot", "Ez a kulcs nem működik", "Nincs találat", "Még nincsenek kedvencek", "Az előzmények üresek", "GIF feltöltése", "Nem sikerült betölteni a GIF-eket", "Kedvencekhez", "Eltávolítás a kedvencekből"],
-    ro: ["Caută pe %s", "Favorite", "Istoric", "Introdu cheia ta API %s", "Cheie API", "Salvează", "Cum obții o cheie", "Această cheie nu funcționează", "Nu s-a găsit nimic", "Încă nu ai favorite", "Istoricul este gol", "Încarcă GIF", "GIF-urile nu au putut fi încărcate", "Adaugă la favorite", "Elimină din favorite"],
-    el: ["Αναζήτηση στο %s", "Αγαπημένα", "Ιστορικό", "Εισαγάγετε το κλειδί API του %s", "Κλειδί API", "Αποθήκευση", "Πώς να πάρετε κλειδί", "Αυτό το κλειδί δεν λειτουργεί", "Δεν βρέθηκε τίποτα", "Δεν υπάρχουν αγαπημένα ακόμη", "Το ιστορικό είναι κενό", "Μεταφόρτωση GIF", "Δεν ήταν δυνατή η φόρτωση των GIF", "Στα αγαπημένα", "Αφαίρεση από τα αγαπημένα"],
-    da: ["Søg på %s", "Favoritter", "Historik", "Indtast din API-nøgle til %s", "API-nøgle", "Gem", "Sådan får du en nøgle", "Denne nøgle virker ikke", "Intet fundet", "Ingen favoritter endnu", "Historikken er tom", "Upload GIF", "GIF'er kunne ikke indlæses", "Føj til favoritter", "Fjern fra favoritter"],
-    sv: ["Sök på %s", "Favoriter", "Historik", "Ange din API-nyckel för %s", "API-nyckel", "Spara", "Hur får jag en nyckel", "Den här nyckeln fungerar inte", "Inget hittades", "Inga favoriter än", "Historiken är tom", "Ladda upp GIF", "Det gick inte att läsa in GIF:ar", "Lägg till i favoriter", "Ta bort från favoriter"],
-    no: ["Søk på %s", "Favoritter", "Historikk", "Skriv inn API-nøkkelen din for %s", "API-nøkkel", "Lagre", "Slik får du en nøkkel", "Denne nøkkelen fungerer ikke", "Ingenting funnet", "Ingen favoritter ennå", "Historikken er tom", "Last opp GIF", "Kunne ikke laste inn GIF-er", "Legg til i favoritter", "Fjern fra favoritter"],
-    fi: ["Hae palvelusta %s", "Suosikit", "Historia", "Anna oma %s-API-avaimesi", "API-avain", "Tallenna", "Miten saan avaimen", "Tämä avain ei toimi", "Mitään ei löytynyt", "Ei vielä suosikkeja", "Historia on tyhjä", "Lataa GIF", "GIF-kuvia ei voitu ladata", "Lisää suosikkeihin", "Poista suosikeista"],
-    tr: ["%s içinde ara", "Favoriler", "Geçmiş", "%s API anahtarını gir", "API anahtarı", "Kaydet", "Anahtar nasıl alınır", "Bu anahtar çalışmıyor", "Hiçbir şey bulunamadı", "Henüz favori yok", "Geçmiş boş", "GIF yükle", "GIF'ler yüklenemedi", "Favorilere ekle", "Favorilerden çıkar"],
-    ar: ["البحث في %s", "المفضلة", "السجل", "أدخل مفتاح API الخاص بك لـ %s", "مفتاح API", "حفظ", "كيف أحصل على مفتاح", "هذا المفتاح لا يعمل", "لم يتم العثور على شيء", "لا توجد مفضلة بعد", "السجل فارغ", "رفع GIF", "تعذّر تحميل صور GIF", "إضافة إلى المفضلة", "إزالة من المفضلة"],
-    ja: ["%s で検索", "お気に入り", "履歴", "%s の API キーを入力してください", "API キー", "保存", "キーの入手方法", "このキーは使用できません", "見つかりませんでした", "お気に入りはまだありません", "履歴はありません", "GIF をアップロード", "GIF を読み込めませんでした", "お気に入りに追加", "お気に入りから削除"],
-    ko: ["%s에서 검색", "즐겨찾기", "기록", "%s API 키를 입력하세요", "API 키", "저장", "키 받는 방법", "이 키는 작동하지 않습니다", "찾은 항목이 없습니다", "아직 즐겨찾기가 없습니다", "기록이 없습니다", "GIF 업로드", "GIF를 불러오지 못했습니다", "즐겨찾기에 추가", "즐겨찾기에서 제거"],
-    "zh-cn": ["在 %s 中搜索", "收藏", "历史记录", "输入你的 %s API 密钥", "API 密钥", "保存", "如何获取密钥", "此密钥无效", "未找到任何内容", "还没有收藏", "暂无历史记录", "上传 GIF", "无法加载 GIF", "加入收藏", "取消收藏"],
-    "zh-tw": ["在 %s 中搜尋", "我的最愛", "歷史紀錄", "輸入你的 %s API 金鑰", "API 金鑰", "儲存", "如何取得金鑰", "此金鑰無效", "找不到任何內容", "還沒有我的最愛", "尚無歷史紀錄", "上傳 GIF", "無法載入 GIF", "加入我的最愛", "從我的最愛移除"],
-    th: ["ค้นหาใน %s", "รายการโปรด", "ประวัติ", "ใส่คีย์ API ของ %s ของคุณ", "คีย์ API", "บันทึก", "วิธีรับคีย์", "คีย์นี้ใช้ไม่ได้", "ไม่พบสิ่งใด", "ยังไม่มีรายการโปรด", "ยังไม่มีประวัติ", "อัปโหลด GIF", "โหลด GIF ไม่สำเร็จ", "เพิ่มในรายการโปรด", "นำออกจากรายการโปรด"],
-    vi: ["Tìm trên %s", "Yêu thích", "Lịch sử", "Nhập khóa API %s của bạn", "Khóa API", "Lưu", "Cách lấy khóa", "Khóa này không hoạt động", "Không tìm thấy gì", "Chưa có mục yêu thích", "Lịch sử trống", "Tải lên GIF", "Không thể tải GIF", "Thêm vào yêu thích", "Bỏ khỏi yêu thích"],
-    id: ["Cari di %s", "Favorit", "Riwayat", "Masukkan kunci API %s milikmu", "Kunci API", "Simpan", "Cara mendapatkan kunci", "Kunci ini tidak berfungsi", "Tidak ditemukan apa pun", "Belum ada favorit", "Riwayat kosong", "Unggah GIF", "Gagal memuat GIF", "Tambahkan ke favorit", "Hapus dari favorit"],
-  }
+  const KEYS = NEVKO_TEXT.gifKeys
+  const TEXTS = NEVKO_TEXT.gifTexts
   // Steam names its language in the page: "ru", "pt-BR", "zh-CN"...
   function texts() {
     const lang = (document.documentElement.lang || "en").toLowerCase()
@@ -72,7 +39,7 @@
 
   // Services
 
-  const source = () => getComputedStyle(document.documentElement).getPropertyValue("--nk-gif-source").trim() === "klipy" ? "klipy" : "giphy"
+  const source = () => NEVKO_OPTION("--nk-gif-source") === "klipy" ? "klipy" : "giphy"
 
   function customerId() {
     let id = localStorage.getItem(CUSTOMER_KEY)
@@ -387,7 +354,7 @@
   // Every GIF of the list playing at once made the menu lag: each one gets a still copy (its frame on a canvas), the
   // GIF itself is shown, and so played, only under the cursor (Gif Picker.css), as the stickers (Emoji Pack.js).
   // Option "GIFs in Menu: Always Animated" (--nk-gif-motion: always) switches this off
-  const gifsStill = () => getComputedStyle(document.documentElement).getPropertyValue("--nk-gif-motion").trim() !== "always"
+  const gifsStill = () => NEVKO_OPTION("--nk-gif-motion") !== "always"
 
   // Drawn a few per frame, at the size of the cell (a frame of a big GIF drawn whole, dozens of them loading while
   // scrolling, made the list stutter)
@@ -776,4 +743,4 @@
   document.readyState === "loading"
     ? document.addEventListener("DOMContentLoaded", init, { once: true })
     : init()
-})()
+})

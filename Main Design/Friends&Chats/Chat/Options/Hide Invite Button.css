@@ -1,0 +1,4 @@
+/* Option "Hide Invite Button: yes" - no "Add a friend to make a group chat" button in the title bar of a chat */
+.chatWindow .inviteAnotherFriendButton {
+	display: none !important;
+}

@@ -1,0 +1,55 @@
+/* Game page side: Mirrored - mirrors Center, Bar, and Compact layouts (Play, stats, and buttons) */
+
+:root {
+	/* Center layout vars */
+	--nk-gp-c-stats-left: -2px;
+	--nk-gp-c-stats-right: auto;
+	--nk-gp-c-rc-left: -2px;
+	--nk-gp-c-rc-right: auto;
+	--nk-gp-c-copy-left: 144px;
+	--nk-gp-c-copy-right: auto;
+
+	/* Compact layout vars */
+	--nk-gp-play-left: auto;
+	--nk-gp-play-right: 18px;
+	--nk-gp-stats-left: 18px;
+	--nk-gp-stats-right: auto;
+	--nk-gp-rc-left: 18px;
+	--nk-gp-rc-right: auto;
+	--nk-gp-copy-left-m: 144px;
+	--nk-gp-copy-right-m: auto;
+	--nk-gp-links-mar: 0 100px 0 auto;
+	--nk-gp-links-mar-s: 0 126px 0 auto;
+	--nk-gp-play-dir: row-reverse;
+	--nk-gp-play-br-s: 0 var(--card-radius, 10px) var(--card-radius, 10px) 0;
+	--nk-gp-stream-br: var(--card-radius, 10px) 0 0 var(--card-radius, 10px);
+	--nk-gp-stream-mar: 0 2px 0 0;
+
+	/* Bar layout vars */
+	--nk-gp-bar-dir: row-reverse;
+	--nk-gp-bar-act-mar: 0 0 0 10px;
+	--nk-gp-bar-rc-mar: 0 16px 0 0;
+	--nk-gp-bar-rc-mar-copy: 0 58px 0 0;
+	--nk-gp-bar-copy-left: 134px;
+	--nk-gp-bar-copy-right: auto;
+	--nk-gp-bar-stats-jc: flex-end;
+	--nk-gp-bar-gs-jc: flex-start; /* with row-reverse, flex-start aligns to the right edge next to Play */
+	--nk-gp-stats-dir: row-reverse; /* Cloud | Achievements ... Playtime Last Played */
+	--nk-gp-stats-pad: 0 16px 0 15px;
+	--nk-gp-cloud-ml: -4px;
+	--nk-gp-cloud-mr: -7px;
+	--nk-gp-cloud-pl: 0px;
+	--nk-gp-cloud-pr: 0px;
+	--nk-gp-cloud-div-left: auto;
+	--nk-gp-cloud-div-right: 3px;
+	--nk-gp-links-dir: row-reverse;
+	--nk-gp-bar-links-jc: flex-start; /* with row-reverse, flex-start aligns to the right edge with Store first next to Play */
+	--nk-gp-rc-dir: row-reverse; /* Settings -> Info -> Favorite */
+	--nk-gp-bar-play-br-s: 0 var(--button-radius, 6px) var(--button-radius, 6px) 0;
+	--nk-gp-bar-stream-br: var(--button-radius, 6px) 0 0 var(--button-radius, 6px);
+	--nk-gp-bar-stream-mar: 0 3px 0 0;
+	--nk-gp-bar-tags-dir: row-reverse;
+	--nk-gp-bar-tags-pad: 0 14px 0 12px;
+	--nk-gp-bar-tags-div-l: auto;
+	--nk-gp-bar-tags-div-r: 0;
+}

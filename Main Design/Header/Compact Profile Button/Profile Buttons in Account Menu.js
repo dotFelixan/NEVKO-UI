@@ -1,6 +1,7 @@
 // Profile items in account menu + "Change Status" submenu | Pair with Hide Profile Button.css
+// Pure CSS view switching (no DOM node parking, no spacer hacks) so external menu items stay intact.
 
-;(() => {
+;(start => window.NEVKO_TEXT ? start() : addEventListener("nevko-text", start, { once: true }))(() => { // texts: Patches/Translations/Translations.js
   "use strict"
 
   const LINKS = {
@@ -10,7 +11,6 @@
     inventory:  "steam://url/CommunityInventory",
   }
 
-  // url + Steam persona state (EPersonaState)
   const STATUSES = {
     online:    { url: "steam://friends/status/online",    state: 1 },
     away:      { url: "steam://friends/status/away",      state: 3 },
@@ -18,45 +18,30 @@
     offline:   { url: "steam://friends/status/offline",   state: 0 },
   }
 
-  const CHECK = "M 3 8.5 L 6.5 12 L 13 4.5"
+  const CHECK_PATH = "M 3 8.5 L 6.5 12 L 13 4.5"
+  const MENU = ".AccountMenuPopup.contextMenuContents, .HoGkIKTQnkTEFGjqO-GMl"
+  const ITEM = ".contextMenuItem"
+  const SEP = "hr.Separator"
+  const STRIP_CLS = /\b(nk-group-first|nk-group-last|nk-menu-item|nk-main-item|nk-status-item|nk-arrow-item|nk-status-option|nk-current|SubMenu|active|hover|focused|Selected|gpfocus)\b/g
+  const TEXTS = NEVKO_TEXT.accountMenu
+  const PENDING_TIME = 3000
 
-  const MENU = ".HoGkIKTQnkTEFGjqO-GMl"
-  const MENU_ITEM = "._2jXHP0742MyApMUVUM8IFn"
-  const SEPARATOR = "._21GPYlKBCLsHQpTsHw_RL_"
-  const DRIVER = "#driver"
+  let pendingStatus = null
+  let observer = null
+  const shared = () => window.NEVKO_SHARED || window.opener || window
 
-
-  // Texts
-
-  const TEXTS = {
-    ru: { profile: "Мой профиль", activities: "Активности", inventory: "Инвентарь", friends: "Друзья", changeStatus: "Сменить статус", back: "Назад", online: "В сети", away: "Нет на месте", invisible: "Невидимка", offline: "Не в сети" },
-    en: { profile: "View my profile", activities: "Activities", inventory: "Inventory", friends: "Friends", changeStatus: "Change Status", back: "Back", online: "Online", away: "Away", invisible: "Invisible", offline: "Offline" },
-    uk: { profile: "Переглянути мій профіль", activities: "Активності", inventory: "Інвентар", friends: "Друзі", changeStatus: "Змінити статус", back: "Назад", online: "В мережі", away: "Відійшов", invisible: "Невидимий", offline: "Не в мережі" },
-    es: { profile: "Ver mi perfil", activities: "Actividades", inventory: "Inventario", friends: "Amigos", changeStatus: "Cambiar Estado", back: "Volver", online: "Conectado", away: "Ausente", invisible: "Invisible", offline: "Desconectado" },
-    de: { profile: "Mein Profil", activities: "Aktivitäten", inventory: "Inventar", friends: "Freunde", changeStatus: "Status ändern", back: "Zurück", online: "Online", away: "Abwesend", invisible: "Unsichtbar", offline: "Offline" },
-    fr: { profile: "Afficher mon profil", activities: "Activités", inventory: "Inventaire", friends: "Amis", changeStatus: "Changer le statut", back: "Retour", online: "En ligne", away: "Absent", invisible: "Invisible", offline: "Hors ligne" },
-    it: { profile: "Visualizza il mio profilo", activities: "Attività", inventory: "Inventario", friends: "Amici", changeStatus: "Cambia stato", back: "Indietro", online: "Online", away: "Assente", invisible: "Invisibile", offline: "Offline" },
-    pt: { profile: "Ver meu perfil", activities: "Atividades", inventory: "Inventário", friends: "Amigos", changeStatus: "Mudar Status", back: "Voltar", online: "Online", away: "Ausente", invisible: "Invisível", offline: "Offline" },
-    pl: { profile: "Zobacz mój profil", activities: "Aktywności", inventory: "Ekwipunek", friends: "Znajomi", changeStatus: "Zmień status", back: "Wstecz", online: "Online", away: "Zaraz wracam", invisible: "Niewidoczny", offline: "Offline" },
-    tr: { profile: "Profilimi görüntüle", activities: "Etkinlikler", inventory: "Envanter", friends: "Arkadaşlar", changeStatus: "Durumu Değiştir", back: "Geri", online: "Çevrimiçi", away: "Uzakta", invisible: "Görünmez", offline: "Çevrimdışı" },
-    ja: { profile: "プロフィールを表示", activities: "アクティビティ", inventory: "インベントリ", friends: "フレンド", changeStatus: "ステータスを変更", back: "戻る", online: "オンライン", away: "退席中", invisible: "非表示", offline: "オフライン" },
-    ko: { profile: "내 프로필 보기", activities: "활동", inventory: "인벤토리", friends: "친구", changeStatus: "상태 변경", back: "뒤로", online: "온라인", away: "자리 비움", invisible: "오프라인 표시", offline: "오프라인" },
-    "zh-cn": { profile: "查看我的个人资料", activities: "动态", inventory: "库存", friends: "好友", changeStatus: "更改状态", back: "返回", online: "在线", away: "离开", invisible: "隐身", offline: "离线" },
-    "zh-tw": { profile: "查看我的個人資料", activities: "動態", inventory: "庫存", friends: "好友", changeStatus: "更改狀態", back: "返回", online: "線上", away: "離開", invisible: "隱身", offline: "離線" },
-    th: { profile: "ดูโปรไฟล์ของฉัน", activities: "กิจกรรม", inventory: "คลังสิ่งของ", friends: "เพื่อน", changeStatus: "เปลี่ยนสถานะ", back: "กลับ", online: "ออนไลน์", away: "ไม่อยู่", invisible: "ซ่อนตัว", offline: "ออฟไลน์" },
-    cs: { profile: "Zobrazit můj profil", activities: "Aktivity", inventory: "Inventář", friends: "Přátelé", changeStatus: "Změnit stav", back: "Zpět", online: "Online", away: "Pryč", invisible: "Neviditelný", offline: "Offline" },
-    da: { profile: "Se min profil", activities: "Aktiviteter", inventory: "Inventar", friends: "Venner", changeStatus: "Skift status", back: "Tilbage", online: "Online", away: "Væk", invisible: "Usynlig", offline: "Offline" },
-    nl: { profile: "Bekijk mijn profiel", activities: "Activiteiten", inventory: "Inventaris", friends: "Vrienden", changeStatus: "Status wijzigen", back: "Terug", online: "Online", away: "Afwezig", invisible: "Onzichtbaar", offline: "Offline" },
-    fi: { profile: "Näytä profiilini", activities: "Aktiviteetit", inventory: "Inventaario", friends: "Ystävät", changeStatus: "Vaihda tila", back: "Takaisin", online: "Paikalla", away: "Poissa", invisible: "Näkymätön", offline: "Offline" },
-    no: { profile: "Se profilen min", activities: "Aktiviteter", inventory: "Inventar", friends: "Venner", changeStatus: "Endre status", back: "Tilbake", online: "Pålogget", away: "Borte", invisible: "Usynlig", offline: "Frakoblet" },
-    sv: { profile: "Visa min profil", activities: "Aktiviteter", inventory: "Inventarie", friends: "Vänner", changeStatus: "Ändra status", back: "Tillbaka", online: "Online", away: "Borta", invisible: "Osynlig", offline: "Offline" },
-    hu: { profile: "Profilom megtekintése", activities: "Tevékenységek", inventory: "Felszerelés", friends: "Barátok", changeStatus: "Állapot módosítása", back: "Vissza", online: "Elérhető", away: "Nincs a gépnél", invisible: "Láthatatlan", offline: "Nem elérhető" },
-    ro: { profile: "Vezi profilul meu", activities: "Activități", inventory: "Inventar", friends: "Prieteni", changeStatus: "Schimbă starea", back: "Înapoi", online: "Online", away: "Plecat", invisible: "Invizibil", offline: "Offline" },
-    bg: { profile: "Виж профила ми", activities: "Дейности", inventory: "Инвентар", friends: "Приятели", changeStatus: "Промяна на статус", back: "Назад", online: "На линия", away: "Отсъстващ", invisible: "Невидим", offline: "Извън линия" },
-    el: { profile: "Προβολή προφίλ", activities: "Δραστηριότητες", inventory: "Αποθήκη", friends: "Φίλοι", changeStatus: "Αλλαγή κατάστασης", back: "Πίσω", online: "Σε σύνδεση", away: "Λείπω", invisible: "Αόρατος", offline: "Εκτός σύνδεσης" },
+  function localized(tokens) {
+    const out = new Set()
+    try {
+      const lm = shared()?.LocalizationManager
+      for (const tok of tokens) {
+        const v = lm?.LocalizeString?.(tok)
+        if (v && v !== tok) out.add(v.trim().toLowerCase())
+      }
+    } catch {}
+    return out
   }
 
-  // Native "Open Profile" (beta), lowercase
   const NATIVE_PROFILE_ITEMS = new Set([
     "открыть мой профиль", "view my profile", "ver mi perfil", "mein profil anzeigen",
     "afficher mon profil", "visualizza profilo", "ver meu perfil", "wyświetl mój profil",
@@ -65,9 +50,9 @@
     "se min profil", "bekijk mijn profiel", "näytä profiilini", "visa min profil",
     "profilom megtekintése", "vezi profilul meu", "виж профила ми", "προβολή προφίλ",
     ...Object.values(TEXTS).map(t => t.profile.toLowerCase()),
+    ...localized(["#Menu_ViewMyProfile"]),
   ])
 
-  // Hide "Store Preferences"
   const STORE_SETTINGS_ITEMS = new Set([
     "store preferences", "preferencias de la tienda", "paramètres du magasin",
     "store-einstellungen", "preferenze dello store", "preferências da loja",
@@ -76,6 +61,7 @@
     "การตั้งค่าร้านค้า", "nastavení obchodu", "butiksindstillinger", "winkelvoorkeuren",
     "kaupan asetukset", "butikkinnstillinger", "butiksinställningar",
     "áruházi beállítások", "preferințe magazin", "ρυθμίσεις καταστήματος",
+    ...localized(["#Menu_StorePreferences"]),
   ])
 
   function getTexts() {
@@ -83,72 +69,35 @@
     return TEXTS[lang] || TEXTS[lang.split("-")[0]] || TEXTS.en
   }
 
-
-  // Items
-
-  // Copies of native Steam item
-  function menuItem(template, text, onClick) {
-    const item = template.cloneNode(true)
-    item.removeAttribute("id")
-    item.textContent = text
-    item.classList.add("nk-menu-item")
-    item.addEventListener("click", event => {
-      event.preventDefault()
-      event.stopPropagation()
-      onClick()
-    })
-    return item
+  function findMenuInstance(menu) {
+    const fk = menu && Object.keys(menu).find(k => k.startsWith("__reactFiber"))
+    for (let f = fk && menu[fk], i = 0; f && i < 20; f = f.return, i++) {
+      const inst = f.memoizedProps?.instance
+      if (inst && (typeof inst.ForceHide === "function" || typeof inst.Hide === "function")) return inst
+    }
+    return null
   }
 
-  const linkItem = (template, text, url) => menuItem(template, text, () => { location.href = url })
-
-  // Text + icon (reversed for "Back")
-  function arrowItem(template, text, arrow, arrowFirst, onClick) {
-    const item = menuItem(template, "", onClick)
-    const label = document.createElement("span")
-    const icon = document.createElement("span")
-    label.textContent = text
-    icon.textContent = arrow
-    icon.className = arrowFirst ? "nk-arrow-left" : "nk-arrow-right"
-    item.classList.add("nk-arrow-item")
-    item.append(...(arrowFirst ? [icon, label] : [label, icon]))
-    return item
+  function closeMenu(menu) {
+    try {
+      const inst = findMenuInstance(menu)
+      if (typeof inst?.ForceHide === "function") { inst.ForceHide(); return }
+      if (typeof inst?.Hide === "function") { inst.Hide(); return }
+    } catch {}
+    try {
+      const ev = new KeyboardEvent("keydown", { key: "Escape", code: "Escape", keyCode: 27, bubbles: true })
+      ;(document.activeElement || document.body || document).dispatchEvent(ev)
+    } catch {}
   }
-
-  // Check + text, check shown on the current status
-  function statusItem(template, text, status) {
-    // Check moves at once (Steam applies the status a moment later), then synced with Steam
-    const item = menuItem(template, "", () => {
-      const menu = item.parentElement
-      pendingStatus = { state: status.state, until: Date.now() + PENDING_TIME }
-      if (menu) markCurrentStatus(menu)
-      location.href = status.url
-      if (menu) setTimeout(() => markCurrentStatus(menu), PENDING_TIME + 100) // Steam didn't apply it -> real one
-    })
-    const check = document.createElementNS("http://www.w3.org/2000/svg", "svg")
-    check.setAttribute("viewBox", "0 0 16 16")
-    check.setAttribute("class", "nk-status-check")
-    const path = document.createElementNS("http://www.w3.org/2000/svg", "path")
-    path.setAttribute("d", CHECK)
-    check.append(path)
-    const label = document.createElement("span")
-    label.textContent = text
-    item.classList.add("nk-status-option")
-    item.dataset.nkPersona = status.state
-    item.append(check, label)
-    return item
-  }
-
-  // Status the user picked (not auto-away), from the friends store of SharedJSContext
-  // Just clicked, Steam not updated yet -> the clicked one
-  const PENDING_TIME = 3000
-  let pendingStatus = null
 
   function steamStatus() {
-    for (const win of [window, window.opener, window.opener?.opener]) {
+    const s = shared()
+    for (const win of [window, s, s?.opener]) {
       try {
-        const state = win?.g_FriendsUIApp?.FriendStore?.m_eUserPersonaState
-        if (typeof state === "number") return state
+        const fs = win?.g_FriendsUIApp?.FriendStore
+        if (typeof fs?.m_eUserPersonaState === "number") return fs.m_eUserPersonaState
+        const pState = fs?.self?.m_ePersonaState ?? fs?.self?.m_persona?.m_ePersonaState
+        if (typeof pState === "number") return pState
       } catch {}
     }
     return null
@@ -156,7 +105,9 @@
 
   function currentStatus() {
     const state = steamStatus()
-    if (pendingStatus && Date.now() < pendingStatus.until && state !== pendingStatus.state) return pendingStatus.state
+    if (pendingStatus && Date.now() < pendingStatus.until && state !== pendingStatus.state) {
+      return pendingStatus.state
+    }
     pendingStatus = null
     return state
   }
@@ -168,48 +119,98 @@
     }
   }
 
-  function separatorFrom(separator) {
-    const copy = separator.cloneNode(true)
-    copy.removeAttribute("id")
-    copy.classList.add("nk-menu-item")
-    return copy
+  function cleanClass(el) {
+    return (el?.className || "contextMenuItem MenuItem").replace(STRIP_CLS, "").replace(/\s+/g, " ").trim()
   }
 
+  function makeItem(templateCls, text, extraCls, onClick) {
+    const item = document.createElement("div")
+    item.setAttribute("role", "menuitem")
+    item.className = `${templateCls} nk-menu-item ${extraCls}`.trim()
+    if (text) item.textContent = text
+    item.addEventListener("click", event => {
+      event.preventDefault()
+      event.stopPropagation()
+      onClick(item)
+    })
+    return item
+  }
 
-  // Build
+  function makeLinkItem(menu, templateCls, text, url) {
+    return makeItem(templateCls, text, "nk-main-item", () => {
+      location.href = url
+      closeMenu(menu)
+    })
+  }
 
-  // Status Submenu | Menu is a separate window, Steam resizes it a frame late
-  // Steam items are moved out (same nodes), spacer keeps height
-  const statusViews = new WeakMap() // menu -> { parked, main, status, spacer }
+  function makeArrowItem(templateCls, text, arrow, arrowFirst, extraCls, onClick) {
+    const item = makeItem(templateCls, "", `nk-arrow-item ${extraCls}`, onClick)
+    const label = document.createElement("span")
+    label.textContent = text
+    const icon = document.createElement("span")
+    icon.textContent = arrow
+    icon.className = arrowFirst ? "nk-arrow-left" : "nk-arrow-right"
+    item.append(...(arrowFirst ? [icon, label] : [label, icon]))
+    return item
+  }
 
-  // First visible Steam item
-  const firstSteamItem = menu => [...menu.children].find(el => !isOurs(el) && getComputedStyle(el).display !== "none")
+  function makeStatusItem(templateCls, text, status) {
+    const item = makeItem(templateCls, "", "nk-status-item nk-status-option", el => {
+      const menu = el.parentElement
+      pendingStatus = { state: status.state, until: Date.now() + PENDING_TIME }
+      if (menu) markCurrentStatus(menu)
+      location.href = status.url
+      if (menu) setTimeout(() => markCurrentStatus(menu), PENDING_TIME + 100)
+    })
+    item.dataset.nkPersona = status.state
+    const check = document.createElementNS("http://www.w3.org/2000/svg", "svg")
+    check.setAttribute("viewBox", "0 0 16 16")
+    check.setAttribute("class", "nk-status-check")
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path")
+    path.setAttribute("d", CHECK_PATH)
+    check.append(path)
+    const label = document.createElement("span")
+    label.textContent = text
+    item.append(check, label)
+    return item
+  }
 
-  const isOurs = node => node.nodeType === Node.ELEMENT_NODE && node.classList.contains("nk-menu-item")
+  function separatorClass(sampleSep) {
+    const base = sampleSep?.className || "Separator MenuItem"
+    return base.split(/\s+/).filter(c => c && !/^nk-/.test(c)).join(" ")
+  }
 
-  // Wait for window resize (or a couple of frames)
-  function afterWindowResize(callback) {
-    let done = false
-    const finish = () => {
-      if (done) return
-      done = true
-      removeEventListener("resize", onResize)
-      callback()
+  function makeSeparator(sampleSep, extraCls) {
+    const sep = document.createElement("hr")
+    sep.className = `${separatorClass(sampleSep)} nk-menu-item ${extraCls}`.trim()
+    if (!sep.classList.contains("Separator")) sep.classList.add("Separator")
+    return sep
+  }
+
+  // Upgrade our separators if Steam mounted the native <hr> after buildMenu() ran
+  function syncSeparatorClasses(menu) {
+    const sampleSep = menu.querySelector(`:scope > ${SEP}:not(.nk-menu-item)`)
+    if (!sampleSep) return
+    const nativeClasses = separatorClass(sampleSep).split(/\s+/).filter(Boolean)
+    for (const sep of menu.querySelectorAll(`:scope > hr.nk-menu-item`)) {
+      for (const cls of nativeClasses) sep.classList.add(cls)
     }
-    // One more frame after resize
-    const onResize = () => requestAnimationFrame(finish)
-    addEventListener("resize", onResize)
-    requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(finish)))
   }
 
-  // Group corners: first / last visible item between separators (hidden items in between break CSS + selectors)
+  function isVisible(el) {
+    return el.style.display !== "none" && getComputedStyle(el).display !== "none"
+  }
+
   function markGroups(menu) {
     const first = new Set()
     const lastOnes = new Set()
     let last = null
     for (const el of menu.children) {
-      if (!el.matches(MENU_ITEM) || getComputedStyle(el).display === "none") continue
-      if (el.matches(SEPARATOR)) {
+      if (el.nodeType !== 1) continue
+      const isSep = el.matches(SEP)
+      const isItem = el.matches(ITEM)
+      if ((!isSep && !isItem) || !isVisible(el)) continue
+      if (isSep) {
         if (last) lastOnes.add(last)
         last = null
         continue
@@ -218,159 +219,164 @@
       last = el
     }
     if (last) lastOnes.add(last)
-    // toggle with force: no change -> no mutation (the observer watches class)
     for (const el of menu.children) {
+      if (el.nodeType !== 1) continue
       el.classList.toggle("nk-group-first", first.has(el))
       el.classList.toggle("nk-group-last", lastOnes.has(el))
     }
   }
 
-  // Window background = menu color until resized (popup menu window only)
-  function paintWindowLikeMenu(menu, on) {
-    if (!document.documentElement.classList.contains("ContextMenuPopup")) return
-    const color = on ? getComputedStyle(menu).backgroundColor : ""
-    document.documentElement.style.backgroundColor = color
-    document.body.style.backgroundColor = color
-  }
-
-  function showStatusView(menu) {
-    const view = statusViews.get(menu)
-    if (!view || view.parked) return
-
-    paintWindowLikeMenu(menu, true)
-    markCurrentStatus(menu)
-
-    // Align Steam items with main menu, second pass for margin collapse
-    const steamItem = firstSteamItem(menu)
-    const targetTop = steamItem?.getBoundingClientRect().top
-    view.spacer.style.height = "0px"
-    menu.classList.add("nk-status-view")
-    if (steamItem) {
-      let height = 0
-      for (let pass = 0; pass < 2; pass++) {
-        height = Math.max(0, height + targetTop - steamItem.getBoundingClientRect().top)
-        view.spacer.style.height = `${height}px`
-      }
-    }
-
-    view.parked = document.createDocumentFragment()
-    view.parked.append(...[...menu.childNodes].filter(node => !isOurs(node)))
+  function setStatusView(menu, on) {
+    if (menu.classList.contains("nk-status-view") === on) return
+    if (on) markCurrentStatus(menu)
+    menu.classList.toggle("nk-status-view", on)
     markGroups(menu)
-
-    afterWindowResize(() => paintWindowLikeMenu(menu, false))
   }
 
-  function showMainView(menu, { instant = false } = {}) {
-    const view = statusViews.get(menu)
-    if (!view?.parked) return
-
-    const switchToMain = () => {
-      menu.classList.remove("nk-status-view", "nk-revealing")
-      markGroups(menu)
-      paintWindowLikeMenu(menu, false)
+  function isOfflineMode() {
+    const s = shared()
+    for (const win of [window, s, s?.opener, window.opener, window.opener?.opener]) {
+      try {
+        const app = win?.App
+        const offline = app?.BIsOfflineMode?.() ?? app?.m_CurrentUser?.bIsOfflineMode
+        if (typeof offline === "boolean") return offline
+      } catch {}
     }
+    return false
+  }
 
-    menu.classList.add("nk-revealing") // Steam items hidden for now
-    menu.append(view.parked)           // same order
-    view.parked = null
-
-    if (instant) switchToMain()
-    else {
-      paintWindowLikeMenu(menu, true)
-      afterWindowResize(switchToMain)
+  function syncOfflineMode(menu) {
+    const offline = isOfflineMode()
+    if (menu.classList.contains("nk-offline-mode") !== offline) {
+      menu.classList.toggle("nk-offline-mode", offline)
+    }
+    if (offline && menu.classList.contains("nk-status-view")) {
+      setStatusView(menu, false)
     }
   }
 
   function buildMenu(menu) {
-    const items = menu.querySelectorAll(MENU_ITEM)
-    if (!items.length) return false
+    const nativeItems = [...menu.querySelectorAll(`:scope > ${ITEM}:not(.nk-menu-item)`)]
+    if (!nativeItems.length) return false
 
     const t = getTexts()
-    const template = items[0]
-    const separator = items[4] ?? items[0]
+    const templateCls = cleanClass(nativeItems[0])
+    const sampleSep = menu.querySelector(`:scope > ${SEP}:not(.nk-menu-item)`)
 
-    for (const item of items) {
+    for (const item of nativeItems) {
       const text = item.textContent.trim().toLowerCase()
       if (NATIVE_PROFILE_ITEMS.has(text)) item.remove()
       else if (STORE_SETTINGS_ITEMS.has(text)) item.style.setProperty("display", "none", "important")
     }
 
     const main = [
-      linkItem(template, t.profile, LINKS.profile),
-      linkItem(template, t.friends, LINKS.friends),
-      linkItem(template, t.activities, LINKS.activities),
-      linkItem(template, t.inventory, LINKS.inventory),
-      separatorFrom(separator),
-      arrowItem(template, t.changeStatus, ">", false, () => showStatusView(menu)),
-      separatorFrom(separator),
+      makeLinkItem(menu, templateCls, t.profile, LINKS.profile),
+      makeLinkItem(menu, templateCls, t.friends, LINKS.friends),
+      makeLinkItem(menu, templateCls, t.activities, LINKS.activities),
+      makeLinkItem(menu, templateCls, t.inventory, LINKS.inventory),
+      makeSeparator(sampleSep, "nk-main-item"),
+      makeArrowItem(templateCls, t.changeStatus, ">", false, "nk-main-item nk-change-status-item", () => setStatusView(menu, true)),
+      makeSeparator(sampleSep, "nk-main-item nk-change-status-sep"),
     ]
     const status = [
-      arrowItem(template, t.back, "<", true, () => showMainView(menu)),
-      separatorFrom(separator),
-      ...Object.entries(STATUSES).map(([key, status]) => statusItem(template, t[key], status)),
+      makeArrowItem(templateCls, t.back, "<", true, "nk-status-item", () => setStatusView(menu, false)),
+      makeSeparator(sampleSep, "nk-status-item"),
+      ...Object.entries(STATUSES).map(([key, cfg]) => makeStatusItem(templateCls, t[key], cfg)),
     ]
-    // Spacer
-    const spacer = document.createElement("div")
-    spacer.className = "nk-menu-item nk-status-spacer"
-    main.forEach(item => item.classList.add("nk-main-item"))
-    status.forEach(item => item.classList.add("nk-status-item"))
-    spacer.classList.add("nk-status-item")
 
-    menu.prepend(...main, ...status, spacer)
-    statusViews.set(menu, { parked: null, main, status, spacer })
-
-    // Steam #driver stays last
-    const driver = menu.parentElement?.querySelector(DRIVER)
-    driver?.parentNode?.append(driver)
-
+    menu.prepend(...main, ...status)
+    syncOfflineMode(menu)
     menu.dataset.nkProfileItems = t.profile
     return true
   }
 
   function removeOurItems(menu) {
-    showMainView(menu, { instant: true })
-    menu.querySelectorAll(":scope > .nk-menu-item").forEach(item => item.remove())
+    setStatusView(menu, false)
+    menu.querySelectorAll(":scope > .nk-menu-item").forEach(el => el.remove())
     delete menu.dataset.nkProfileItems
   }
 
-  // Rebuild on redraw / language change
+  let busy = false
   function update() {
-    const menu = document.querySelector(MENU)
-    if (!menu) return
-    // In-page menu closed -> reopen on main view
-    if (statusViews.get(menu)?.parked && !menu.closest(".visible")) showMainView(menu, { instant: true })
-    const built = menu.dataset.nkProfileItems
-    if (built && built === getTexts().profile && menu.querySelector(":scope > .nk-menu-item")) {
-      if (menu.closest(".visible")) { // open menu only: getComputedStyle per item
-        markGroups(menu)
-        markCurrentStatus(menu)
+    if (busy) return
+    busy = true
+    try {
+      const menu = document.querySelector(MENU)
+      if (!menu) return
+      if (menu.classList.contains("nk-status-view") && !menu.closest(".visible")) {
+        setStatusView(menu, false)
       }
-      return
+      const built = menu.dataset.nkProfileItems
+      if (built && built === getTexts().profile && menu.querySelector(":scope > .nk-menu-item")) {
+        syncSeparatorClasses(menu)
+        if (menu.closest(".visible")) {
+          syncOfflineMode(menu)
+          markGroups(menu)
+          markCurrentStatus(menu)
+        }
+        return
+      }
+      if (built) removeOurItems(menu)
+      if (buildMenu(menu)) {
+        syncSeparatorClasses(menu)
+        markGroups(menu)
+      }
+    } finally {
+      observer?.takeRecords()
+      busy = false
     }
-    if (built) removeOurItems(menu)
-    if (buildMenu(menu)) markGroups(menu)
   }
 
-
-  // Start
-
   function injectStyles() {
+    if (document.getElementById("nk-profile-menu-style")) return
     const style = document.createElement("style")
     style.id = "nk-profile-menu-style"
     style.textContent = `
-      /* Visible Block */
-      ${MENU}:not(.nk-status-view) > .nk-status-item,
-      ${MENU}.nk-status-view > .nk-main-item { display: none !important; }
-      ${MENU}.nk-revealing > :not(.nk-menu-item) { visibility: hidden !important; }
-
-      ${MENU} > .nk-arrow-item { display: flex; align-items: center; }
-      ${MENU} > .nk-arrow-item > :not([class^="nk-arrow"]) { flex: 1; }
-      ${MENU} .nk-arrow-right { padding-left: 8px; }
-      ${MENU} .nk-arrow-left { margin-right: 8px; }
-
-      /* Status Check */
-      ${MENU} > .nk-status-option { display: flex; align-items: center; }
-      ${MENU} .nk-status-check {
+      .AccountMenuPopup:not(.nk-status-view) > .nk-status-item,
+      .HoGkIKTQnkTEFGjqO-GMl:not(.nk-status-view) > .nk-status-item,
+      .AccountMenuPopup.nk-status-view > :not(.nk-status-item),
+      .HoGkIKTQnkTEFGjqO-GMl.nk-status-view > :not(.nk-status-item),
+      .AccountMenuPopup.nk-offline-mode > .nk-change-status-item,
+      .HoGkIKTQnkTEFGjqO-GMl.nk-offline-mode > .nk-change-status-item,
+      .AccountMenuPopup.nk-offline-mode > .nk-change-status-sep,
+      .HoGkIKTQnkTEFGjqO-GMl.nk-offline-mode > .nk-change-status-sep {
+        display: none !important;
+      }
+      /* Prevent browser-default <hr> dot if Steam mounts native separator after our items */
+      .AccountMenuPopup > hr.nk-menu-item,
+      .HoGkIKTQnkTEFGjqO-GMl > hr.nk-menu-item {
+        height: 6px !important;
+        width: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: none !important;
+        background: transparent !important;
+        box-shadow: none !important;
+      }
+      .AccountMenuPopup > .nk-arrow-item,
+      .HoGkIKTQnkTEFGjqO-GMl > .nk-arrow-item {
+        display: flex;
+        align-items: center;
+      }
+      .AccountMenuPopup > .nk-arrow-item > :not([class^="nk-arrow"]),
+      .HoGkIKTQnkTEFGjqO-GMl > .nk-arrow-item > :not([class^="nk-arrow"]) {
+        flex: 1;
+      }
+      .AccountMenuPopup .nk-arrow-right,
+      .HoGkIKTQnkTEFGjqO-GMl .nk-arrow-right {
+        padding-left: 8px;
+      }
+      .AccountMenuPopup .nk-arrow-left,
+      .HoGkIKTQnkTEFGjqO-GMl .nk-arrow-left {
+        margin-right: 8px;
+      }
+      .AccountMenuPopup > .nk-status-option,
+      .HoGkIKTQnkTEFGjqO-GMl > .nk-status-option {
+        display: flex;
+        align-items: center;
+      }
+      .AccountMenuPopup .nk-status-check,
+      .HoGkIKTQnkTEFGjqO-GMl .nk-status-check {
         flex-shrink: 0;
         width: 14px;
         height: 14px;
@@ -382,7 +388,10 @@
         stroke-linejoin: round;
         opacity: 0;
       }
-      ${MENU} > .nk-current .nk-status-check { opacity: 1; }
+      .AccountMenuPopup > .nk-current .nk-status-check,
+      .HoGkIKTQnkTEFGjqO-GMl > .nk-current .nk-status-check {
+        opacity: 1;
+      }
     `
     document.head.append(style)
   }
@@ -390,23 +399,20 @@
   function init() {
     injectStyles()
     update()
-
-    // Build in the same frame Steam drew the menu
-    new MutationObserver(update).observe(document.documentElement, {
+    observer = new MutationObserver(update)
+    observer.observe(document.documentElement, {
       childList: true,
       subtree: true,
       attributes: true,
       attributeFilter: ["lang", "class"],
     })
-
-    // Closed, reopen on main view
     addEventListener("blur", () => {
       const menu = document.querySelector(MENU)
-      if (menu) showMainView(menu, { instant: true })
+      if (menu) setStatusView(menu, false)
     })
   }
 
   document.readyState === "loading"
     ? document.addEventListener("DOMContentLoaded", init, { once: true })
     : init()
-})()
+})

@@ -247,12 +247,44 @@
 
 /* Notification & etc. Buttons */
 /* Remove */
-._3cykd-VfN_xBxf3Qxriccm ._5wILZhsLODVwGfcJ0hKmJ,
-._5wILZhsLODVwGfcJ0hKmJ._1oEwirQksXfZ-3RWWslbAR {
-	display: none;
-}
 ._3LKQ3S_yqrebeNLF6aeiog {
 	display: none;
+}
+
+/* News / Announcements button: static SteamNews.svg icon instead of animated native SVG */
+.TitleBarControls .AnnouncementsButton {
+	width: 40px;
+	height: 32px;
+	padding: 0;
+	align-items: center;
+	justify-content: center;
+	background-color: rgba(103, 112, 123, 0.2);
+	color: var(--text-muted-color);
+	transition: background-color .15s ease-out, color .15s ease-out;
+}
+.TitleBarControls .AnnouncementsButton:hover {
+	background-color: #3D4450;
+	color: var(--text-bright-color);
+}
+.TitleBarControls .AnnouncementsButton.Active {
+	background-color: #1999FF;
+	color: #FFFFFF;
+}
+.TitleBarControls .AnnouncementsButton.Active:hover {
+	background-color: #4CB0FF;
+	color: #FFFFFF;
+}
+.TitleBarControls .AnnouncementsButton > svg {
+	display: none !important;
+}
+.TitleBarControls .AnnouncementsButton::before {
+	content: "";
+	display: block;
+	width: 16px;
+	height: 16px;
+	background-color: currentColor;
+	-webkit-mask: url("../../Patches/Icons/Steam Export/Big Picture/SteamNews.svg") center / contain no-repeat;
+	mask: url("../../Patches/Icons/Steam Export/Big Picture/SteamNews.svg") center / contain no-repeat;
 }
 
 /* Roundness */
@@ -333,4 +365,19 @@
 /* Remove */
 .window_resize_grip {
 	visibility: hidden;
+}
+
+/* Steam logo: a quarter of a pixel to the right (it stood a bit to the left of the buttons under it); the nav buttons */
+/* move with it, the gap between them stays */
+.bSKGlAJG2UVWTsntEJY2v.SteamButton {
+	margin-left: .25px;
+}
+._2D64jIEK7wpUR_NlObDW76 {
+	transform: translateX(.25px);
+}
+
+/* Top bar Music (Soundtrack) button: match normal header icon size (20px) */
+.TitleBarControls .SoundtrackControls.Button svg {
+	width: 20px !important;
+	height: 20px !important;
 }

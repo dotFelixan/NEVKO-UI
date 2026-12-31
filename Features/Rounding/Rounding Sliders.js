@@ -1,6 +1,6 @@
-// Rounding sliders (avatars, framed avatars, group avatars, buttons, chat messages) | localStorage -> CSS vars
+// Rounding sliders (avatars, framed avatars, group avatars, buttons, chat messages, backgrounds) | localStorage -> CSS vars
 // --avatar-radius, --status-radius, --frame-avatar-radius, --game-avatar-radius, --group-avatar-radius,
-// --button-radius, --message-radius
+// --button-radius, --message-radius, --card-radius
 
 ;(() => {
   "use strict"
@@ -36,9 +36,15 @@
       min: 0, max: 16, default: 16, // 16px = half of a one-line bubble
       format: value => value === 0 ? "Sharp" : value === 16 ? "Round" : `${value}px`,
     },
+    {
+      label: "Rounding Backgrounds",
+      key: "nevko-card-rounding",
+      min: 0, max: 24, default: 10, // chat background, library and friends cards
+      format: value => value === 0 ? "Sharp" : `${value}px`,
+    },
   ]
 
-  const [AVATARS, FRAMED, GROUPS, BUTTONS, MESSAGES] = SLIDERS
+  const [AVATARS, FRAMED, GROUPS, BUTTONS, MESSAGES, CARDS] = SLIDERS
 
   const SETTINGS_ROW = ".eKmEXJCm_lgme24Fp_HWt"
   const NATIVE_DROPDOWN = "._2o2fXzn99OddeqZMjbDuxQ"
@@ -60,6 +66,7 @@
     const group = readValue(GROUPS)
     const button = readValue(BUTTONS)
     const message = readValue(MESSAGES)
+    const card = readValue(CARDS)
 
     let style = document.getElementById("nevko-rounding-vars")
     if (!style) {
@@ -67,7 +74,7 @@
       style.id = "nevko-rounding-vars"
       ;(document.head || document.documentElement).append(style)
     }
-    style.textContent = `:root {
+    style.textContent = `:root, body {
       --avatar-radius: ${avatar}% !important;
       --status-radius: ${avatar}% !important;
       --frame-avatar-radius: ${framed}% !important;
@@ -76,6 +83,7 @@
       --group-avatar-radius: ${group}% !important;
       --button-radius: ${button}px !important;
       --message-radius: ${message}px !important;
+      --card-radius: ${card}px !important;
     }`
   }
 
@@ -150,6 +158,11 @@
   const done = new WeakSet()
 
   function findLabel(row) {
+    const cond = row.getAttribute?.("data-condition") || row.getAttribute?.("data-nk-orig-key")
+    if (cond) {
+      const byCond = SLIDERS.find(s => s.label === cond)
+      if (byCond) return byCond
+    }
     const walker = document.createTreeWalker(row, NodeFilter.SHOW_TEXT)
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
       const slider = SLIDERS.find(s => s.label === node.textContent.trim())
@@ -159,6 +172,7 @@
   }
 
   function addSliders() {
+    if (!document.querySelector(".MillenniumDesktopSidebar, .MillenniumWindow_Settings")) return
     for (const row of document.querySelectorAll(SETTINGS_ROW)) {
       if (done.has(row)) continue
       const slider = findLabel(row)
@@ -221,7 +235,7 @@
       gap: 6px;
       width: 100%;
       max-width: 35%;
-      margin: 4px 4px 0 0;
+      margin: 0 4px 0 0;
       overflow: visible;
     }
     .nk-track-wrap {

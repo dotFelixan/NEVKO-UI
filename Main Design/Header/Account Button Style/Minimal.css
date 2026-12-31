@@ -8,8 +8,8 @@
 	display: none;
 }
 /* Hide Nickname */
-._3yD46y5pd3zOGR7CzKs0mC > div {
-	font-size: 0;
+._3yD46y5pd3zOGR7CzKs0mC > div:not(.nibodjvvrm86uCfnnAn4g) {
+	display: none !important;
 }
 /* Hide Badge */
 ._3yD46y5pd3zOGR7CzKs0mC .nevko-badge-mini {
@@ -17,10 +17,13 @@
 }
 
 /* Main */
-/* Hide Button Background */
+/* Hide Button Background & Center Avatar */
 ._3yD46y5pd3zOGR7CzKs0mC {
 	padding-left: 0 !important;
 	padding-right: 0 !important;
+	gap: 0 !important;
+	justify-content: center;
+	align-items: center;
 }
 ._3yD46y5pd3zOGR7CzKs0mC,
 ._3yD46y5pd3zOGR7CzKs0mC.online:hover,
@@ -29,14 +32,15 @@
 	background: unset !important;
 	background-color: unset !important;
 }
-/* Avatar Size */
-.nibodjvvrm86uCfnnAn4g.X-Small {
-	height: 36px !important;
-	width: 36px !important;
+/* Avatar Size (scoped to Account Button) */
+._3yD46y5pd3zOGR7CzKs0mC .nibodjvvrm86uCfnnAn4g.X-Small {
+	height: 28px !important;
+	width: 28px !important;
+	transform: none !important;
 }
 ._3cykd-VfN_xBxf3Qxriccm ._3yD46y5pd3zOGR7CzKs0mC {
-	margin-right: 2px !important;
-	margin-left: -2px !important;
+	margin-right: 0 !important;
+	margin-left: 0 !important;
 	width: 32px;
 	height: 32px;
 }

@@ -1,0 +1,39 @@
+/* Skeletons: loading places of the theme - a flat block that slowly breathes, no glassy shine | Script: Skeleton.js */
+
+/* The colors stay, the block itself breathes (opacity). Registered @property colors were animated before: every */
+/* element of the page then carried them and scrolling the library got several times slower */
+:root {
+	--nk-skeleton-color: rgba(255, 255, 255, .08);
+	--nk-skeleton-shine: rgba(255, 255, 255, .08);
+}
+
+/* A block that waits for its content */
+.nk-skeleton {
+	border-radius: var(--button-radius, 6px);
+	background: var(--nk-skeleton-color) !important; /* over the color of the block it stands for */
+	animation: nk-skeleton 1.4s ease-in-out infinite;
+}
+
+/* Empty: no icons of the block it stands for */
+.nk-skeleton::before,
+.nk-skeleton::after {
+	display: none !important;
+}
+
+/* A picture that has not loaded yet (marked by Skeleton.js): the block behind it */
+img[data-nk-loading] {
+	background: var(--nk-skeleton-color) !important;
+	animation: nk-skeleton 1.4s ease-in-out infinite;
+}
+/* Loaded: the picture comes in softly */
+img[data-nk-loaded] {
+	animation: nk-skeleton-in .2s ease-out;
+}
+
+@keyframes nk-skeleton {
+	0%, 100% { opacity: 1; }
+	50% { opacity: .45; }
+}
+@keyframes nk-skeleton-in {
+	from { opacity: 0; }
+}

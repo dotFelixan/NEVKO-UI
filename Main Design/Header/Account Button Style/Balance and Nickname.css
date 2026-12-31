@@ -8,13 +8,23 @@
 	display: none;
 }
 /* Hide Nickname */
-._3yD46y5pd3zOGR7CzKs0mC > div {
-	font-size: 0;
-}
-._3yD46y5pd3zOGR7CzKs0mC {
-	gap: unset;
+._3yD46y5pd3zOGR7CzKs0mC > div:not(.nibodjvvrm86uCfnnAn4g) {
+	display: none !important;
 }
 /* Hide Badge */
 ._3yD46y5pd3zOGR7CzKs0mC .nevko-badge-mini {
 	display: none;
+}
+/* Center Avatar & Symmetrical Padding (52x32px: 14 + 24 + 14) */
+._3yD46y5pd3zOGR7CzKs0mC {
+	gap: 0 !important;
+	justify-content: center;
+	align-items: center;
+	padding-left: 14px !important;
+	padding-right: 14px !important;
+}
+._3yD46y5pd3zOGR7CzKs0mC .nibodjvvrm86uCfnnAn4g.X-Small {
+	width: 24px !important;
+	height: 24px !important;
+	transform: none !important;
 }

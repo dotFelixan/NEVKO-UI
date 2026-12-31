@@ -18,9 +18,9 @@
 
 	z-index: 2;
 }
-._3vCzSrrXZzZjVJFZNg9SGu ._1TdaAqMFadi0UTqilrkelR:hover,
-._3vCzSrrXZzZjVJFZNg9SGu ._2foCkpRXhqq0UGVE50BWqj:hover,
-._3vCzSrrXZzZjVJFZNg9SGu ._2EQ7ghgqIdjKv9jsQC0Zq9:hover {
+._3vCzSrrXZzZjVJFZNg9SGu ._1TdaAqMFadi0UTqilrkelR,
+._3vCzSrrXZzZjVJFZNg9SGu ._2foCkpRXhqq0UGVE50BWqj,
+._3vCzSrrXZzZjVJFZNg9SGu ._2EQ7ghgqIdjKv9jsQC0Zq9 { /* both ways: in and out of hover */
 	transition: background-color .15s ease-out;
 }
 ._3vCzSrrXZzZjVJFZNg9SGu {
@@ -33,11 +33,32 @@
 	border-radius: var(--button-radius) 0 0 var(--button-radius);
 	padding-bottom: 0.5px !important;
 }
-._3vCzSrrXZzZjVJFZNg9SGu > * {
-	-webkit-app-region: no-drag;
+._3vCzSrrXZzZjVJFZNg9SGu > *,
+.BottomBar > :is(.AddGameButton, .FriendsButton),
+.BottomBar :is(.DownloadStatusContent, button, a, [role="button"]) {
+	-webkit-app-region: no-drag !important;
+	pointer-events: auto !important;
 }
-/* Костыль */
-.ip-YZhijAMZcuRoXBGiye ._1KrJ3sFAqPBN9mfpaNTU5F {
+.BottomBar,
+.BottomBar .DownloadStatus {
+	-webkit-app-region: drag !important;
+	pointer-events: none !important;
+}
+.BottomBar {
+	gap: 8px !important;
+}
+.SuperNav,
+.RootMenuBar {
+	-webkit-app-region: drag !important;
+	pointer-events: none !important;
+}
+.SuperNav > *,
+.RootMenuBar > * {
+	-webkit-app-region: no-drag !important;
+	pointer-events: auto !important;
+}
+/* Downloads icon: only Steam's own (the game icon of a download keeps its size) */
+.ip-YZhijAMZcuRoXBGiye > ._1KrJ3sFAqPBN9mfpaNTU5F {
 	height: 16px !important;
 	width: 16px !important;
 	margin-top: -4px;
@@ -60,7 +81,7 @@
 ._1_yS5UP7el0aN4vntx3dx > * {
 	pointer-events: auto;
 }
-.ip-YZhijAMZcuRoXBGiye ._1KrJ3sFAqPBN9mfpaNTU5F.Icon svg {
+.ip-YZhijAMZcuRoXBGiye > ._1KrJ3sFAqPBN9mfpaNTU5F.Icon svg {
 	margin-top: 2px;
 }
 
@@ -81,6 +102,18 @@
 ._3vCzSrrXZzZjVJFZNg9SGu ._2EQ7ghgqIdjKv9jsQC0Zq9 ._2VtAqT03BpBsVdmxwptn9D {
 	max-width: 215px;
 	align-items: center !important;
+}
+/* Game icon of a download: the size of the other icons of the header (20px), no shadow and frame */
+._2VtAqT03BpBsVdmxwptn9D ._1KrJ3sFAqPBN9mfpaNTU5F,
+._2VtAqT03BpBsVdmxwptn9D ._1KrJ3sFAqPBN9mfpaNTU5F img {
+	width: 20px !important;
+	height: 20px !important;
+	border: none !important;
+	outline: none !important;
+	box-shadow: none !important;
+}
+._2VtAqT03BpBsVdmxwptn9D ._1KrJ3sFAqPBN9mfpaNTU5F img {
+	border-radius: 4px;
 }
 ._3vCzSrrXZzZjVJFZNg9SGu ._2iJsgdTIX9Tj23rWnB7Q-c,
 ._3vCzSrrXZzZjVJFZNg9SGu ._2EQ7ghgqIdjKv9jsQC0Zq9 ._2VtAqT03BpBsVdmxwptn9D ._21vPQjHoo0uwud5lfCD_x-,

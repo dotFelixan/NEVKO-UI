@@ -1,0 +1,4 @@
+html, body, button, input, select, textarea,
+.DialogContent, .DialogLabel, .DialogButton, .FieldLabel, .contextMenuItem {
+	font-family: var(--nk-ui-font, "Motiva Sans", Arial, sans-serif) !important;
+}

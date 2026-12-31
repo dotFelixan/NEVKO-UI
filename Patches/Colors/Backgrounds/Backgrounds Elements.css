@@ -12,6 +12,11 @@ html.web_chat_frame body,
 	background: var(--main-background) !important;
 }
 
+/* Main window while Steam starts: no ForceOpaqueBackground yet, the area under the header was black */
+._1ENHEsrSLcTRtPQFl1F-wL ._1rDh5rXSFZJOqCa4UpnI4z {
+	background: var(--main-background);
+}
+
 /* Quick Access */
 :where(.MillenniumWindow_FriendsList, .MillenniumWindow_FriendChatWindow, .friendsui-container, .MillenniumWindow_FriendsList *, .MillenniumWindow_FriendChatWindow *, .friendsui-container *) {
 	&.playerNameQuickAccessContainer .playerNicknameBracket {

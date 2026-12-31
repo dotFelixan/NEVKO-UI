@@ -195,15 +195,24 @@ html.nk-emoticons-docked .contextMenu[data-nk-emoticons] #nk-gif-pane {
 .nk-gif-note:empty {
 	display: none;
 }
+/* Loading: skeleton tiles (the shine of Patches/Skeleton) where the GIFs come - one row under the loaded ones, three */
+/* rows in an empty list. The tiles: a mask of columns and rows with the 4px gaps of the real ones */
 #nk-gif-pane[data-nk-loading] .nk-gif-note:empty {
 	display: block;
-	height: 24px;
-	padding: 8px 0;
-	background: radial-gradient(circle, var(--text-muted-color) 3px, transparent 4px) center / 24px 24px no-repeat;
-	animation: nk-gif-loading .8s ease-in-out infinite alternate;
+	height: 96px;
+	padding: 0;
+	background: linear-gradient(90deg,
+		var(--nk-skeleton-color) 0%,
+		var(--nk-skeleton-shine) 50%,
+		var(--nk-skeleton-color) 100%) 0 0 / 200% 100%;
+	animation: nk-skeleton 1.4s ease-in-out infinite;
+	-webkit-mask:
+		repeating-linear-gradient(90deg, #000 0 calc(33.333% - 4px), transparent 0 33.333%),
+		repeating-linear-gradient(#000 0 96px, transparent 0 100px);
+	-webkit-mask-composite: source-in;
 }
-@keyframes nk-gif-loading {
-	from { opacity: .3; }
+#nk-gif-pane[data-nk-loading] .nk-gif-rows:empty + .nk-gif-note:empty {
+	height: 296px;
 }
 
 /* API key: asked in the place of the list */

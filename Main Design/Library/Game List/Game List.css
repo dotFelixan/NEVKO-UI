@@ -1,0 +1,841 @@
+/* Game List: own list on the left | Script: Game List.js | Style: Options/*.css */
+
+/* Steam's list stays mounted (rows are read from it), hidden */
+html.nk-gl-on ._3x1HklzyDs4TEjACrRO2tB ._1ijTaXJJA5YWl_fW2IxcaT {
+	display: none !important;
+}
+html:not(.nk-gl-on) .nk-gl {
+	display: none;
+}
+.nk-gl {
+	position: relative;
+	flex: 1;
+	min-height: 0;
+}
+.nk-gl-scroll {
+	position: absolute;
+	inset: 0;
+	overflow-y: auto;
+	padding: 0 8px 8px;
+	box-sizing: border-box;
+	contain: strict;
+	will-change: scroll-position;
+}
+.nk-gl-scroll::-webkit-scrollbar {
+	width: 0;
+}
+.nk-gl-spacer {
+	position: relative;
+	contain: layout style;
+}
+.nk-gl .nk-gl-spacer > * {
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: 0;
+	box-sizing: border-box;
+	contain: layout style;
+}
+
+/* Collection header: "Favorites · 62", chevron on the right (as the group headers of the friends list) */
+.nk-gl-header {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	padding: 0 4px;
+	color: var(--text-muted-color);
+	font-size: 13px;
+	font-weight: 700;
+	cursor: pointer;
+}
+.nk-gl-header::after {
+	content: "";
+	flex-shrink: 0;
+	width: 16px;
+	height: 16px;
+	margin-left: auto;
+	background-color: var(--text-muted-color);
+	-webkit-mask: url("../../../Patches/Icons/Gamescope/arrow-up.svg") center / contain no-repeat;
+	transition: background-color .1s ease-in-out, transform .2s ease-out;
+}
+.nk-gl-header:hover::after {
+	background-color: var(--text-bright-color);
+}
+.nk-gl-header.collapsed::after {
+	transform: rotate(180deg);
+}
+.nk-gl-header-name {
+	min-width: 0;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+.nk-gl-header-name:hover {
+	color: var(--text-bright-color);
+}
+.nk-gl-count {
+	flex-shrink: 0;
+}
+
+/* Game: shared */
+.nk-gl-game {
+	position: relative;
+	display: flex;
+	align-items: center;
+	cursor: pointer;
+}
+.nk-gl-icon {
+	flex-shrink: 0;
+	object-fit: cover;
+	background: var(--button-background);
+	opacity: 0;
+	transition: opacity .1s ease-out;
+}
+.nk-gl-icon.is-ready {
+	opacity: 1;
+}
+.nk-gl-icon.is-cached {
+	opacity: 1;
+	transition: none;
+}
+.nk-gl-text {
+	flex: 1;
+	min-width: 0;
+}
+.nk-gl-name,
+.nk-gl-sub {
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+.nk-gl-name {
+	color: var(--text-bright-color);
+}
+.nk-gl-sub {
+	color: var(--text-muted-color);
+}
+.nk-gl-game.running .nk-gl-name,
+.nk-gl-game.running .nk-gl-sub {
+	color: var(--status-playing);
+}
+.nk-gl-game.busy .nk-gl-sub {
+	color: var(--SystemAccentColor);
+}
+.nk-gl-progress {
+	display: none !important;
+}
+.nk-gl-progress::before {
+	content: "";
+	display: block;
+	width: var(--p, 0%);
+	height: 100%;
+	background: var(--SystemAccentColor);
+}
+
+/* Plaques (default): direct background + contain (no isolation/::before layer per row) */
+.nk-gl[data-style="plaques"] .nk-gl-game {
+	gap: 10px;
+	padding: 0 8px 0 6px;
+	border-radius: var(--button-radius);
+	background: var(--button-background);
+	transition: background-color .1s ease-out;
+}
+.nk-gl[data-style="plaques"] .nk-gl-game:hover {
+	background: var(--button-hover-background);
+}
+.nk-gl[data-style="plaques"] .nk-gl-game.selected {
+	background: var(--SystemAccentColor-Transparent);
+}
+.nk-gl[data-style="plaques"] .nk-gl-game.selected:hover {
+	background: var(--SystemAccentColor-Transparent-Alt);
+}
+.nk-gl[data-style="plaques"] .nk-gl-icon {
+	width: 32px;
+	height: 32px;
+	border-radius: 5px;
+}
+.nk-gl[data-style="plaques"] .nk-gl-name {
+	font-size: 13px;
+	font-weight: 700;
+	line-height: 17px;
+}
+.nk-gl[data-style="plaques"] .nk-gl-sub {
+	font-size: 11px;
+	line-height: 14px;
+}
+.nk-gl[data-style="plaques"] .nk-gl-progress {
+	bottom: 3px;
+}
+
+/* Compact: one line, 26px */
+.nk-gl[data-style="compact"] .nk-gl-game {
+	gap: 8px;
+	padding: 0 6px;
+	border-radius: var(--button-radius);
+}
+.nk-gl[data-style="compact"] .nk-gl-game:hover {
+	background: var(--button-hover-background);
+}
+.nk-gl[data-style="compact"] .nk-gl-game.selected {
+	background: var(--SystemAccentColor-Transparent);
+}
+.nk-gl[data-style="compact"] .nk-gl-game.selected:hover {
+	background: var(--SystemAccentColor-Transparent-Alt);
+}
+.nk-gl[data-style="compact"] .nk-gl-icon {
+	width: 16px;
+	height: 16px;
+	border-radius: 3px;
+}
+.nk-gl[data-style="compact"] .nk-gl-text {
+	display: flex;
+	align-items: center;
+	gap: 0;
+}
+.nk-gl[data-style="compact"] .nk-gl-name {
+	min-width: 0;
+	font-size: 13px;
+}
+.nk-gl[data-style="compact"] .nk-gl-sub {
+	display: inline-flex;
+	align-items: center;
+	flex-shrink: 0;
+	font-size: 11px;
+	line-height: 1;
+	padding-top: 1px;
+}
+.nk-gl[data-style="compact"] .nk-gl-sub::before {
+	content: "·";
+	margin: 0 6px;
+	color: var(--text-muted-color);
+	opacity: 0.7;
+}
+.nk-gl[data-style="compact"] .nk-gl-progress {
+	bottom: 1px;
+	height: 2px;
+}
+
+/* Icons: status and friends playing - the round icons of the other styles in the corner of the cover. Their tint */
+/* lies on the card's color, so they read on any picture */
+.nk-gl-badges {
+	position: absolute;
+	right: 4px;
+	bottom: 4px;
+	display: flex;
+	gap: 2px;
+}
+.nk-gl .nk-gl-badges > .nk-gl-badge {
+	margin: 0;
+	box-shadow: 0 0 0 2px var(--secondary-background);
+	background: color-mix(in srgb, var(--SystemAccentColor) 20%, var(--secondary-background)) !important; /* solid */
+}
+.nk-gl .nk-gl-badges > .nk-gl-badge.friends {
+	background: color-mix(in srgb, var(--status-playing) 20%, var(--secondary-background)) !important;
+}
+
+/* Icons: narrow list - 2 square covers in a row, wide - 3 covers in full (2:3) (Game List.js); name in the tooltip */
+.nk-gl-iconrow {
+	display: grid;
+	grid-template-columns: repeat(var(--cols), var(--cell));
+	gap: 6px;
+	align-content: start;
+}
+.nk-gl[data-style="icons"] .nk-gl-game {
+	width: var(--cell);
+	height: calc(var(--cell) * var(--ratio, 1));
+	border-radius: var(--button-radius);
+	overflow: hidden;
+	transition: transform .15s ease-out;
+}
+.nk-gl[data-style="icons"] .nk-gl-game:hover {
+	transform: scale(1.05);
+}
+.nk-gl[data-style="icons"] .nk-gl-game.selected {
+	outline: 2px solid var(--SystemAccentColor);
+	outline-offset: -2px;
+}
+.nk-gl[data-style="icons"] .nk-gl-icon {
+	width: 100%;
+	height: 100%;
+	object-position: center top;
+}
+.nk-gl-dot {
+	position: absolute;
+	right: 4px;
+	bottom: 4px;
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: var(--status-playing);
+	box-shadow: 0 0 0 2px var(--nk-lib-card, var(--main-background));
+}
+.nk-gl[data-style="icons"] .nk-gl-progress {
+	left: 4px;
+	right: 4px;
+	bottom: 4px;
+}
+
+/* Top: one row - Home, collections, category, search (filters inside it) */
+._3x1HklzyDs4TEjACrRO2tB {
+	display: grid !important;
+	grid-template-columns: 32px 32px 32px minmax(0, 1fr);
+	grid-template-rows: auto auto minmax(0, 1fr);
+	gap: 8px;
+	padding: 8px 8px 0;
+	box-sizing: border-box;
+}
+._3x1HklzyDs4TEjACrRO2tB::after {
+	content: "";
+	grid-column: 1 / -1;
+	grid-row: 2;
+	height: 1px;
+	background: var(--button-background);
+}
+._3x1HklzyDs4TEjACrRO2tB > :is(._2TKEazUUS3TlniZfpc8OOe, ._1ZS_xta5HMXzR8JgxDH6n7, ._20QAC4WMXm8qFE8waUT5oo) {
+	display: contents !important;
+}
+._3x1HklzyDs4TEjACrRO2tB > :is(._1ijTaXJJA5YWl_fW2IxcaT, .nk-gl) {
+	grid-column: 1 / -1;
+	grid-row: 3;
+	margin: -4px -8px 0; /* the list keeps its own 8px sides, tightened under the divider */
+}
+/* Home, collections, category: 32px buttons */
+._3AhYljPF4e4E8LaBt-FoY0 {
+	grid-area: 1 / 1;
+}
+._2CEKFex6JMsAse2lqMMjUp {
+	grid-area: 1 / 2;
+}
+._2WgQEFvIzJw_SHNGbjtRFU {
+	grid-area: 1 / 3;
+}
+:is(._3AhYljPF4e4E8LaBt-FoY0, ._2CEKFex6JMsAse2lqMMjUp, ._2WgQEFvIzJw_SHNGbjtRFU) {
+	width: 32px !important;
+	height: 32px !important;
+	margin: 0 !important;
+	padding: 0 !important;
+}
+:is(._3AhYljPF4e4E8LaBt-FoY0, ._2CEKFex6JMsAse2lqMMjUp) :is(.Bar, .CollectionBar),
+._2WgQEFvIzJw_SHNGbjtRFU .MenuHeader {
+	position: relative;
+	display: flex !important;
+	align-items: center;
+	justify-content: center;
+	width: 32px !important;
+	height: 32px !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	border-radius: var(--button-radius) !important;
+	background: var(--button-background) !important;
+	color: var(--text-muted-color);
+	cursor: pointer;
+}
+:is(._3AhYljPF4e4E8LaBt-FoY0, ._2CEKFex6JMsAse2lqMMjUp) :is(.Bar, .CollectionBar):hover,
+._2WgQEFvIzJw_SHNGbjtRFU .MenuHeader:hover {
+	background: var(--button-hover-background) !important;
+	color: var(--text-bright-color);
+}
+._3AhYljPF4e4E8LaBt-FoY0 .Bar.Selected,
+.HomeBox .Bar:is(.Selected, [aria-current="page"]),
+.CollectionsButton .CollectionBar:has([aria-current="page"]) {
+	background: var(--SystemAccentColor-Transparent) !important;
+	color: var(--SystemAccentColor) !important;
+}
+._3AhYljPF4e4E8LaBt-FoY0 .Bar.Selected:hover,
+.HomeBox .Bar:is(.Selected, [aria-current="page"]):hover,
+.CollectionsButton .CollectionBar:has([aria-current="page"]):hover {
+	background: var(--SystemAccentColor-Transparent-Alt) !important;
+	color: var(--SystemAccentColor) !important;
+}
+/* Steam's art and text in them: off, our icon instead */
+._3AhYljPF4e4E8LaBt-FoY0 .Bar > *,
+._2WgQEFvIzJw_SHNGbjtRFU .MenuHeader > *,
+._2WgQEFvIzJw_SHNGbjtRFU .ScrollToTop,
+._36r2az6roul_Oej7D4BMI6 {
+	display: none !important;
+}
+._3AhYljPF4e4E8LaBt-FoY0 .Bar::before,
+._2WgQEFvIzJw_SHNGbjtRFU .MenuHeader::before {
+	content: "";
+	width: 18px;
+	height: 18px;
+	background: currentColor;
+	-webkit-mask: url("../../../Patches/Icons/Steam Export/Big Picture/Home.svg") center / contain no-repeat;
+}
+._2WgQEFvIzJw_SHNGbjtRFU .MenuHeader::before {
+	-webkit-mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Games.svg");
+}
+._2CEKFex6JMsAse2lqMMjUp .CollectionButton {
+	width: 32px !important;
+	height: 32px !important;
+	margin: 0 !important;
+	background: none !important;
+	display: flex !important;
+	align-items: center;
+	justify-content: center;
+	color: inherit !important;
+}
+/* Filters: the third button (where the category was); search: rounded as in the chat, only the magnifier inside */
+._2WgQEFvIzJw_SHNGbjtRFU {
+	display: none !important;
+}
+._12vo5L1hsNGdao6_ssuirS {
+	grid-area: 1 / 4;
+	margin: 0 !important;
+}
+.vCCmYvn9yQ_V8CpKupllU {
+	grid-area: 1 / 3;
+	margin: 0 !important;
+}
+._12vo5L1hsNGdao6_ssuirS {
+	width: auto !important;
+	min-width: 0;
+}
+._12vo5L1hsNGdao6_ssuirS input.DialogInput {
+	height: 32px !important;
+	padding: 0 34px 0 14px !important; /* magnifier / clear on the right */
+	width: 100% !important; /* Steam gives it a fixed width */
+	box-sizing: border-box;
+	border-radius: 16px !important;
+	background: var(--button-background) !important;
+	box-shadow: none !important;
+}
+.vCCmYvn9yQ_V8CpKupllU {
+	position: relative;
+	z-index: 1;
+}
+.vCCmYvn9yQ_V8CpKupllU .AdvancedSearchButton {
+	display: flex !important;
+	align-items: center;
+	justify-content: center;
+	width: 32px !important;
+	height: 32px !important;
+	border-radius: var(--button-radius) !important;
+	background: var(--button-background) !important;
+	color: var(--text-muted-color);
+	cursor: pointer;
+	transition: background-color .15s ease-out, color .15s ease-out;
+}
+.vCCmYvn9yQ_V8CpKupllU .AdvancedSearchButton:hover {
+	background: var(--button-hover-background) !important;
+	color: var(--text-bright-color);
+}
+.vCCmYvn9yQ_V8CpKupllU .AdvancedSearchButton > * {
+	display: none !important;
+}
+.vCCmYvn9yQ_V8CpKupllU .AdvancedSearchButton::before,
+._2CEKFex6JMsAse2lqMMjUp .CollectionButton::before {
+	content: "";
+	width: 18px;
+	height: 18px;
+	background: currentColor;
+	-webkit-mask: url("../../../Patches/Icons/Steam Export/Big Picture/Filter.svg") center / contain no-repeat;
+}
+/* Collections: our icon, as Home (Steam's four boxes off) */
+._2CEKFex6JMsAse2lqMMjUp .CollectionButton::before {
+	-webkit-mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Library.svg");
+	width: 18px;
+	height: 18px;
+}
+._2CEKFex6JMsAse2lqMMjUp .CollectionButton > * {
+	display: none !important;
+}
+._12vo5L1hsNGdao6_ssuirS {
+	position: relative;
+}
+._12vo5L1hsNGdao6_ssuirS::before {
+	content: "";
+	position: absolute;
+	top: 8px;
+	right: 12px;
+	z-index: 1;
+	width: 16px;
+	height: 16px;
+	background: var(--text-muted-color);
+	-webkit-mask: url("../../../Patches/Icons/Steam Export/Big Picture/Search.svg") center / contain no-repeat;
+	pointer-events: none;
+}
+/* Something typed: the clear button takes the magnifier's place */
+._12vo5L1hsNGdao6_ssuirS:has(.DialogInput_ClearAction)::before {
+	display: none;
+}
+._12vo5L1hsNGdao6_ssuirS .DialogInput_ClearAction {
+	position: absolute;
+	top: 8px !important;
+	right: 12px !important;
+	z-index: 1;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 16px !important;
+	height: 16px !important;
+	margin: 0 !important;
+	color: var(--text-muted-color);
+	cursor: pointer;
+}
+._12vo5L1hsNGdao6_ssuirS .DialogInput_ClearAction:hover {
+	color: var(--text-bright-color);
+}
+._12vo5L1hsNGdao6_ssuirS .DialogInput_ClearAction svg {
+	width: 12px !important;
+	height: 12px !important;
+	margin: 0 !important;
+}
+._12vo5L1hsNGdao6_ssuirS .DialogInput_ClearAction line {
+	stroke: currentColor !important;
+	stroke-width: 28 !important;
+	stroke-linecap: round;
+}
+/* Category menu: Steam sizes it to its button (32px here) */
+.contextMenu.EDl_mzaY3WxkgmYVD8W4d.DropDown {
+	width: auto !important;
+	min-width: 220px;
+}
+
+/* Hover: smooth both ways */
+.nk-gl[data-style="compact"] .nk-gl-game,
+:is(._3AhYljPF4e4E8LaBt-FoY0, ._2CEKFex6JMsAse2lqMMjUp) :is(.Bar, .CollectionBar),
+._2WgQEFvIzJw_SHNGbjtRFU .MenuHeader {
+	transition: background-color .15s ease-out, color .15s ease-out !important;
+}
+/* Search text: the same with and without hover */
+._12vo5L1hsNGdao6_ssuirS input.DialogInput::placeholder {
+	color: var(--text-muted-color) !important;
+	font-style: normal !important;
+	opacity: 1 !important;
+}
+
+/* Status and friends: round icons on the right (update, download... / friends playing), tooltips from script */
+.nk-gl-badge {
+	flex: none;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 24px;
+	height: 24px;
+	margin-left: 6px;
+	border-radius: 50%;
+	background: color-mix(in srgb, var(--SystemAccentColor) 20%, transparent);
+	color: var(--SystemAccentColor);
+	cursor: default;
+}
+.nk-gl-badge + .nk-gl-badge {
+	margin-left: 2px;
+}
+.nk-gl-badge::before {
+	content: "";
+	width: 14px;
+	height: 14px;
+	background: currentColor;
+	-webkit-mask: url("../../../Patches/Icons/Steam Export/Big Picture/Update.svg") center / contain no-repeat;
+}
+.nk-gl-badge.download::before {
+	-webkit-mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Download.svg");
+}
+.nk-gl-badge.sync::before {
+	-webkit-mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Refresh.svg");
+}
+.nk-gl-badge.friends {
+	background: var(--status-playing-tint);
+	color: var(--status-playing);
+}
+.nk-gl-badge.friends::before {
+	-webkit-mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Friends.svg");
+}
+.nk-gl[data-style="compact"] .nk-gl-badge {
+	width: 20px;
+	height: 20px;
+}
+.nk-gl[data-style="compact"] .nk-gl-badge::before {
+	width: 12px;
+	height: 12px;
+}
+
+/* Badge tooltip | look of the theme's tooltips (as the party tooltip of the friends list) */
+#nk-gl-tip {
+	position: fixed;
+	z-index: 1000;
+	display: grid;
+	gap: 7px;
+	max-width: min(320px, calc(100vw - 16px));
+	padding: 8px 10px;
+	box-sizing: border-box;
+	border-radius: 2px;
+	background-color: var(--tooltip-background);
+	box-shadow: 1px 1px 8px var(--tooltip-shadow), 2px 2px 16px 1px var(--tooltip-shadow);
+	color: var(--tooltip-text);
+	font-size: 12px;
+	pointer-events: none;
+	opacity: 0;
+	transition: opacity .15s;
+}
+#nk-gl-tip[data-shown] {
+	opacity: 1;
+}
+.nk-gl-tip-row {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+}
+.nk-gl-tip-row > img {
+	flex: none;
+	width: 20px;
+	height: 20px;
+	border-radius: var(--avatar-radius, 50%);
+}
+.nk-gl-tip-row > div {
+	min-width: 0;
+}
+.nk-gl-tip-name,
+.nk-gl-tip-status {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.nk-gl-tip-status {
+	color: var(--tooltip-subtext);
+}
+.nk-gl-tip-status:empty {
+	display: none;
+}
+/* One line (status): as Steam's own tooltips */
+#nk-gl-tip.simple {
+	padding: 6px 8px;
+	font-size: 13px;
+}
+
+/* Folded list: a rail of 48px (Game List.js) instead of the lone unfold button - the buttons of the top row, then */
+/* the list as plaques of 32px (as the buttons of the header), collections as short lines */
+.nk-gl-rail {
+	display: none;
+}
+html.nk-lib-left-off ._9sPoVBFyE_vE87mnZJ5aB {
+	flex: 0 0 48px !important;
+	width: 48px !important;
+}
+html.nk-lib-left-off ._9sPoVBFyE_vE87mnZJ5aB > .nk-lib-rail {
+	display: none !important;
+}
+html.nk-lib-left-off .nk-gl-rail {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 8px;
+	position: absolute;
+	inset: 0; /* the card must not grow with the list (it scrolls inside) */
+	padding: 8px 0;
+	box-sizing: border-box;
+}
+.nk-gl-rail-button {
+	flex: none;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	border: none;
+	border-radius: var(--button-radius);
+	background: var(--button-background);
+	color: var(--text-muted-color);
+	cursor: pointer;
+	transition: background-color .15s ease-out, color .15s ease-out;
+}
+.nk-gl-rail-button:hover {
+	background: var(--button-hover-background);
+	color: var(--text-bright-color);
+}
+.nk-gl-rail-button.selected {
+	background: var(--SystemAccentColor-Transparent);
+	color: var(--SystemAccentColor);
+}
+.nk-gl-rail-button.selected:hover {
+	background: var(--SystemAccentColor-Transparent-Alt);
+	color: var(--SystemAccentColor);
+}
+.nk-gl-rail-button::before {
+	content: "";
+	width: 20px;
+	height: 20px;
+	background: currentColor;
+	-webkit-mask: url("../../../Patches/Icons/Steam Export/Big Picture/Home.svg") center / contain no-repeat;
+}
+.nk-gl-rail-button.collections::before {
+	-webkit-mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Library.svg");
+}
+.nk-gl-rail-button.filters::before {
+	-webkit-mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Filter.svg");
+}
+.nk-gl-rail-button.search::before {
+	-webkit-mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Search.svg");
+	width: 16px;
+	height: 16px;
+}
+.nk-gl-rail-button.expand {
+	margin-top: 0;
+}
+.nk-gl-rail-button.expand::before {
+	-webkit-mask-image: url("../../../Patches/Icons/Gamescope/arrow-right.svg");
+}
+html.nk-lib-swapped .nk-gl-rail-button.expand::before {
+	-webkit-mask-image: url("../../../Patches/Icons/Gamescope/arrow-left.svg");
+	mask-image: url("../../../Patches/Icons/Gamescope/arrow-left.svg");
+}
+.nk-gl-rail-line {
+	flex: none;
+	width: 32px;
+	height: 1px;
+	background: var(--button-background);
+}
+/* The list: scrolls, no scrollbar */
+.nk-gl-rail-games {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 4px;
+	width: 100%;
+	min-height: 0;
+	margin-top: 0;
+	overflow-y: auto;
+}
+.nk-gl-rail-games::-webkit-scrollbar {
+	width: 0;
+}
+/* Collection: a short line, its name in the tooltip; folded - dimmer */
+.nk-gl-rail-collection {
+	flex: none;
+	display: flex;
+	align-items: center;
+	width: 32px;
+	height: 16px;
+	cursor: pointer;
+}
+.nk-gl-rail-collection::before {
+	content: "";
+	width: 100%;
+	height: 2px;
+	border-radius: 1px;
+	background: var(--text-muted-color);
+	opacity: .5;
+	transition: opacity .15s ease-out;
+}
+.nk-gl-rail-collection:hover::before {
+	opacity: 1;
+}
+.nk-gl-rail-collection.collapsed::before {
+	opacity: .25;
+}
+/* Game: a 32px plaque with its icon, as a button of the header */
+.nk-gl-rail-game {
+	position: relative;
+	flex: none;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	border-radius: var(--button-radius);
+	background: var(--button-background);
+	cursor: pointer;
+	transition: background-color .15s ease-out;
+}
+.nk-gl-rail-game:hover {
+	background: var(--button-hover-background);
+}
+.nk-gl-rail-game.selected {
+	background: var(--SystemAccentColor-Transparent);
+}
+.nk-gl-rail-game.selected:hover {
+	background: var(--SystemAccentColor-Transparent-Alt);
+}
+.nk-gl-rail-game > img {
+	width: 22px;
+	height: 22px;
+	border-radius: 4px;
+}
+.nk-gl-rail-game > .nk-gl-dot {
+	right: 2px;
+	bottom: 2px;
+	width: 7px;
+	height: 7px;
+}
+/* For now: no filters / search buttons and no collection lines in the rail */
+.nk-gl-rail-button:is(.filters, .search),
+.nk-gl-rail-collection {
+	display: none !important;
+}
+
+/* Skeleton rows while Steam starts (Game List.js: .nk-gl-loading), in the sizes of the current style */
+.nk-gl-skeleton {
+	display: none;
+}
+.nk-gl.nk-gl-loading .nk-gl-skeleton {
+	display: flex;
+	flex-direction: column;
+}
+.nk-gl-skeleton-row {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	height: 44px;
+	margin-bottom: 4px;
+	padding: 0 6px;
+	border-radius: var(--button-radius);
+	background: var(--button-background); /* as a plaque of a game */
+}
+.nk-gl-skeleton-icon {
+	flex: none;
+	width: 32px;
+	height: 32px;
+	border-radius: 5px;
+}
+.nk-gl-skeleton-line {
+	width: 60%;
+	height: 12px;
+	border-radius: 6px;
+}
+.nk-gl-skeleton-row:nth-child(3n + 2) .nk-gl-skeleton-line { width: 45%; }
+.nk-gl-skeleton-row:nth-child(3n) .nk-gl-skeleton-line { width: 72%; }
+/* Classic: thin rows, small icons */
+.nk-gl[data-style="compact"] .nk-gl-skeleton-row {
+	gap: 8px;
+	height: 26px;
+	margin: 0;
+	background: none;
+}
+.nk-gl[data-style="compact"] .nk-gl-skeleton-icon {
+	width: 16px;
+	height: 16px;
+	border-radius: 3px;
+}
+.nk-gl[data-style="compact"] .nk-gl-skeleton-line {
+	height: 10px;
+}
+/* Icons: covers in a grid, no lines */
+.nk-gl.nk-gl-loading[data-style="icons"] .nk-gl-skeleton {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 6px;
+}
+.nk-gl[data-style="icons"] .nk-gl-skeleton-row {
+	height: auto;
+	margin: 0;
+	padding: 0;
+	background: none;
+}
+.nk-gl[data-style="icons"] .nk-gl-skeleton-icon {
+	width: 100%;
+	height: auto;
+	aspect-ratio: 1;
+	border-radius: var(--button-radius);
+}
+.nk-gl[data-style="icons"] .nk-gl-skeleton-line {
+	display: none;
+}
+
+/* Search: no line under the field (Steam's input border) */
+._12vo5L1hsNGdao6_ssuirS input.DialogInput {
+	border: none !important;
+	box-shadow: none !important;
+}

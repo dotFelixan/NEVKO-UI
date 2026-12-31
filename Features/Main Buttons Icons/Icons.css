@@ -27,16 +27,15 @@
 	-webkit-mask-image: url("../../Patches/Icons/Steam/Store.svg");
 	mask-image: url("../../Patches/Icons/Steam/Store.svg");
 }
-/* Library: the four squares of library.svg drawn on whole pixels (7px + 2px gap), */
-/* scaled down as a mask their edges land between pixels and look uneven */
+/* Library: the four squares of library.svg drawn on whole pixels (6px + 2px gap = 14px, centered in 20px box) */
 ._2D64jIEK7wpUR_NlObDW76 > ._7AlhCx3XGzBeIrQaCneUD:nth-of-type(2) > ._19axKcqYRuaJ8vdYKYmtTQ::before {
 	-webkit-mask-image: none;
 	mask-image: none;
 	background:
-		linear-gradient(currentColor, currentColor) 2px 2px / 7px 7px no-repeat,
-		linear-gradient(currentColor, currentColor) 11px 2px / 7px 7px no-repeat,
-		linear-gradient(currentColor, currentColor) 2px 11px / 7px 7px no-repeat,
-		linear-gradient(currentColor, currentColor) 11px 11px / 7px 7px no-repeat;
+		linear-gradient(currentColor, currentColor) 3px 3px / 6px 6px no-repeat,
+		linear-gradient(currentColor, currentColor) 11px 3px / 6px 6px no-repeat,
+		linear-gradient(currentColor, currentColor) 3px 11px / 6px 6px no-repeat,
+		linear-gradient(currentColor, currentColor) 11px 11px / 6px 6px no-repeat;
 }
 /* Community */
 ._2D64jIEK7wpUR_NlObDW76 > ._7AlhCx3XGzBeIrQaCneUD:nth-of-type(3) > ._19axKcqYRuaJ8vdYKYmtTQ::before {

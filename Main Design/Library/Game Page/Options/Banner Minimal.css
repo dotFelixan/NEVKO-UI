@@ -1,0 +1,4 @@
+/* Game page banner size: Minimal */
+:root {
+	--nk-gp-banner-ratio: .32;
+}

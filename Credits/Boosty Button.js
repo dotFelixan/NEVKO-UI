@@ -1,30 +1,17 @@
 // Boosty button in NEVKO-UI row (Millennium themes list)
 
-;(() => {
+;(start => window.NEVKO_TEXT ? start() : addEventListener("nevko-text", start, { once: true }))(() => { // texts: Patches/Translations/Translations.js
   "use strict"
 
   const THEME_NAME = "nevko-ui"
-  const BOOSTY_URL = "https://boosty.to/dotfelixan"
+  const BOOSTY_URL = "https://boosty.to/dotfelixan/single-payment/donation/852455/target?share=target_link"
   const THEME_ROW = "[class*='MillenniumThemes_ThemeItem']"
 
   const ICON = `<svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" width="1em" height="1em">
     <path fill="currentColor" d="M2.661 14.337 6.801 0h6.362L11.88 4.444l-0.038 0.077 -3.378 11.733h3.15c-1.321 3.289 -2.35 5.867 -3.086 7.733 -5.816 -0.063 -7.442 -4.228 -6.02 -9.155M8.554 24l7.67 -11.035h-3.25l2.83 -7.073c4.852 0.508 7.137 4.33 5.791 8.952C20.16 19.81 14.344 24 8.68 24h-0.127z"/>
   </svg>`
 
-  const TOOLTIPS = {
-    en: "Support on Boosty", ru: "Поддержать на Boosty", uk: "Підтримати на Boosty",
-    be: "Падтрымаць на Boosty", de: "Auf Boosty unterstützen", fr: "Soutenir sur Boosty",
-    es: "Apoyar en Boosty", pt: "Apoiar no Boosty", it: "Sostieni su Boosty",
-    nl: "Steun op Boosty", pl: "Wspieraj na Boosty", cs: "Podpořit na Boosty",
-    sk: "Podporiť na Boosty", ro: "Susține pe Boosty", hu: "Támogatás a Boostyn",
-    bg: "Подкрепи в Boosty", hr: "Podrži na Boosty", sr: "Подржи на Boosty",
-    sl: "Podpri na Boosty", lt: "Remti Boosty", lv: "Atbalstīt Boosty",
-    et: "Toeta Boostys", fi: "Tue Boostyssä", sv: "Stöd på Boosty",
-    no: "Støtt på Boosty", da: "Støt på Boosty", el: "Υποστήριξη στο Boosty",
-    tr: "Boosty'de Destekle", ar: "ادعم على Boosty", ja: "Boostyで支援する",
-    ko: "Boosty에서 후원하기", zh: "在 Boosty 上支持", th: "สนับสนุนบน Boosty",
-    id: "Dukung di Boosty", vi: "Ủng hộ trên Boosty", kk: "Boosty-де қолдау",
-  }
+  const TOOLTIPS = NEVKO_TEXT.boostyTooltip
 
   function getTooltip() {
     const lang = (document.documentElement.lang || "en").toLowerCase()
@@ -171,4 +158,4 @@
   }
 
   document.body ? init() : document.addEventListener("DOMContentLoaded", init, { once: true })
-})()
+})

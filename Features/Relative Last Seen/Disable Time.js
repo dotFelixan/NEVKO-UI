@@ -1,6 +1,6 @@
 // Last Seen (label only) | "Online: 30 min ago" -> "Last seen: 30 min ago"
 
-;(() => {
+;(start => window.NEVKO_TEXT ? start() : addEventListener("nevko-text", start, { once: true }))(() => { // texts: Patches/Translations/Translations.js
   "use strict"
 
   const IS_WEB = /(^|\.)(steampowered|steamcommunity)\.com$/.test(location.hostname)
@@ -29,18 +29,7 @@
   const LOCALE = detectLocale()
   const pick = table => table[LOCALE] ?? table[LOCALE.split("-")[0]] ?? table.en
 
-  const PREFIX = pick({
-    ru: "Был(а) в сети", uk: "Був(ла) в мережі", bg: "Бил(а) онлайн",
-    en: "Last seen", de: "Zuletzt gesehen", fr: "Vu(e) le",
-    es: "Visto(a) el", pt: "Visto(a) em", it: "Visto(a) il",
-    nl: "Laatst gezien", pl: "Ostatnio widziany(a)", cs: "Naposledy viděn(a)",
-    sk: "Naposledy videný(á)", hu: "Utoljára látva", ro: "Văzut(ă) ultima dată",
-    hr: "Zadnji put viđen(a)", da: "Sidst set", fi: "Nähty viimeksi",
-    sv: "Senast sedd", no: "Sist sett", el: "Τελευταία εμφάνιση",
-    ar: "آخر ظهور", tr: "Son görülme", th: "เห็นล่าสุด",
-    vi: "Lần cuối thấy", id: "Terakhir dilihat", ja: "最終確認",
-    ko: "마지막으로 본 시간", zh: "最后上线时间", "zh-Hant": "最後上線",
-  })
+  const PREFIX = pick(NEVKO_TEXT.lastSeenLabel)
 
   // Steam prefixes
   const STEAM_PREFIX = new RegExp("^(" + [
@@ -181,4 +170,4 @@
   document.readyState === "loading"
     ? document.addEventListener("DOMContentLoaded", init, { once: true })
     : init()
-})()
+})

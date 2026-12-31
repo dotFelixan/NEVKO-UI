@@ -1,0 +1,4 @@
+/* Library Home: hide the Family Sharing copies badge (.NumberOfCopies) on game covers */
+.LibraryItemIcons .NumberOfCopies {
+	display: none !important;
+}

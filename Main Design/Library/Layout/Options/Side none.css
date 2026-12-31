@@ -1,0 +1,4 @@
+/* Library side panel: none */
+:root {
+	--nk-lib-side-tabs: none;
+}

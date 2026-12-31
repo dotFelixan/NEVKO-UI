@@ -1,0 +1,13 @@
+/* Game list: games that are not installed are dimmed, and no "Not installed" label (Game List.js reads the marker) */
+:root {
+	--nk-gl-off-label: hide;
+}
+.nk-gl-game.off :is(.nk-gl-icon, .nk-gl-text) {
+	opacity: .45;
+}
+.nk-gl[data-style="icons"] .nk-gl-game.off .nk-gl-icon {
+	opacity: .35;
+}
+.nk-gl-rail-game.off > img {
+	opacity: .45;
+}

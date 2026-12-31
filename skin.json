@@ -1,190 +1,398 @@
 {
   "name": "NEVKO-UI",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Another Design for Steam",
   "author": "dotFelixan",
-
   "RootColors": "Patches/Colors/root.css",
-
   "github": {
     "owner": "dotFelixan",
     "repo_name": "NEVKO-UI"
   },
-
-  "funding": { "boosty": "dotfelixan" },
-  "discord_support": { "inviteCodeExcludingLink": "UuAQWZ9HxE" },
-
+  "funding": {
+    "boosty": "dotfelixan"
+  },
+  "discord_support": {
+    "inviteCodeExcludingLink": "UuAQWZ9HxE"
+  },
   "header_image": "https://i.imgur.com/2aRCvrt.png",
   "splash_image": "https://i.imgur.com/dqCDCH2.png",
-  "tags": ["WIP", "Customizable", "Quality of Life", "Features", "Privacy", "Accents", "Redesign", "Minimal" ],
-
+  "tags": [
+    "WIP",
+    "Customizable",
+    "Quality of Life",
+    "Features",
+    "Privacy",
+    "Accents",
+    "Redesign",
+    "Minimal"
+  ],
   "Conditions": {
     "Badges for Contributors": {
-      "description": "Shows badges next to the names of Boosty supporters and people who helped with the theme (bug reports, fixes, ideas). Only people who use NEVKO-UI see them",
+      "description": "Shows badges next to Boosty supporters and contributors (visible only in NEVKO-UI)",
       "default": "yes",
       "tab": "General",
-	  "section": "Contributors",
+      "section": "Contributors",
       "values": {
         "no": {},
         "yes": {
           "TargetJs": {
-            "affects": ["^.*$", ".*"],
+            "affects": [
+              "^.*$",
+              ".*"
+            ],
             "src": "Credits/Badges for Contributors.js"
           }
         }
       }
     },
-
-    "Rounding Avatars": {
-      "description": "How round avatars are across Steam, from square to a full circle",
-      "default": "",
+    "New Year Event": {
+      "description": "Enables seasonal winter effects in the header (falling snow and snow caps on buttons)",
+      "default": "yes",
       "tab": "General",
-	  "section": "Users",
-      "values": { "": {} }
-    },
-
-    "Rounding Framed Avatars": {
-      "description": "How round avatars with a profile frame are, so the frame still fits around them",
-      "default": "",
-      "tab": "General",
-	  "section": "Users",
-      "values": { "": {} }
-    },
-
-    "Rounding Group Avatars": {
-      "description": "How round group chat and group avatars are, separately from regular avatars",
-      "default": "",
-      "tab": "General",
-	  "section": "Users",
-      "values": { "": {} }
-    },
-
-    "Online Indicator": {
-      "description": "Shows online status as Steam's classic side bar or as a small dot on the avatar",
-      "default": "Modern",
-      "tab": "General",
-	  "section": "Users",
-      "values": {
-        "Legacy": {
-          "TargetCss": {
-            "affects": ["^.*$"],
-            "src": "Features/Status Indicator/Legacy Status Indicator.css"
-			}
-          },
-        "Modern": {
-          "TargetCss": {
-            "affects": ["^.*$"],
-            "src": "Features/Status Indicator/Modern Status Indicator.css"
-          }
-        }
-      }
-    },
-
-    "Avatar Decoration": {
-      "description": "Hides avatar frames everywhere in Steam",
-      "default": "no",
-      "tab": "General",
-	  "section": "Users",
+      "section": "Events",
       "values": {
         "no": {},
         "yes": {
+          "TargetCss": {
+            "affects": [
+              "^Steam$"
+            ],
+            "src": "Features/Events/New Year/New Year Header.css"
+          },
           "TargetJs": {
-            "affects": ["^.*$"],
-            "src": "Features/Hide Decoration/HAD.js"
-          },
-          "TargetCss": {
-            "affects": ["^.*$"],
-            "src": "Features/Hide Decoration/HAD.css"
+            "affects": [
+              "^Steam$"
+            ],
+            "src": "Features/Events/New Year/New Year Header.js"
           }
         }
       }
     },
-
-    "Hide Custom Username Icon": {
-      "description": "Hides the small icon Steam shows next to custom usernames",
-      "default": "no",
-      "tab": "General",
-	  "section": "Users",
-      "values": {
-        "no": {},
-        "yes": {
-          "TargetCss": {
-            "affects": ["^.*$", ".*"],
-            "src": "Features/Hide Custom Username Icon/HCUI.css"
-          }
-        }
-      }
-    },
-
-    "Relative Last Seen": {
-      "description": "How \"Last seen\" is shown for offline friends, as Steam's usual text or as the exact time",
+    "Friend Last Seen": {
+      "description": "Shows offline friends' last seen time as exact time or Steam's default text",
       "default": "Exact Time",
       "tab": "General",
-	  "section": "General",
+      "section": "General",
       "values": {
         "Disable": {
           "TargetJs": {
-            "affects": ["^.*$", ".*"],
+            "affects": [
+              "^.*$",
+              ".*"
+            ],
             "src": "Features/Relative Last Seen/Disable Time.js"
           }
         },
         "Exact Time": {
           "TargetJs": {
-            "affects": ["^.*$", ".*"],
+            "affects": [
+              "^.*$",
+              ".*"
+            ],
             "src": "Features/Relative Last Seen/LastSeen.js"
           }
         }
       }
     },
-
-    "Bypass Age Verification": {
-      "description": "Skips the age check on store pages with mature content",
+    "Time Format": {
+      "description": "Overrides the 12/24-hour clock format used by Friend Last Seen",
+      "default": "System",
+      "tab": "General",
+      "section": "General",
+      "values": {
+        "System": {},
+        "24h": {
+          "TargetJs": {
+            "affects": [
+              "^.*$",
+              ".*"
+            ],
+            "src": "Features/Time Format/24h.js"
+          }
+        },
+        "12h": {
+          "TargetJs": {
+            "affects": [
+              "^.*$",
+              ".*"
+            ],
+            "src": "Features/Time Format/12h.js"
+          }
+        }
+      }
+    },
+    "Copy SteamID": {
+      "description": "Adds Copy SteamID to the friend Manage submenu and profile pages",
       "default": "no",
       "tab": "General",
-	  "section": "Other",
+      "section": "General",
       "values": {
         "no": {},
         "yes": {
           "TargetJs": {
-            "affects": [".*"],
+            "affects": [
+              "^.*$",
+              ".*"
+            ],
+            "src": "Features/Copy SteamID/Copy SteamID.js"
+          }
+        }
+      }
+    },
+    "Rounding Avatars": {
+      "description": "Controls avatar rounding across Steam, from square to circle",
+      "default": "",
+      "tab": "General",
+      "section": "Users",
+      "values": {
+        "": {}
+      }
+    },
+    "Rounding Framed Avatars": {
+      "description": "Controls rounding for avatars with profile frames",
+      "default": "",
+      "tab": "General",
+      "section": "Users",
+      "values": {
+        "": {}
+      }
+    },
+    "Rounding Group Avatars": {
+      "description": "Controls rounding for group and group chat avatars",
+      "default": "",
+      "tab": "General",
+      "section": "Users",
+      "values": {
+        "": {}
+      }
+    },
+    "Animated Avatars": {
+      "description": "Controls when animated avatars play",
+      "default": "Always",
+      "tab": "General",
+      "section": "Users",
+      "values": {
+        "Always": {},
+        "On Hover": {
+          "TargetCss": {
+            "affects": [
+              "^.*$",
+              ".*"
+            ],
+            "src": "Features/Animated Avatars/On Hover.css"
+          },
+          "TargetJs": {
+            "affects": [
+              "^.*$",
+              ".*"
+            ],
+            "src": "Features/Animated Avatars/Freeze Avatars.js"
+          }
+        },
+        "Off": {
+          "TargetCss": {
+            "affects": [
+              "^.*$",
+              ".*"
+            ],
+            "src": "Features/Animated Avatars/Off.css"
+          },
+          "TargetJs": {
+            "affects": [
+              "^.*$",
+              ".*"
+            ],
+            "src": "Features/Animated Avatars/Freeze Avatars.js"
+          }
+        }
+      }
+    },
+    "Hide Avatar Frames": {
+      "description": "Hides avatar frames across Steam",
+      "default": "no",
+      "tab": "General",
+      "section": "Users",
+      "values": {
+        "no": {},
+        "yes": {
+          "TargetJs": {
+            "affects": [
+              "^.*$"
+            ],
+            "src": "Features/Hide Decoration/HAD.js"
+          },
+          "TargetCss": {
+            "affects": [
+              "^.*$"
+            ],
+            "src": "Features/Hide Decoration/HAD.css"
+          }
+        }
+      }
+    },
+    "Hide Custom Username Icon": {
+      "description": "Hides the icon Steam shows next to custom usernames",
+      "default": "no",
+      "tab": "General",
+      "section": "Users",
+      "values": {
+        "no": {},
+        "yes": {
+          "TargetCss": {
+            "affects": [
+              "^.*$",
+              ".*"
+            ],
+            "src": "Features/Hide Custom Username Icon/HCUI.css"
+          }
+        }
+      }
+    },
+    "Mini-Profile Backgrounds": {
+      "description": "Hides custom backgrounds and videos in mini-profiles",
+      "default": "Show",
+      "tab": "General",
+      "section": "Users",
+      "values": {
+        "Show": {},
+        "Hide": {
+          "TargetCss": {
+            "affects": [
+              "^.*$",
+              ".*"
+            ],
+            "src": "Features/Hide Mini-Profile Backgrounds/Hide.css"
+          }
+        }
+      }
+    },
+    "Online Indicator": {
+      "description": "Shows online status as a classic side bar or a dot on the avatar",
+      "default": "Modern",
+      "tab": "General",
+      "section": "Users",
+      "values": {
+        "Legacy": {
+          "TargetCss": {
+            "affects": [
+              "^.*$"
+            ],
+            "src": "Features/Status Indicator/Legacy Status Indicator.css"
+          }
+        },
+        "Modern": {
+          "TargetCss": {
+            "affects": [
+              "^.*$"
+            ],
+            "src": "Features/Status Indicator/Modern Status Indicator.css"
+          }
+        }
+      }
+    },
+    "Bypass Age Verification": {
+      "description": "Skips age checks on mature store pages",
+      "default": "no",
+      "tab": "General",
+      "section": "Other",
+      "values": {
+        "no": {},
+        "yes": {
+          "TargetJs": {
+            "affects": [
+              ".*"
+            ],
             "src": "Features/Bypass Age Verification/Bypass.js"
           }
         }
       }
     },
-
+    "Bypass Link Filter": {
+      "description": "Skips Steam's external link warning page",
+      "default": "no",
+      "tab": "General",
+      "section": "Other",
+      "values": {
+        "no": {},
+        "yes": {
+          "TargetJs": {
+            "affects": [
+              ".*"
+            ],
+            "src": "Features/Bypass Link Filter/Bypass.js"
+          }
+        }
+      }
+    },
+    "Skip Special Offers Popup": {
+      "description": "Automatically closes the Special Offers popup on startup",
+      "default": "no",
+      "tab": "General",
+      "section": "Other",
+      "values": {
+        "no": {
+          "TargetJs": {
+            "affects": [
+              "^Steam$"
+            ],
+            "src": "Features/Skip Special Offers Popup/Restore.js"
+          }
+        },
+        "yes": {
+          "TargetJs": {
+            "affects": [
+              "^Steam$"
+            ],
+            "src": "Features/Skip Special Offers Popup/Skip.js"
+          }
+        }
+      }
+    },
     "Fake Device Status": {
-      "description": "Shows a Big Picture or phone icon next to your status, as if you were on that device",
+      "description": "Shows a Big Picture or Mobile icon next to your status",
       "default": "Disabled",
       "tab": "General",
-	  "section": "Other",
+      "section": "Other",
       "values": {
         "Disabled": {},
         "Big Picture": {
           "TargetCss": {
-            "affects": ["^Steam$"],
+            "affects": [
+              "^Steam$"
+            ],
             "src": "Features/Client Type/Big Picture.css"
           }
         },
         "Mobile": {
           "TargetCss": {
-            "affects": ["^Steam$"],
+            "affects": [
+              "^Steam$"
+            ],
             "src": "Features/Client Type/Mobile.css"
           }
         }
       }
     },
-
     "Rounding Buttons": {
-      "description": "How round buttons, menus and cards are across the theme",
+      "description": "Controls rounding for buttons, menus, and controls",
       "default": "",
       "tab": "UI Personalization",
-	  "section": "Main",
-      "values": { "": {} }
+      "section": "Main",
+      "values": {
+        "": {}
+      }
     },
-
+    "Rounding Backgrounds": {
+      "description": "Controls rounding for cards, panels, and chat backgrounds",
+      "default": "",
+      "tab": "UI Personalization",
+      "section": "Main",
+      "values": {
+        "": {}
+      }
+    },
     "Button Press Animation": {
-      "description": "Buttons shrink a little when you click them",
+      "description": "Shrinks buttons slightly when clicked",
       "default": "yes",
       "tab": "UI Personalization",
       "section": "Main",
@@ -192,677 +400,759 @@
         "no": {},
         "yes": {
           "TargetJs": {
-            "affects": ["^.*$"],
+            "affects": [
+              "^.*$"
+            ],
             "src": "Features/Animations/Actions/Button Press.js"
           }
         }
       }
     },
-
-    "Reorder Main Buttons": {
-      "description": "Swaps the Store and Library buttons in the header",
-      "default": "yes",
+    "Reduce Motion": {
+      "description": "Disables most transitions and animations across Steam",
+      "default": "no",
       "tab": "UI Personalization",
-	  "section": "Header",
+      "section": "Main",
       "values": {
         "no": {},
         "yes": {
           "TargetCss": {
-            "affects": ["^Steam$"],
-            "src": "Main Design/Header/Reorder Buttons.css"
+            "affects": [
+              "^.*$",
+              ".*"
+            ],
+            "src": "Features/Reduce Motion/Reduce Motion.css"
           }
         }
       }
     },
-
-    "Hide Profile Button": {
-      "description": "Removes the profile button from the header and moves its useful buttons to the account menu",
-      "default": "yes",
+    "Scrollbars": {
+      "description": "Controls scrollbar visibility and thickness",
+      "default": "Hidden",
       "tab": "UI Personalization",
-	  "section": "Header",
+      "section": "Main",
       "values": {
-        "no": {},
-        "yes": {
+        "Hidden": {},
+        "Thin": {
           "TargetCss": {
-            "affects": ["^Steam$", "Menu$", "SuperNav$", "Supernav$"],
-            "src": "Main Design/Header/Compact Profile Button/Hide Profile Button.css"
+            "affects": [
+              "^.*$",
+              ".*"
+            ],
+            "src": "Features/Scrollbars/Thin.css"
+          }
+        },
+        "Default": {
+          "TargetCss": {
+            "affects": [
+              "^.*$",
+              ".*"
+            ],
+            "src": "Features/Scrollbars/Default.css"
+          }
+        }
+      }
+    },
+    "Tooltip Style": {
+      "description": "Visual style for hover tooltips",
+      "default": "Steam",
+      "tab": "UI Personalization",
+      "section": "Main",
+      "values": {
+        "Steam": {},
+        "Legacy": {}
+      }
+    },
+    "UI Font": {
+      "description": "Changes the interface font across Steam",
+      "default": "Default",
+      "tab": "UI Personalization",
+      "section": "Main",
+      "values": {
+        "Default": {},
+        "Inter": {
+          "TargetCss": {
+            "affects": [
+              "^.*$",
+              ".*"
+            ],
+            "src": "Features/UI Font/Inter.css"
+          }
+        },
+        "Roboto": {
+          "TargetCss": {
+            "affects": [
+              "^.*$",
+              ".*"
+            ],
+            "src": "Features/UI Font/Roboto.css"
+          }
+        },
+        "Manrope": {
+          "TargetCss": {
+            "affects": [
+              "^.*$",
+              ".*"
+            ],
+            "src": "Features/UI Font/Manrope.css"
+          }
+        },
+        "System": {
+          "TargetCss": {
+            "affects": [
+              "^.*$",
+              ".*"
+            ],
+            "src": "Features/UI Font/System.css"
+          }
+        },
+        "Custom": {
+          "TargetCss": {
+            "affects": [
+              "^.*$",
+              ".*"
+            ],
+            "src": "Features/UI Font/Custom.css"
           },
           "TargetJs": {
-            "affects": ["^Steam$", "Menu$", "SuperNav$", "Supernav$"],
-            "src": "Main Design/Header/Compact Profile Button/Profile Buttons in Account Menu.js"
+            "affects": [
+              "^.*$",
+              ".*"
+            ],
+            "src": "Features/UI Font/Custom Font.js"
           }
         }
       }
     },
-
     "Main Buttons": {
-      "description": "Shows the header buttons as text, icons, or both",
+      "description": "Shows header buttons as text, icons, or both",
       "default": "Text and Icons",
       "tab": "UI Personalization",
       "section": "Header",
       "values": {
         "Text and Icons": {
           "TargetCss": {
-            "affects": ["^Steam$"],
+            "affects": [
+              "^Steam$"
+            ],
             "src": "Features/Main Buttons Icons/Text and Icons.css"
           }
         },
         "Icons": {
           "TargetCss": {
-            "affects": ["^Steam$"],
+            "affects": [
+              "^Steam$"
+            ],
             "src": "Features/Main Buttons Icons/Icons.css"
           }
         },
         "Text": {}
       }
     },
-
-    "Steam Modes Button": {
-      "description": "Adds a header button to switch to Big Picture or SteamVR",
-      "default": "no",
-      "tab": "UI Personalization",
-	  "section": "Header",
-      "values": {
-        "no": {},
-        "yes": {
-          "TargetJs": {
-            "affects": ["^Steam$"],
-            "src": "Main Design/Header/Steam Modes Button.js"
-          }
-        }
-      }
-    },
-
-    "Compact Manage Downloads Button": {
-      "description": "Turns the downloads button into a small icon with a progress bar",
-      "default": "no",
-      "tab": "UI Personalization",
-	  "section": "Header",
-      "values": {
-        "no": {},
-        "yes": {
-          "TargetCss": {
-            "affects": ["^Steam$"],
-            "src": "Main Design/Header/Compact Buttons/Compact Download Button.css"
-          }
-        }
-      }
-    },
-
     "Account Button": {
-      "description": "Chooses what the account button in the header shows",
+      "description": "Chooses what the header account button shows",
       "default": "Default",
       "tab": "UI Personalization",
-	  "section": "Header",
+      "section": "Header",
       "values": {
         "Default": {},
         "Minimal": {
           "TargetCss": {
-            "affects": ["^Steam$"],
+            "affects": [
+              "^Steam$"
+            ],
             "src": "Main Design/Header/Account Button Style/Minimal.css"
           }
-		},
+        },
         "Hide Nickname": {
           "TargetCss": {
-            "affects": ["^Steam$"],
+            "affects": [
+              "^Steam$"
+            ],
             "src": "Main Design/Header/Account Button Style/Nickname.css"
           }
-		},
+        },
         "Hide Balance": {
           "TargetCss": {
-            "affects": ["^Steam$"],
+            "affects": [
+              "^Steam$"
+            ],
             "src": "Main Design/Header/Account Button Style/Balance.css"
           }
-		},
+        },
         "Hide Both": {
           "TargetCss": {
-            "affects": ["^Steam$"],
+            "affects": [
+              "^Steam$"
+            ],
             "src": "Main Design/Header/Account Button Style/Balance and Nickname.css"
           }
         }
       }
     },
-
+    "Account Menu Shortcuts": {
+      "description": "Adds Profile, Friends, Activities, Inventory, and Status items to the account menu",
+      "default": "yes",
+      "tab": "UI Personalization",
+      "section": "Header",
+      "values": {
+        "no": {},
+        "yes": {
+          "TargetJs": {
+            "affects": [
+              "^Steam$",
+              "Menu$",
+              "SuperNav$",
+              "Supernav$"
+            ],
+            "src": "Main Design/Header/Compact Profile Button/Profile Buttons in Account Menu.js"
+          }
+        }
+      }
+    },
+    "Offline Mode Badge": {
+      "description": "How the downloads button shows Offline Mode (or No Connection) in the header: an icon, Steam's text, or hidden",
+      "default": "Icon",
+      "tab": "UI Personalization",
+      "section": "Header",
+      "values": {
+        "Icon": {
+          "TargetCss": {
+            "affects": [
+              "^Steam$"
+            ],
+            "src": "Main Design/Header/Offline Mode Badge/Icon.css"
+          }
+        },
+        "Text": {},
+        "Hidden": {
+          "TargetCss": {
+            "affects": [
+              "^Steam$"
+            ],
+            "src": "Main Design/Header/Offline Mode Badge/Hidden.css"
+          }
+        }
+      }
+    },
+    "Compact Downloads Button": {
+      "description": "Turns the downloads button into a compact icon with a progress bar",
+      "default": "no",
+      "tab": "UI Personalization",
+      "section": "Header",
+      "values": {
+        "no": {},
+        "yes": {
+          "TargetCss": {
+            "affects": [
+              "^Steam$"
+            ],
+            "src": "Main Design/Header/Compact Buttons/Compact Download Button.css"
+          },
+          "TargetJs": {
+            "affects": [
+              "^Steam$"
+            ],
+            "src": "Main Design/Header/Compact Buttons/Compact Download Button.js"
+          }
+        }
+      }
+    },
     "Window Buttons": {
-      "description": "Hides some or all of the minimize, maximize and close buttons",
+      "description": "Hides selected minimize, maximize, and close buttons",
       "default": "None",
       "tab": "UI Personalization",
-	  "section": "Header",
+      "section": "Header",
       "values": {
         "None": {},
         "[Collapse] Only": {
           "TargetCss": {
-            "affects": ["^.*$"],
+            "affects": [
+              "^.*$"
+            ],
             "src": "Main Design/Header/Window Buttons/collapse-o.css"
           }
         },
         "[Expand] Only": {
           "TargetCss": {
-            "affects": ["^.*$"],
+            "affects": [
+              "^.*$"
+            ],
             "src": "Main Design/Header/Window Buttons/expand-o.css"
           }
         },
         "[Close] Only": {
           "TargetCss": {
-            "affects": ["^.*$"],
+            "affects": [
+              "^.*$"
+            ],
             "src": "Main Design/Header/Window Buttons/close-o.css"
           }
         },
         "[Collapse + Expand]": {
           "TargetCss": {
-            "affects": ["^.*$"],
+            "affects": [
+              "^.*$"
+            ],
             "src": "Main Design/Header/Window Buttons/collapse-expand.css"
           }
         },
         "[Collapse + Close]": {
           "TargetCss": {
-            "affects": ["^.*$"],
+            "affects": [
+              "^.*$"
+            ],
             "src": "Main Design/Header/Window Buttons/collapse-close.css"
           }
         },
         "[Expand + Close]": {
           "TargetCss": {
-            "affects": ["^.*$"],
+            "affects": [
+              "^.*$"
+            ],
             "src": "Main Design/Header/Window Buttons/expand-close.css"
           }
         },
         "All": {
           "TargetCss": {
-            "affects": ["^.*$"],
+            "affects": [
+              "^.*$"
+            ],
             "src": "Main Design/Header/Window Buttons/hide all.css"
           }
         }
       }
     },
-
-    "Library Items": {
-      "description": "Hides the What's New section, the Add Shelf button, or both on the library home page",
-      "default": "None",
+    "Game List Style": {
+      "description": "Displays the game list as classic rows, plaques, or covers",
+      "default": "Plaques",
       "tab": "UI Personalization",
-	  "section": "Library",
+      "section": "Library Layout",
       "values": {
-        "None": {},
-        "[What's New] Only": {
+        "Classic": {
           "TargetCss": {
-            "affects": ["^Steam$"],
-            "src": "Main Design/Library/Hide Library Items/News.css"
+            "affects": [
+              "^Steam$"
+            ],
+            "src": "Main Design/Library/Game List/Options/Compact.css"
           }
         },
-        "[Add Shelf] Only": {
+        "Plaques": {
           "TargetCss": {
-            "affects": ["^Steam$"],
-            "src": "Main Design/Library/Hide Library Items/Shelf.css"
+            "affects": [
+              "^Steam$"
+            ],
+            "src": "Main Design/Library/Game List/Options/Plaques.css"
           }
         },
-        "Both": {
+        "Covers": {
           "TargetCss": {
-            "affects": ["^Steam$"],
-            "src": "Main Design/Library/Hide Library Items/Both.css"
+            "affects": [
+              "^Steam$"
+            ],
+            "src": "Main Design/Library/Game List/Options/Icons.css"
           }
         }
       }
     },
-
-    "Remove Shiny Effect": {
-      "description": "Removes the shine that runs across game covers when you hover them",
-      "default": "yes",
+    "Not Installed Games": {
+      "description": "Dims uninstalled games, hides their label, or both",
+      "default": "Default",
       "tab": "UI Personalization",
-	  "section": "Library",
+      "section": "Library Layout",
       "values": {
-        "no": {},
-        "yes": {
+        "Default": {},
+        "Dim": {
           "TargetCss": {
-            "affects": ["^Steam$"], 
-			"src": "Main Design/Library/Remove Shiny Effect/noShiny.css"
+            "affects": [
+              "^Steam$"
+            ],
+            "src": "Main Design/Library/Game List/Options/Dim Not Installed.css"
+          }
+        },
+        "Hide Label": {
+          "TargetCss": {
+            "affects": [
+              "^Steam$"
+            ],
+            "src": "Main Design/Library/Game List/Options/Hide Not Installed Label.css"
+          }
+        },
+        "Dim and Hide Label": {
+          "TargetCss": {
+            "affects": [
+              "^Steam$"
+            ],
+            "src": "Main Design/Library/Game List/Options/Dim and Hide Not Installed Label.css"
           }
         }
       }
     },
-
-    "Achievements Tab": {
-      "description": "Hides the Recent and Unreached Achievements sections in the achievements tab",
-      "default": "None",
+    "Library Home Header": {
+      "description": "Shows stats, filter chips, both, or neither above the library home",
+      "default": "Stats and Filters",
       "tab": "UI Personalization",
-	  "section": "Library",
+      "section": "Library Home",
       "values": {
-        "None": {},
-        "[Recent] Only": {
+        "Stats and Filters": {},
+        "Stats Only": {
           "TargetCss": {
-            "affects": ["^Steam$"],
-            "src": "Main Design/Library/Hide Library Items/Achievements/Recent.css"
+            "affects": [
+              "^Steam$"
+            ],
+            "src": "Main Design/Library/Home/Options/Top stats.css"
           }
         },
-        "[Unreached Achievements] Only": {
+        "Filters Only": {
           "TargetCss": {
-            "affects": ["^Steam$"],
-            "src": "Main Design/Library/Hide Library Items/Achievements/Missed Achievements.css"
+            "affects": [
+              "^Steam$"
+            ],
+            "src": "Main Design/Library/Home/Options/Top filters.css"
           }
         },
-        "Both": {
+        "None": {
           "TargetCss": {
-            "affects": ["^Steam$"],
-            "src": "Main Design/Library/Hide Library Items/Achievements/Both.css"
+            "affects": [
+              "^Steam$"
+            ],
+            "src": "Main Design/Library/Home/Options/Top none.css"
           }
         }
       }
     },
-
-    "Hide Unread Count in Friends": {
-      "description": "Hides the unread message counter next to friends in the list",
+    "Last Played Game": {
+      "description": "Shows the last played game as a large card or inside the recent row",
+      "default": "Big",
+      "tab": "UI Personalization",
+      "section": "Library Home",
+      "values": {
+        "Big": {},
+        "In Row": {
+          "TargetCss": {
+            "affects": [
+              "^Steam$"
+            ],
+            "src": "Main Design/Library/Home/Options/Hero row.css"
+          }
+        }
+      }
+    },
+    "Hide Add Shelf": {
+      "description": "Hides the \"Add shelf\" row on the library home",
       "default": "no",
       "tab": "UI Personalization",
-      "section": "Friends&Chat",
+      "section": "Library Home",
       "values": {
         "no": {},
         "yes": {
           "TargetCss": {
-            "affects": ["^.*$"],
-            "src": "Main Design/Friends&Chats/Friends List/Unread/Hide Unread Count.css"
+            "affects": [
+              "^Steam$"
+            ],
+            "src": "Main Design/Library/Home/Options/Hide Add Shelf.css"
           }
         }
       }
     },
-
-    "Hide Unread Messages Group": {
-      "description": "Hides the Unread Messages group at the top of the friends list",
-      "default": "no",
+    "Family Sharing Copies Badge": {
+      "description": "Shows or hides the Family Sharing copies badge on game covers",
+      "default": "Show",
       "tab": "UI Personalization",
-      "section": "Friends&Chat",
+      "section": "Library Home",
       "values": {
-        "no": {},
-        "yes": {
+        "Show": {},
+        "Hide": {
           "TargetCss": {
-            "affects": ["^.*$"],
-            "src": "Main Design/Friends&Chats/Friends List/Unread/Hide Unread Group.css"
+            "affects": [
+              "^Steam$"
+            ],
+            "src": "Main Design/Library/Home/Options/Hide Family Copies.css"
           }
         }
       }
     },
-
-    "Default Friends Tab": {
-      "description": "Which tab the friends list opens on",
-      "default": "Friends",
+    "Game List Controls": {
+      "description": "Places game list controls above or below the list",
+      "default": "Top",
       "tab": "UI Personalization",
-      "section": "Friends&Chat",
-      "values": {
-        "Friends": {},
-        "Chats": {
-          "TargetCss": {
-            "affects": ["^.*$"],
-            "src": "Main Design/Friends&Chats/Friends List/Tabs & Search/Options/Default Tab Chats.css"
-          }
-        }
-      }
-    },
-
-    "Group Chats Position": {
-      "description": "Shows group chats above or below recent chats in the Chats tab",
-      "default": "Bottom",
-      "tab": "UI Personalization",
-      "section": "Friends&Chat",
+      "section": "Library Home",
       "values": {
         "Top": {},
         "Bottom": {
           "TargetCss": {
-            "affects": ["^.*$"],
-            "src": "Main Design/Friends&Chats/Friends List/Tabs & Search/Options/Group Chats Bottom.css"
+            "affects": [
+              "^Steam$"
+            ],
+            "src": "Main Design/Library/Game List/Options/Controls Bottom.css"
           }
         }
       }
     },
-
-    "Dock chats to the friends list": {
-      "description": "",
-      "default": "yes",
+    "Game List Button Order": {
+      "description": "Swaps the filter/home buttons with the search bar",
+      "default": "Buttons Left",
       "tab": "UI Personalization",
-      "section": "Friends&Chat",
+      "section": "Library Home",
       "values": {
-        "no": {},
-        "yes": {}
+        "Buttons Left": {},
+        "Search Left": {
+          "TargetCss": {
+            "affects": [
+              "^Steam$"
+            ],
+            "src": "Main Design/Library/Game List/Options/Controls Search Left.css"
+          }
+        }
       }
     },
-
-    "Chat Window Title": {
-      "description": "Shows a header with the friend's name and status, or Steam's tabs, at the top of the chat",
-      "default": "Header",
+    "Library Side Panel": {
+      "description": "Shows What's New, Friends, both, or hides the right side panel",
+      "default": "Both",
       "tab": "UI Personalization",
-      "section": "Friends&Chat",
+      "section": "Library Home",
       "values": {
-        "Header": {
+        "Both": {},
+        "What's New Only": {
           "TargetCss": {
-            "affects": ["^.*$"],
-            "src": "Main Design/Friends&Chats/Chat/Options/Chat Window Header.css"
+            "affects": [
+              "^Steam$"
+            ],
+            "src": "Main Design/Library/Layout/Options/Side news.css"
           }
         },
-        "Tabs": {}
-      }
-    },
-
-    "Auto Close Chat Tabs": {
-      "description": "With the header on, opening a chat closes the others. When off, a button lists all open chats",
-      "default": "yes",
-      "tab": "UI Personalization",
-      "section": "Friends&Chat",
-      "values": {
-        "no": {},
-        "yes": {
+        "Friends Only": {
           "TargetCss": {
-            "affects": ["^.*$"],
-            "src": "Main Design/Friends&Chats/Chat/Options/Auto Close Tabs.css"
-          }
-        }
-      }
-    },
-
-    "Always Show Voice Dock": {
-      "description": "Keeps the voice chat panel visible even while you are in the voice channel's chat",
-      "default": "no",
-      "tab": "UI Personalization",
-      "section": "Friends&Chat",
-      "values": {
-        "no": {},
-        "yes": {
-          "TargetCss": {
-            "affects": ["^.*$"],
-            "src": "Main Design/Friends&Chats/Friends List/Options/Voice Dock Always.css"
-          }
-        }
-      }
-    },
-
-    "Chat on Double Click": {
-      "description": "Opens a chat when you double click a friend, instead of using the chat button",
-      "default": "no",
-      "tab": "UI Personalization",
-      "section": "Friends&Chat",
-      "values": {
-        "no": {},
-        "yes": {
-          "TargetCss": {
-            "affects": [".friendsui-container"],
-            "src": "Main Design/Friends&Chats/Friends List/List/Options/Chat on Double Click.css"
-          }
-        }
-      }
-    },
-
-    "Hide Friends Tabs": {
-      "description": "Hides the Friends and Chats tabs at the top of the friends list",
-      "default": "no",
-      "tab": "UI Personalization",
-      "section": "Friends&Chat",
-      "values": {
-        "no": {},
-        "yes": {
-          "TargetCss": {
-            "affects": ["^.*$"],
-            "src": "Main Design/Friends&Chats/Friends List/Tabs & Search/Options/Hide Tabs.css"
-          }
-        }
-      }
-    },
-
-    "Rounding Messages": {
-      "description": "How round chat message bubbles are, from square to fully round",
-      "default": "",
-      "tab": "UI Personalization",
-      "section": "Friends&Chat",
-      "values": { "": {} }
-    },
-
-    "Message Field Buttons": {
-      "description": "Places the emoticon and attachment buttons outside or inside the message field",
-      "default": "Outside",
-      "tab": "UI Personalization",
-      "section": "Friends&Chat",
-      "values": {
-        "Outside": {},
-        "Inside": {
-          "TargetCss": {
-            "affects": ["^.*$"],
-            "src": "Main Design/Friends&Chats/Chat/Options/Message Buttons Inside.css"
-          }
-        }
-      }
-    },
-
-    "Emoticon Size": {
-      "description": "Size of emoticons in the emoticon menu",
-      "default": "Small",
-      "tab": "UI Personalization",
-      "section": "Friends&Chat",
-      "values": {
-        "Small": {},
-        "Medium": {
-          "TargetCss": {
-            "affects": ["^.*$"],
-            "src": "Main Design/Friends&Chats/Chat/Options/Emoticons Medium.css"
+            "affects": [
+              "^Steam$"
+            ],
+            "src": "Main Design/Library/Layout/Options/Side friends.css"
           }
         },
-        "Large": {
+        "None": {
           "TargetCss": {
-            "affects": ["^.*$"],
-            "src": "Main Design/Friends&Chats/Chat/Options/Emoticons Large.css"
+            "affects": [
+              "^Steam$"
+            ],
+            "src": "Main Design/Library/Layout/Options/Side none.css"
           }
         }
       }
     },
-
-    "Stickers in Menu": {
-      "description": "Stickers in the emoticon menu play only on hover or all the time. On hover is lighter on performance",
-      "default": "Animated on Hover",
+    "Hide Side Panel on Game Page": {
+      "description": "Hides the right side panel while a game page is open",
+      "default": "no",
       "tab": "UI Personalization",
-      "section": "Friends&Chat",
+      "section": "Library Home",
       "values": {
-        "Animated on Hover": {},
-        "Always Animated": {
+        "no": {},
+        "yes": {
           "TargetCss": {
-            "affects": ["^.*$"],
-            "src": "Main Design/Friends&Chats/Chat/Options/Stickers Always Animated.css"
+            "affects": [
+              "^Steam$"
+            ],
+            "src": "Main Design/Library/Layout/Options/Side hide on game page.css"
           }
         }
       }
     },
-
-    "GIFs in Menu": {
-      "description": "GIFs in the GIF tab play only on hover or all the time. On hover is lighter on performance",
-      "default": "Animated on Hover",
+    "Game Page Layout": {
+      "description": "Controls how Play, stats, and links sit over the game banner",
+      "default": "Center",
       "tab": "UI Personalization",
-      "section": "Friends&Chat",
+      "section": "Game Page",
       "values": {
-        "Animated on Hover": {},
-        "Always Animated": {
+        "Center": {
           "TargetCss": {
-            "affects": ["^.*$"],
-            "src": "Main Design/Friends&Chats/Chat/Options/Gifs Always Animated.css"
+            "affects": [
+              "^Steam$"
+            ],
+            "src": "Main Design/Library/Game Page/Options/Center.css"
+          }
+        },
+        "Bar": {
+          "TargetCss": {
+            "affects": [
+              "^Steam$"
+            ],
+            "src": "Main Design/Library/Game Page/Options/Bar.css"
+          }
+        },
+        "Compact": {
+          "TargetCss": {
+            "affects": [
+              "^Steam$"
+            ],
+            "src": "Main Design/Library/Game Page/Options/Compact.css"
           }
         }
       }
     },
-
-    "Sticker Size": {
-      "description": "Size of stickers in the emoticon menu",
-      "default": "Small",
+    "Game Page Side": {
+      "description": "Mirrors Play, stats, and buttons across all game page layouts",
+      "default": "Play Left",
       "tab": "UI Personalization",
-      "section": "Friends&Chat",
+      "section": "Game Page",
       "values": {
-        "Small": {},
-        "Medium": {
+        "Play Left": {},
+        "Play Right": {
           "TargetCss": {
-            "affects": ["^.*$"],
-            "src": "Main Design/Friends&Chats/Chat/Options/Stickers Medium.css"
+            "affects": [
+              "^Steam$"
+            ],
+            "src": "Main Design/Library/Game Page/Options/Mirrored.css"
+          }
+        }
+      }
+    },
+    "Game Page Columns": {
+      "description": "Swaps Activity with the Review, Friends, and Achievements column",
+      "default": "Activity Left",
+      "tab": "UI Personalization",
+      "section": "Game Page",
+      "values": {
+        "Activity Left": {},
+        "Activity Right": {
+          "TargetCss": {
+            "affects": [
+              "^Steam$"
+            ],
+            "src": "Main Design/Library/Game Page/Options/Columns Swapped.css"
+          }
+        }
+      }
+    },
+    "Game Page Banner Size": {
+      "description": "Controls the height of the game page banner",
+      "default": "Standard",
+      "tab": "UI Personalization",
+      "section": "Game Page",
+      "values": {
+        "Minimal": {
+          "TargetCss": {
+            "affects": [
+              "^Steam$"
+            ],
+            "src": "Main Design/Library/Game Page/Options/Banner Minimal.css"
+          }
+        },
+        "Medium Small": {
+          "TargetCss": {
+            "affects": [
+              "^Steam$"
+            ],
+            "src": "Main Design/Library/Game Page/Options/Banner Medium Small.css"
+          }
+        },
+        "Standard": {},
+        "Medium Large": {
+          "TargetCss": {
+            "affects": [
+              "^Steam$"
+            ],
+            "src": "Main Design/Library/Game Page/Options/Banner Medium Large.css"
           }
         },
         "Large": {
           "TargetCss": {
-            "affects": ["^.*$"],
-            "src": "Main Design/Friends&Chats/Chat/Options/Stickers Large.css"
+            "affects": [
+              "^Steam$"
+            ],
+            "src": "Main Design/Library/Game Page/Options/Banner Large.css"
           }
         }
       }
     },
-
-    "Emoticon Side Panel": {
-      "description": "Clicking the emoticon button opens the menu as a panel beside the chat",
-      "default": "no",
+    "Game Page Links": {
+      "description": "Shows game page links as text, icons, or both",
+      "default": "Text and Icons",
       "tab": "UI Personalization",
-      "section": "Friends&Chat",
+      "section": "Game Page",
       "values": {
-        "no": {},
-        "yes": {
+        "Text and Icons": {
           "TargetCss": {
-            "affects": ["^.*$"],
-            "src": "Main Design/Friends&Chats/Chat/Options/Emoticon Panel.css"
-          },
-          "TargetJs": {
-            "affects": ["^.*$"],
-            "src": "Main Design/Friends&Chats/Chat/Options/Emoticon Panel.js"
-          }
-        }
-      }
-    },
-
-    "Chat Header Background": {
-      "description": "Shows the friend's mini profile background behind the chat header",
-      "default": "no",
-      "tab": "UI Personalization",
-      "section": "Friends&Chat",
-      "values": {
-        "yes": {},
-        "no": {
-          "TargetCss": {
-            "affects": ["^.*$"],
-            "src": "Main Design/Friends&Chats/Chat/Options/No Header Background.css"
-          }
-        }
-      }
-    },
-
-    "Emoji Style": {
-      "description": "Which emoji set is used in chats and in the emoticon menu",
-      "default": "Twitter",
-      "tab": "UI Personalization",
-      "section": "Friends&Chat",
-      "values": {
-        "System": {},
-        "Apple": {
-          "TargetCss": {
-            "affects": ["^.*$"],
-            "src": "Main Design/Friends&Chats/Chat/Options/Emoji Apple.css"
+            "affects": [
+              "^Steam$"
+            ],
+            "src": "Main Design/Library/Game Page/Options/Links Text and Icons.css"
           }
         },
-        "Google": {
+        "Icons": {
           "TargetCss": {
-            "affects": ["^.*$"],
-            "src": "Main Design/Friends&Chats/Chat/Options/Emoji Google.css"
+            "affects": [
+              "^Steam$"
+            ],
+            "src": "Main Design/Library/Game Page/Options/Links Icons.css"
           }
         },
-        "Twitter": {
+        "Text": {}
+      }
+    },
+    "Achievements Tab": {
+      "description": "Chooses which parts of the Achievements tab appear on game pages",
+      "default": "All",
+      "tab": "UI Personalization",
+      "section": "Game Page",
+      "values": {
+        "All": {},
+        "Featured and Locked": {
           "TargetCss": {
-            "affects": ["^.*$"],
-            "src": "Main Design/Friends&Chats/Chat/Options/Emoji Twitter.css"
+            "affects": [
+              "^Steam$"
+            ],
+            "src": "Main Design/Library/Game Page/Options/Ach Featured and Locked.css"
           }
         },
-        "Facebook": {
+        "Unlocked and Locked": {
           "TargetCss": {
-            "affects": ["^.*$"],
-            "src": "Main Design/Friends&Chats/Chat/Options/Emoji Facebook.css"
+            "affects": [
+              "^Steam$"
+            ],
+            "src": "Main Design/Library/Game Page/Options/Ach Unlocked and Locked.css"
+          }
+        },
+        "Featured and Unlocked": {
+          "TargetCss": {
+            "affects": [
+              "^Steam$"
+            ],
+            "src": "Main Design/Library/Game Page/Options/Ach Featured and Unlocked.css"
+          }
+        },
+        "Featured Only": {
+          "TargetCss": {
+            "affects": [
+              "^Steam$"
+            ],
+            "src": "Main Design/Library/Game Page/Options/Ach Featured Only.css"
+          }
+        },
+        "Unlocked Only": {
+          "TargetCss": {
+            "affects": [
+              "^Steam$"
+            ],
+            "src": "Main Design/Library/Game Page/Options/Ach Unlocked Only.css"
+          }
+        },
+        "Locked Only": {
+          "TargetCss": {
+            "affects": [
+              "^Steam$"
+            ],
+            "src": "Main Design/Library/Game Page/Options/Ach Locked Only.css"
+          }
+        },
+        "Progress Only": {
+          "TargetCss": {
+            "affects": [
+              "^Steam$"
+            ],
+            "src": "Main Design/Library/Game Page/Options/Ach Progress Only.css"
           }
         }
       }
     },
-
-    "GIF Source": {
-      "description": "Where the GIF tab searches for GIFs. Either service needs your own API key",
-      "default": "Giphy",
-      "tab": "UI Personalization",
-      "section": "Friends&Chat",
-      "values": {
-        "Giphy": {},
-        "Klipy": {
-          "TargetCss": {
-            "affects": ["^.*$"],
-            "src": "Main Design/Friends&Chats/Chat/Options/Gif Klipy.css"
-          }
-        }
-      }
-    },
-
-    "Save Deleted Messages": {
-      "description": "Keeps deleted and expired messages in your chats. They're stored only on your PC. For now this can't be turned off while it's being tested, an option to disable it and clear saved messages is coming later",
-      "default": "yes",
-      "tab": "UI Personalization",
-      "section": "Friends&Chat",
-      "values": {
-        "no": {},
-        "yes": {}
-      }
-    },
-
-    "Faded Deleted Messages": {
-      "description": "Deleted messages that stay in the chat are shown slightly faded",
-      "default": "yes",
-      "tab": "UI Personalization",
-      "section": "Friends&Chat",
-      "values": {
-        "no": {},
-        "yes": {
-          "TargetCss": {
-            "affects": ["^.*$"],
-            "src": "Main Design/Friends&Chats/Chat/Options/Faded Deleted Messages.css"
-          }
-        }
-      }
-    },
-
-    "Emoticons in Message Field": {
-      "description": "Shows Steam emoticons as pictures while you type",
-      "default": "yes",
-      "tab": "UI Personalization",
-      "section": "Friends&Chat",
-      "values": {
-        "yes": {},
-        "no": {
-          "TargetCss": {
-            "affects": ["^.*$"],
-            "src": "Main Design/Friends&Chats/Chat/Options/No Field Emoticons.css"
-          }
-        }
-      }
-    },
-
-    "My Messages Side": {
-      "description": "Shows your own messages on the right or on the left of the chat",
-      "default": "Right",
-      "tab": "UI Personalization",
-      "section": "Friends&Chat",
-      "values": {
-        "Left": {},
-        "Right": {
-          "TargetCss": {
-            "affects": ["^.*$"],
-            "src": "Main Design/Friends&Chats/Chat/Options/My Messages Right.css"
-          }
-        }
-      }
-    },
-
-    "Chat Avatars": {
-      "description": "Shows avatars next to messages in DM",
-      "default": "no",
-      "tab": "UI Personalization",
-      "section": "Friends&Chat",
-      "values": {
-        "yes": {},
-        "no": {
-          "TargetCss": {
-            "affects": ["^.*$"],
-            "src": "Main Design/Friends&Chats/Chat/Options/Hide Chat Avatars.css"
-          }
-        }
-      }
-    },
-
     "Context Menu": {
       "description": "Uses Steam's original menus or the redesigned ones",
       "default": "Refresh",
@@ -871,23 +1161,29 @@
       "values": {
         "Legacy": {
           "TargetJs": {
-            "affects": ["^Steam$"],
+            "affects": [
+              "^Steam$"
+            ],
             "src": "Main Design/Context Menu/Context Menu Renderer.js"
           }
         },
         "Refresh": {
           "TargetCss": {
-            "affects": ["^.*$", ".*"],
+            "affects": [
+              "^.*$",
+              ".*"
+            ],
             "src": "Main Design/Context Menu/Context Menu.css"
           },
           "TargetJs": {
-            "affects": ["^Steam$"],
+            "affects": [
+              "^Steam$"
+            ],
             "src": "Main Design/Context Menu/Context Menu Renderer.js"
           }
         }
       }
     },
-
     "Menu Rendering": {
       "description": "Draws menus inside the window or as separate popup windows",
       "default": "In Window",
@@ -897,49 +1193,662 @@
         "In Window": {},
         "Popup Windows": {
           "TargetCss": {
-            "affects": ["^Steam$"],
+            "affects": [
+              "^Steam$"
+            ],
             "src": "Main Design/Context Menu/Popup Menus.css"
+          }
+        },
+        "Popup Windows (Experimental)": {
+          "TargetCss": {
+            "affects": [
+              "^Steam$"
+            ],
+            "src": "Main Design/Context Menu/Popup Menus Experimental.css"
           }
         }
       }
     },
-
-    "Blur Account Name": {
-      "description": "Blurs your account name",
+    "Chat Header Style": {
+      "description": "Shows a compact header with name and status or Steam's tabs",
+      "default": "Header",
+      "tab": "Chats",
+      "section": "Friends & Chat Window",
+      "values": {
+        "Header": {
+          "TargetCss": {
+            "affects": [
+              "^.*$"
+            ],
+            "src": "Main Design/Friends&Chats/Chat/Options/Chat Window Header.css"
+          }
+        },
+        "Tabs": {}
+      }
+    },
+    "Chat Header Background": {
+      "description": "Shows the friend's mini-profile background behind the chat header",
       "default": "no",
-      "tab": "Privacy",
-	  "section": "Main",
+      "tab": "Chats",
+      "section": "Friends & Chat Window",
+      "values": {
+        "yes": {},
+        "no": {
+          "TargetCss": {
+            "affects": [
+              "^.*$"
+            ],
+            "src": "Main Design/Friends&Chats/Chat/Options/No Header Background.css"
+          }
+        }
+      }
+    },
+    "Auto Close Chat Tabs": {
+      "description": "Closes other open chats when switching chats with the header enabled",
+      "default": "yes",
+      "tab": "Chats",
+      "section": "Friends & Chat Window",
       "values": {
         "no": {},
         "yes": {
           "TargetCss": {
-            "affects": [".*"],
+            "affects": [
+              "^.*$"
+            ],
+            "src": "Main Design/Friends&Chats/Chat/Options/Auto Close Tabs.css"
+          }
+        }
+      }
+    },
+    "Message Field Buttons": {
+      "description": "Places emoticon and attachment buttons outside or inside the message field",
+      "default": "Outside",
+      "tab": "Chats",
+      "section": "Friends & Chat Window",
+      "values": {
+        "Outside": {},
+        "Inside": {
+          "TargetCss": {
+            "affects": [
+              "^.*$"
+            ],
+            "src": "Main Design/Friends&Chats/Chat/Options/Message Buttons Inside.css"
+          }
+        }
+      }
+    },
+    "Dock Chats to Friends List": {
+      "description": "Opens chats docked to the friends list window instead of separate windows",
+      "default": "yes",
+      "tab": "Chats",
+      "section": "Friends & Chat Window",
+      "values": {
+        "no": {},
+        "yes": {}
+      }
+    },
+    "Chat on Double Click": {
+      "description": "Opens a chat when double-clicking a friend",
+      "default": "no",
+      "tab": "Chats",
+      "section": "Friends & Chat Window",
+      "values": {
+        "no": {},
+        "yes": {
+          "TargetCss": {
+            "affects": [
+              ".friendsui-container"
+            ],
+            "src": "Main Design/Friends&Chats/Friends List/List/Options/Chat on Double Click.css"
+          }
+        }
+      }
+    },
+    "Hide Invite Button": {
+      "description": "Hides the button for inviting friends into a group chat",
+      "default": "no",
+      "tab": "Chats",
+      "section": "Friends & Chat Window",
+      "values": {
+        "no": {},
+        "yes": {
+          "TargetCss": {
+            "affects": [
+              "^.*$"
+            ],
+            "src": "Main Design/Friends&Chats/Chat/Options/Hide Invite Button.css"
+          }
+        }
+      }
+    },
+    "Hide Friends Tabs": {
+      "description": "Hides the Friends and Chats tabs at the top of the friends list",
+      "default": "no",
+      "tab": "Chats",
+      "section": "Friends & Chat Window",
+      "values": {
+        "no": {},
+        "yes": {
+          "TargetCss": {
+            "affects": [
+              "^.*$"
+            ],
+            "src": "Main Design/Friends&Chats/Friends List/Tabs & Search/Options/Hide Tabs.css"
+          }
+        }
+      }
+    },
+    "Default Friends Tab": {
+      "description": "Sets which tab the friends list opens on",
+      "default": "Friends",
+      "tab": "Chats",
+      "section": "Friends & Chat Window",
+      "values": {
+        "Friends": {},
+        "Chats": {
+          "TargetCss": {
+            "affects": [
+              "^.*$"
+            ],
+            "src": "Main Design/Friends&Chats/Friends List/Tabs & Search/Options/Default Tab Chats.css"
+          }
+        }
+      }
+    },
+    "Group Chats Position": {
+      "description": "Places group chats above or below recent chats",
+      "default": "Bottom",
+      "tab": "Chats",
+      "section": "Friends & Chat Window",
+      "values": {
+        "Top": {},
+        "Bottom": {
+          "TargetCss": {
+            "affects": [
+              "^.*$"
+            ],
+            "src": "Main Design/Friends&Chats/Friends List/Tabs & Search/Options/Group Chats Bottom.css"
+          }
+        }
+      }
+    },
+    "Hide Unread Count in Friends": {
+      "description": "Hides the unread message counter next to friends",
+      "default": "no",
+      "tab": "Chats",
+      "section": "Friends & Chat Window",
+      "values": {
+        "no": {},
+        "yes": {
+          "TargetCss": {
+            "affects": [
+              "^.*$"
+            ],
+            "src": "Main Design/Friends&Chats/Friends List/Unread/Hide Unread Count.css"
+          }
+        }
+      }
+    },
+    "Hide Unread Messages Group": {
+      "description": "Hides the Unread Messages group at the top of the friends list",
+      "default": "no",
+      "tab": "Chats",
+      "section": "Friends & Chat Window",
+      "values": {
+        "no": {},
+        "yes": {
+          "TargetCss": {
+            "affects": [
+              "^.*$"
+            ],
+            "src": "Main Design/Friends&Chats/Friends List/Unread/Hide Unread Group.css"
+          }
+        }
+      }
+    },
+    "Always Show Voice Dock": {
+      "description": "Keeps the voice panel visible while viewing the voice chat channel",
+      "default": "no",
+      "tab": "Chats",
+      "section": "Friends & Chat Window",
+      "values": {
+        "no": {},
+        "yes": {
+          "TargetCss": {
+            "affects": [
+              "^.*$"
+            ],
+            "src": "Main Design/Friends&Chats/Friends List/Options/Voice Dock Always.css"
+          }
+        }
+      }
+    },
+    "Rounding Messages": {
+      "description": "Controls rounding for chat message bubbles",
+      "default": "",
+      "tab": "Chats",
+      "section": "Messages",
+      "values": {
+        "": {}
+      }
+    },
+    "My Messages Side": {
+      "description": "Places your own messages on the left or right side",
+      "default": "Right",
+      "tab": "Chats",
+      "section": "Messages",
+      "values": {
+        "Left": {},
+        "Right": {
+          "TargetCss": {
+            "affects": [
+              "^.*$"
+            ],
+            "src": "Main Design/Friends&Chats/Chat/Options/My Messages Right.css"
+          }
+        }
+      }
+    },
+    "Chat Avatars": {
+      "description": "Shows avatars next to messages in direct chats",
+      "default": "no",
+      "tab": "Chats",
+      "section": "Messages",
+      "values": {
+        "yes": {},
+        "no": {
+          "TargetCss": {
+            "affects": [
+              "^.*$"
+            ],
+            "src": "Main Design/Friends&Chats/Chat/Options/Hide Chat Avatars.css"
+          }
+        }
+      }
+    },
+    "Save Deleted Messages": {
+      "description": "Keeps deleted and expired messages locally on your PC (always on during testing)",
+      "default": "yes",
+      "tab": "Chats",
+      "section": "Messages",
+      "values": {
+        "no": {},
+        "yes": {}
+      }
+    },
+    "Faded Deleted Messages": {
+      "description": "Shows kept deleted messages slightly faded",
+      "default": "yes",
+      "tab": "Chats",
+      "section": "Messages",
+      "values": {
+        "no": {},
+        "yes": {
+          "TargetCss": {
+            "affects": [
+              "^.*$"
+            ],
+            "src": "Main Design/Friends&Chats/Chat/Options/Faded Deleted Messages.css"
+          }
+        }
+      }
+    },
+    "Emoticon Side Panel": {
+      "description": "Opens the emoticon picker as a panel beside the chat",
+      "default": "no",
+      "tab": "Chats",
+      "section": "Emoticons, Stickers & GIFs",
+      "values": {
+        "no": {},
+        "yes": {
+          "TargetCss": {
+            "affects": [
+              "^.*$"
+            ],
+            "src": "Main Design/Friends&Chats/Chat/Options/Emoticon Panel.css"
+          },
+          "TargetJs": {
+            "affects": [
+              "^.*$"
+            ],
+            "src": "Main Design/Friends&Chats/Chat/Options/Emoticon Panel.js"
+          }
+        }
+      }
+    },
+    "Emoticons in Message Field": {
+      "description": "Shows Steam emoticons as pictures while typing",
+      "default": "yes",
+      "tab": "Chats",
+      "section": "Emoticons, Stickers & GIFs",
+      "values": {
+        "yes": {},
+        "no": {
+          "TargetCss": {
+            "affects": [
+              "^.*$"
+            ],
+            "src": "Main Design/Friends&Chats/Chat/Options/No Field Emoticons.css"
+          }
+        }
+      }
+    },
+    "Emoji Style": {
+      "description": "Selects the emoji set used in chats and the emoticon picker",
+      "default": "Twitter",
+      "tab": "Chats",
+      "section": "Emoticons, Stickers & GIFs",
+      "values": {
+        "System": {},
+        "Apple": {
+          "TargetCss": {
+            "affects": [
+              "^.*$"
+            ],
+            "src": "Main Design/Friends&Chats/Chat/Options/Emoji Apple.css"
+          }
+        },
+        "Google": {
+          "TargetCss": {
+            "affects": [
+              "^.*$"
+            ],
+            "src": "Main Design/Friends&Chats/Chat/Options/Emoji Google.css"
+          }
+        },
+        "Twitter": {
+          "TargetCss": {
+            "affects": [
+              "^.*$"
+            ],
+            "src": "Main Design/Friends&Chats/Chat/Options/Emoji Twitter.css"
+          }
+        },
+        "Facebook": {
+          "TargetCss": {
+            "affects": [
+              "^.*$"
+            ],
+            "src": "Main Design/Friends&Chats/Chat/Options/Emoji Facebook.css"
+          }
+        }
+      }
+    },
+    "Emoticon Size": {
+      "description": "Size of emoticons in the emoticon picker",
+      "default": "Small",
+      "tab": "Chats",
+      "section": "Emoticons, Stickers & GIFs",
+      "values": {
+        "Small": {},
+        "Medium": {
+          "TargetCss": {
+            "affects": [
+              "^.*$"
+            ],
+            "src": "Main Design/Friends&Chats/Chat/Options/Emoticons Medium.css"
+          }
+        },
+        "Large": {
+          "TargetCss": {
+            "affects": [
+              "^.*$"
+            ],
+            "src": "Main Design/Friends&Chats/Chat/Options/Emoticons Large.css"
+          }
+        }
+      }
+    },
+    "Sticker Size": {
+      "description": "Size of stickers in the emoticon picker",
+      "default": "Small",
+      "tab": "Chats",
+      "section": "Emoticons, Stickers & GIFs",
+      "values": {
+        "Small": {},
+        "Medium": {
+          "TargetCss": {
+            "affects": [
+              "^.*$"
+            ],
+            "src": "Main Design/Friends&Chats/Chat/Options/Stickers Medium.css"
+          }
+        },
+        "Large": {
+          "TargetCss": {
+            "affects": [
+              "^.*$"
+            ],
+            "src": "Main Design/Friends&Chats/Chat/Options/Stickers Large.css"
+          }
+        }
+      }
+    },
+    "Sticker Animation": {
+      "description": "Plays sticker animations on hover or continuously",
+      "default": "Animated on Hover",
+      "tab": "Chats",
+      "section": "Emoticons, Stickers & GIFs",
+      "values": {
+        "Animated on Hover": {},
+        "Always Animated": {
+          "TargetCss": {
+            "affects": [
+              "^.*$"
+            ],
+            "src": "Main Design/Friends&Chats/Chat/Options/Stickers Always Animated.css"
+          }
+        }
+      }
+    },
+    "GIF Animation": {
+      "description": "Plays GIF animations on hover or continuously",
+      "default": "Animated on Hover",
+      "tab": "Chats",
+      "section": "Emoticons, Stickers & GIFs",
+      "values": {
+        "Animated on Hover": {},
+        "Always Animated": {
+          "TargetCss": {
+            "affects": [
+              "^.*$"
+            ],
+            "src": "Main Design/Friends&Chats/Chat/Options/Gifs Always Animated.css"
+          }
+        }
+      }
+    },
+    "GIF Source": {
+      "description": "Selects the GIF search service (requires your own API key)",
+      "default": "Giphy",
+      "tab": "Chats",
+      "section": "Emoticons, Stickers & GIFs",
+      "values": {
+        "Giphy": {},
+        "Klipy": {
+          "TargetCss": {
+            "affects": [
+              "^.*$"
+            ],
+            "src": "Main Design/Friends&Chats/Chat/Options/Gif Klipy.css"
+          }
+        }
+      }
+    },
+    "Streamer Mode": {
+      "description": "One-click toggle for all privacy blurs",
+      "default": "no",
+      "tab": "Privacy",
+      "section": "Main",
+      "values": {
+        "no": {},
+        "yes": {}
+      }
+    },
+    "Blur Account Name": {
+      "description": "Blurs your account name across Steam",
+      "default": "no",
+      "tab": "Privacy",
+      "section": "Main",
+      "values": {
+        "no": {},
+        "yes": {
+          "TargetCss": {
+            "affects": [
+              ".*"
+            ],
             "src": "Features/Privacy/Login Account.css"
           }
         }
       }
     },
-
     "Blur Balance": {
       "description": "Blurs your wallet balance",
       "default": "no",
       "tab": "Privacy",
-	  "section": "Main",
+      "section": "Main",
       "values": {
         "no": {},
         "yes": {
           "TargetCss": {
-            "affects": ["^Steam$", "Menu$", "SuperNav$", "Supernav$"],
+            "affects": [
+              "^Steam$",
+              "Menu$",
+              "SuperNav$",
+              "Supernav$"
+            ],
             "src": "Features/Privacy/Balance in Menu.css"
           }
         }
       }
+    },
+    "Blur SteamID & Friend Code": {
+      "description": "Blurs your SteamID and Friend Code in menus and profile",
+      "default": "no",
+      "tab": "Privacy",
+      "section": "Main",
+      "values": {
+        "no": {},
+        "yes": {}
+      }
+    },
+    "Blur Friends List": {
+      "description": "Blurs friends' avatars and nicknames",
+      "default": "no",
+      "tab": "Privacy",
+      "section": "Main",
+      "values": {
+        "no": {},
+        "yes": {}
+      }
+    },
+    "Blur Chat Messages": {
+      "description": "Blurs chat message text until hovered",
+      "default": "no",
+      "tab": "Privacy",
+      "section": "Main",
+      "values": {
+        "no": {},
+        "yes": {}
+      }
+    },
+    "Blur Notifications & Market": {
+      "description": "Blurs gifts, trades, and market details in notifications",
+      "default": "no",
+      "tab": "Privacy",
+      "section": "Main",
+      "values": {
+        "no": {},
+        "yes": {}
+      }
+    },
+    "Blur Email & Phone": {
+      "description": "Blurs your email and phone number in Steam Settings",
+      "default": "no",
+      "tab": "Privacy",
+      "section": "Main",
+      "values": {
+        "no": {},
+        "yes": {}
+      }
+    },
+    "Hide Recent Activity": {
+      "description": "Hides recent games and playtime while screen sharing",
+      "default": "no",
+      "tab": "Privacy",
+      "section": "Main",
+      "values": {
+        "no": {},
+        "yes": {}
+      }
     }
-
   },
-  
   "UseDefaultPatches": true,
   "Patches": [
+    {
+      "MatchRegexString": "^.*$|.*",
+      "TargetJs": "Features/Rounding/Rounding Sliders.js"
+    },
+    {
+      "MatchRegexString": "^.*$|.*",
+      "TargetCss": "Features/Rounding/Buttons.css"
+    },
+    {
+      "MatchRegexString": "^.*$|.*",
+      "TargetCss": "Patches/Colors/Accents/Accents Code.css"
+    },
+    {
+      "MatchRegexString": "^.*$|.*",
+      "TargetCss": "Patches/Colors/Backgrounds/Backgrounds Code.css"
+    },
+    {
+      "MatchRegexString": "^.*$|.*",
+      "TargetCss": "Patches/Colors/Buttons/Buttons Code.css"
+    },
+    {
+      "MatchRegexString": "^.*$|.*",
+      "TargetCss": "Patches/Colors/Status/Status Code.css"
+    },
+    {
+      "MatchRegexString": "^.*$|.*",
+      "TargetCss": "Patches/Colors/Text/Text Code.css"
+    },
+    {
+      "MatchRegexString": "^.*$|.*",
+      "TargetCss": "Patches/Colors/Tooltips/Tooltips Code.css"
+    },
+    {
+      "MatchRegexString": "^.*$|.*",
+      "TargetJs": "Patches/Shared Window Compatibility.js"
+    },
+    {
+      "MatchRegexString": "^.*$|.*",
+      "TargetJs": "Patches/Class Names/Static Class Names.js"
+    },
+    {
+      "MatchRegexString": "^.*$|.*",
+      "TargetJs": "Patches/Class Names/Class Names.js"
+    },
+    {
+      "MatchRegexString": "^.*$|.*",
+      "TargetJs": "Patches/Class Names/Selector Compatibility.js"
+    },
+    {
+      "MatchRegexString": "^.*$|.*",
+      "TargetJs": "Patches/Translations/Translations.js"
+    },
+    {
+      "MatchRegexString": "^Steam$",
+      "TargetJs": "Patches/Translations/Settings Translations.js"
+    },
+    {
+      "MatchRegexString": "^.*$|.*",
+      "TargetCss": "Patches/Skeleton/Skeleton.css"
+    },
+    {
+      "MatchRegexString": "^.*$|.*",
+      "TargetJs": "Patches/Skeleton/Skeleton.js"
+    },
     {
       "MatchRegexString": "^Steam$",
       "TargetJs": "Features/Client Type/Client Type.js"
@@ -962,11 +1871,63 @@
     },
     {
       "MatchRegexString": "^Steam$",
+      "TargetCss": "Main Design/Header/Navigation Arrows.css"
+    },
+    {
+      "MatchRegexString": "^Steam$",
       "TargetJs": "Main Design/Header/Header Scripts.js"
     },
     {
       "MatchRegexString": "^Steam$",
+      "TargetJs": "Main Design/Header/Steam Modes Button.js"
+    },
+    {
+      "MatchRegexString": "^Steam$",
+      "TargetJs": "Patches/STEAM Button Patch/STEAM Button Patch.js"
+    },
+    {
+      "MatchRegexString": "^Steam$",
       "TargetCss": "Patches/Icons/Header Icons.css"
+    },
+    {
+      "MatchRegexString": "^Steam$",
+      "TargetCss": "Main Design/Library/Layout/Library Layout.css"
+    },
+    {
+      "MatchRegexString": "^Steam$",
+      "TargetJs": "Main Design/Library/Layout/Library Layout.js"
+    },
+    {
+      "MatchRegexString": "^Steam$",
+      "TargetCss": "Main Design/Library/Views/Library Views.css"
+    },
+    {
+      "MatchRegexString": "^Steam$",
+      "TargetJs": "Main Design/Library/Views/Library Views.js"
+    },
+    {
+      "MatchRegexString": "^Steam$",
+      "TargetCss": "Main Design/Library/Game List/Game List.css"
+    },
+    {
+      "MatchRegexString": "^Steam$",
+      "TargetJs": "Main Design/Library/Game List/Game List.js"
+    },
+    {
+      "MatchRegexString": "^Steam$",
+      "TargetCss": "Main Design/Library/Home/Library Home.css"
+    },
+    {
+      "MatchRegexString": "^Steam$",
+      "TargetCss": "Main Design/Library/Game Page/Game Page.css"
+    },
+    {
+      "MatchRegexString": "^Steam$",
+      "TargetJs": "Main Design/Library/Game Page/Game Page.js"
+    },
+    {
+      "MatchRegexString": "^Steam$",
+      "TargetJs": "Main Design/Library/Home/Library Home.js"
     },
     {
       "MatchRegexString": ".friendsui-container",
@@ -1036,16 +1997,6 @@
       "MatchRegexString": "^Steam$",
       "TargetCss": "Main Design/Settings/Millennium/Quick Settings.css"
     },
-	
-    {
-      "MatchRegexString": "^.*$|.*",
-      "TargetJs": "Features/Rounding/Rounding Sliders.js"
-    },
-    {
-      "MatchRegexString": "^.*$|.*",
-      "TargetCss": "Features/Rounding/Buttons.css"
-    },
-	
     {
       "MatchRegexString": "^Steam$",
       "TargetCss": "Main Design/Header/Compact Buttons/Compact Top Buttons.css"
@@ -1054,85 +2005,49 @@
       "MatchRegexString": "^Steam$",
       "TargetJs": "Main Design/Header/Compact Buttons/Fix Placement Buttons.js"
     },
-	
-	{
-      "MatchRegexString": "^Steam$",
-      "TargetJs": "Patches/STEAM Button Patch/STEAM Button Patch.js"
-    },
-	
-	{
-      "MatchRegexString": "^.*$|.*",
-      "TargetCss": "Patches/Colors/Accents/Accents Code.css"
-    },
-	{
-      "MatchRegexString": "^.*$|.*",
-      "TargetCss": "Patches/Colors/Backgrounds/Backgrounds Code.css"
-    },
-	{
-      "MatchRegexString": "^.*$|.*",
-      "TargetCss": "Patches/Colors/Buttons/Buttons Code.css"
-    },
-	{
-      "MatchRegexString": "^.*$|.*",
-      "TargetCss": "Patches/Colors/Status/Status Code.css"
-    },
-	{
-      "MatchRegexString": "^.*$|.*",
-      "TargetCss": "Patches/Colors/Text/Text Code.css"
-    },
-	{
-      "MatchRegexString": "^.*$|.*",
-      "TargetCss": "Patches/Colors/Tooltips/Tooltips Code.css"
-    },
-	{
+    {
       "MatchRegexString": "^.*$|.*",
       "TargetCss": "Patches/Colors/Accents/Accents Elements.css"
     },
-	{
+    {
       "MatchRegexString": "^.*$|.*",
       "TargetCss": "Patches/Colors/Backgrounds/Backgrounds Elements.css"
     },
-	{
+    {
       "MatchRegexString": "^.*$|.*",
       "TargetCss": "Patches/Colors/Buttons/Buttons Elements.css"
     },
-	{
+    {
       "MatchRegexString": "^.*$|.*",
       "TargetCss": "Patches/Colors/Status/Status Elements.css"
     },
-	{
+    {
       "MatchRegexString": "^.*$|.*",
       "TargetCss": "Patches/Colors/Text/Text Elements.css"
     },
-	{
+    {
       "MatchRegexString": "^.*$|.*",
       "TargetCss": "Patches/Colors/Tooltips/Tooltips Elements.css"
     },
-	
-	{
+    {
       "MatchRegexString": "^.*$",
       "TargetCss": "Patches/Legacy Style Tooltips/Legacy Tooltip.css"
     },
-	{
+    {
       "MatchRegexString": "^.*$",
       "TargetCss": "Patches/Remove ALL Sleep Icons/Sleep Icons.css"
     },
-	{
+    {
+      "MatchRegexString": "^Steam$",
+      "TargetCss": "Patches/Remove Shiny Effect/noShiny.css"
+    },
+    {
       "MatchRegexString": ".friendsui-container",
       "TargetJs": "Patches/Minimal Resize Window Friends/Window Script.js"
     },
-	
-	{
+    {
       "MatchRegexString": "^.*$",
       "TargetJs": "Credits/Boosty Button.js"
-    },
-    {
-      "MatchRegexString": "^.*$",
-      "TargetJs": "Main Design/Settings/NEVKO Section/NEVKO Section.js"
-    },
-    {
-      "MatchRegexString": "^.*$|.*",
-      "TargetCss": "Main Design/Settings/NEVKO Section/NEVKO Section.css"
     },
     {
       "MatchRegexString": "^.*$",
@@ -1142,12 +2057,27 @@
       "MatchRegexString": "^.*$|.*",
       "TargetCss": "Main Design/Settings/Dock Chats Button/Dock Chats Button.css"
     },
-	{
+    {
+      "MatchRegexString": "^Steam$",
+      "TargetJs": "Main Design/Settings/Millennium/Theme Settings.js"
+    },
+    {
+      "MatchRegexString": "^Steam$",
+      "TargetCss": "Main Design/Settings/Millennium/Theme Settings.css"
+    },
+    {
+      "MatchRegexString": "^Steam$",
+      "TargetJs": "Features/Welcome/Welcome Modal.js"
+    },
+    {
+      "MatchRegexString": "^Steam$",
+      "TargetCss": "Features/Welcome/Welcome Modal.css"
+    },
+    {
       "MatchRegexString": "^Steam$",
       "TargetJs": "Patches/Badges for Settings/Settings Badges.js"
     },
-	
-	{
+    {
       "MatchRegexString": "^Steam$",
       "TargetJs": "Patches/Forced Disable & Remove Settings/Apply Forced Settings.js"
     },

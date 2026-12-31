@@ -1,0 +1,9 @@
+/* Library side panel: hidden while a game page is open (html.nk-gp-on, Game Page.js: Steam's AppDetailsMain without the
+   library home in it; it stays while the next game loads, its play bar goes for a moment and the panel flashed) */
+html.nk-gp-on ._3xRRJfD2xy95i9NhJxLTp0 :is(.nk-lib-side, .nk-lib-split) {
+	display: none !important;
+}
+/* The page keeps the window's 15px on the right, as on the left */
+html.nk-gp-on ._3xRRJfD2xy95i9NhJxLTp0 ._3BFcmjAaMyP6GTPwc0VyWi {
+	margin-right: 15px !important;
+}
