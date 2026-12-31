@@ -8,16 +8,6 @@
   },
   "developers": [
     {
-      "hash": "e5ccb87a75e81d38a67014d5430d8f41a9fe817c991ff2ac4897f53c9a875d05",
-      "icon": "standard/material-dev.svg",
-      "description": "Material Theme Dev"
-    },
-    {
-      "hash": "592faa42a4d67d555c984738083f84ed540c4bec5e0135fd907f8178bcc33130",
-      "icon": "standard/material-contrib.svg",
-      "description": "Material Theme Contributor"
-    },
-    {
       "hash": "dccee362de939861c64f2f68b576db179797c0bc3eb375fe09b61fb8212fd6a3",
       "icon": "standard/nevko-dev.svg",
       "description": "NEVKO-UI Dev",
@@ -76,6 +66,16 @@
       "hash": "4f63d8581d342fb594922c02c423ba63b63576fde4119b0a93ede09be0712ca5",
       "icon": "custom/fox.svg",
       "description": "// キル-ミー // ... // 42 // edgerunner //"
+    },
+    {
+      "hash": "e5ccb87a75e81d38a67014d5430d8f41a9fe817c991ff2ac4897f53c9a875d05",
+      "icon": "custom/material_dev.svg",
+      "description": "Material Theme Dev"
+    },
+    {
+      "hash": "592faa42a4d67d555c984738083f84ed540c4bec5e0135fd907f8178bcc33130",
+      "icon": "custom/contributor_material.svg",
+      "description": "Material Theme Contributor"
     },
     {
       "hash": "77b32d2896f024bc09f61b863c29a987a20c227732b43f73d473e3eadedb26a4",
