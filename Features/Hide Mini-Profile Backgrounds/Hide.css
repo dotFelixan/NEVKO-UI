@@ -1,8 +1,93 @@
-/* Hides custom mini-profile background images and animated videos */
+/* Hides custom mini-profile background images, blur layers, and animated video banners
+   on both Steam Client and Steam Web without collapsing layout containers, keeping a
+   uniform clean two-tone surface (lighter top header + uniform bottom area, no painted
+   boxes behind level/badge/game) */
 
+/* Strip custom background images/blurs without display:none on possible layout wrappers (Client + Web) */
 .miniprofile_container .miniprofile_background,
 .miniprofile_container .miniprofile_backgroundblur,
+.miniprofile_container .miniprofile_backdropblur,
 .miniprofile_container .miniprofile_movie,
-.miniprofile_container video.miniprofile_movie {
-	display: none !important;
+.miniprofile_hover .miniprofile_background,
+.miniprofile_hover .miniprofile_backgroundblur,
+.miniprofile_hover .miniprofile_backdropblur,
+.miniprofile_hover .miniprofile_movie,
+:is(.miniprofile_container, .miniprofile_hover) [class*="miniprofile_background"],
+:is(.miniprofile_container, .miniprofile_hover) [class*="miniprofile_backdrop"],
+:is(.miniprofile_container, .miniprofile_hover) [class*="miniprofile_movie"],
+.miniProfileBackground,
+.miniProfileBackgroundBlur,
+.miniProfileVideoBackground,
+.miniProfileVideoBackgroundContainer,
+.miniProfileBackdropBlur,
+._3HzZhZyBuR0K4qXaQoHMxI,
+.xUosYQXZvivPCxe-KwpvT,
+._2ZqfbNDeHFU_qaf3X3_Jjv,
+._3MrYvAGQ-g7bNccn6VJNpK,
+._1QhpYlQvI1J05uCM2I2e3X,
+:is(.miniProfile, ._2QPdq7GZ_03AD1ioPixVXW, .miniProfileHover, ._2AWayy-K0ZoNKv_Fr3CT_R) [class*="VideoBackground"],
+:is(.miniProfile, ._2QPdq7GZ_03AD1ioPixVXW, .miniProfileHover, ._2AWayy-K0ZoNKv_Fr3CT_R) [class*="miniProfileBackground"],
+:is(.miniProfile, ._2QPdq7GZ_03AD1ioPixVXW, .miniProfileHover, ._2AWayy-K0ZoNKv_Fr3CT_R) [class*="miniProfileBackdrop"] {
+	background-image: none !important;
+	background-color: transparent !important;
+	backdrop-filter: none !important;
+	-webkit-backdrop-filter: none !important;
+}
+
+/* Hide only actual media elements (video / direct background img) while preserving container size (Client + Web) */
+:is(.miniprofile_container, .miniprofile_hover) video,
+.miniprofile_container .miniprofile_movie,
+.miniprofile_container video.miniprofile_movie,
+.miniprofile_hover .miniprofile_movie,
+.miniprofile_hover video.miniprofile_movie,
+:is(.miniprofile_container, .miniprofile_hover) img.miniprofile_background,
+:is(.miniprofile_container, .miniprofile_hover) img.miniprofile_backgroundblur,
+:is(.miniprofile_container, .miniprofile_hover) .miniprofile_background > img,
+:is(.miniprofile_container, .miniprofile_hover) .miniprofile_backgroundblur > img,
+:is(.miniProfile, ._2QPdq7GZ_03AD1ioPixVXW, .miniProfileHover, ._2AWayy-K0ZoNKv_Fr3CT_R) video,
+.miniProfileVideoBackground,
+._2ZqfbNDeHFU_qaf3X3_Jjv,
+img.miniProfileBackground,
+img._3HzZhZyBuR0K4qXaQoHMxI,
+img.miniProfileBackgroundBlur,
+img.xUosYQXZvivPCxe-KwpvT,
+.miniProfileBackground > img,
+._3HzZhZyBuR0K4qXaQoHMxI > img,
+.miniProfileBackgroundBlur > img,
+.xUosYQXZvivPCxe-KwpvT > img,
+.miniProfileVideoBackgroundContainer > img,
+._3MrYvAGQ-g7bNccn6VJNpK > img {
+	opacity: 0 !important;
+	visibility: hidden !important;
+	pointer-events: none !important;
+}
+
+/* Uniform clean two-tone mini-profile surface for all users (dark & light themes) */
+:is(.miniProfile, ._2QPdq7GZ_03AD1ioPixVXW, .miniprofile_container) {
+	background-color: var(--secondary-background) !important;
+	background-image: none !important;
+}
+:is(.miniProfileHeader, ._3CZcHyWskP9Hc5t7AOo75A, .miniprofile_header) {
+	background-color: var(--plaque-background) !important;
+	background-image: none !important;
+}
+:is(.miniProfileBottom, ._26ga2HHZL2HlK6wwFImcgX) {
+	background-color: var(--secondary-background) !important;
+	background-image: none !important;
+}
+
+/* Keep content wrapper and inner items (Steam level, featured badge, game block) transparent */
+:is(
+	.miniProfileContent,
+	._1xTATKELHR-lRS_s3A4yzd,
+	.miniProfileGameContainer,
+	._7-U6jtoeGvesTm7JFGH0-,
+	.miniProfileFeaturedContainer,
+	._1KDhdcZYSzJ8bcqGIVKlWI,
+	.miniprofile_detailsarea,
+	.miniprofile_gamesection,
+	.miniprofile_featuredcontainer
+) {
+	background: transparent !important;
+	background-image: none !important;
 }

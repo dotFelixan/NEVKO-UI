@@ -69,10 +69,10 @@
 	color: var(--SystemAccentColor);
 }
 
-/* Last game: the big card (option "Last Played Game": Big) */
+/* Last game: the big card (option "Last Played Game": Big), styled after our Game Page */
 .nk-home-hero {
 	position: relative;
-	height: 220px;
+	height: 260px;
 	border-radius: var(--nk-lib-radius, 10px);
 	overflow: hidden;
 	background: var(--plaque-background);
@@ -89,23 +89,162 @@
 .nk-home-hero:hover .nk-home-hero-art {
 	transform: scale(1.02);
 }
-/* Bottom: play, the time played under it on Secondary Background see-through, 8px apart */
+/* Subtle bottom darkening so logo & button stay crisp over bright art */
+.nk-home-hero::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: linear-gradient(to top, rgba(0, 0, 0, .42) 0%, rgba(0, 0, 0, 0) 55%);
+	pointer-events: none;
+}
+/* Top-right infoblock matching Game Page's StatusAndStats / GameStatsSection 1-to-1 */
+.nk-home-hero-stats {
+	position: absolute;
+	top: 10px;
+	right: 10px;
+	z-index: 2;
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	height: 46px;
+	max-width: calc(100% - 20px);
+	padding: 0 16px 0 11px;
+	box-sizing: border-box;
+	border-radius: var(--card-radius, 10px);
+	background: rgb(from var(--secondary-background) r g b / .85);
+	box-shadow: none;
+	overflow: hidden;
+}
+.nk-home-hero-stat {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+}
+.nk-home-hero-stat-ico {
+	flex: none;
+	width: 22px;
+	height: 22px;
+	background-color: rgba(255, 255, 255, .4);
+	-webkit-mask: url("../../../Patches/Icons/Steam/Clock.svg") center / contain no-repeat;
+	mask: url("../../../Patches/Icons/Steam/Clock.svg") center / contain no-repeat;
+}
+.nk-home-hero-stat[data-stat="last"] .nk-home-hero-stat-ico {
+	-webkit-mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Recent.svg");
+	mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Recent.svg");
+}
+.nk-home-hero-stat[data-stat="disk"] .nk-home-hero-stat-ico {
+	-webkit-mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/HardDrive.svg");
+	mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/HardDrive.svg");
+}
+.nk-home-hero-stat[data-stat="ach"] .nk-home-hero-stat-ico {
+	-webkit-mask-image: url("../../../Patches/Icons/Steam/Achievement.svg");
+	mask-image: url("../../../Patches/Icons/Steam/Achievement.svg");
+}
+.nk-home-hero-stat-txt {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+.nk-home-hero-label {
+	color: rgba(255, 255, 255, .52);
+	font-size: 11px;
+	font-weight: 400;
+	letter-spacing: 1px;
+	line-height: 14px;
+	text-transform: uppercase;
+	white-space: nowrap;
+}
+.nk-home-hero-stat-val {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	color: rgba(255, 255, 255, .32);
+	font-size: 10px;
+	font-weight: 400;
+	letter-spacing: normal;
+	line-height: 13px;
+	text-transform: none;
+	white-space: nowrap;
+}
+.nk-home-hero-ach-bar {
+	width: 56px;
+	height: 4px;
+	border-radius: 3px;
+	background: var(--button-background);
+	overflow: hidden;
+	flex: none;
+}
+.nk-home-hero-ach-fill {
+	height: 100%;
+	border-radius: 3px;
+	background: var(--SystemAccentColor);
+}
+.nk-home-hero-cloud {
+	position: relative;
+	display: flex;
+	align-items: center;
+	align-self: stretch;
+	padding-left: 12px;
+	margin-left: -4px;
+	flex: none;
+}
+.nk-home-hero-cloud::before {
+	content: "";
+	position: absolute;
+	left: 0;
+	top: 8px;
+	bottom: 8px;
+	width: 1px;
+	background: var(--button-background);
+}
+.nk-home-hero-cloud::after {
+	content: "";
+	width: 22px;
+	height: 22px;
+	background-color: rgba(255, 255, 255, .4);
+	-webkit-mask: url("../../../Patches/Icons/Steam Export/Big Picture/CloudSync.svg") center / contain no-repeat;
+	mask: url("../../../Patches/Icons/Steam Export/Big Picture/CloudSync.svg") center / contain no-repeat;
+}
+/* Center logo + Play / Install button matching Game Page Center layout */
 .nk-home-hero-info {
 	position: absolute;
 	inset: 0;
-	padding: 0 0 8px;
-	background: none;
-	transform: none;
-	z-index: 1;
+	padding: 20px 18px 18px;
+	z-index: 2;
 	display: flex;
 	flex-direction: column;
 	align-items: center;
-	gap: 8px;
 	justify-content: flex-end;
+	gap: 14px;
 	pointer-events: none; /* the card under it opens the game page */
 }
 .nk-home-hero-info > * {
 	pointer-events: auto;
+}
+.nk-home-hero-logo-wrap {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	max-width: min(380px, 60%);
+	max-height: 112px;
+	pointer-events: none;
+}
+.nk-home-hero-logo {
+	display: block;
+	max-width: 100%;
+	max-height: 112px;
+	width: auto;
+	height: auto;
+	object-fit: contain;
+	pointer-events: none;
+}
+.nk-home-hero-title {
+	color: var(--text-bright-color);
+	font-size: 28px;
+	font-weight: 800;
+	line-height: 1.1;
+	text-align: center;
 }
 .nk-home-hero-play {
 	height: 36px;
@@ -119,27 +258,41 @@
 	font-weight: 700;
 	text-transform: uppercase;
 	cursor: pointer;
-	transition: background-color .15s ease-out;
+	transition: background-color .15s ease-out, filter .15s ease-out;
 }
 .nk-home-hero-play:hover {
 	background: #6fc23a;
 }
-.nk-home-hero-time {
-	position: static;
-	padding: 6px 14px;
-	border-radius: var(--card-radius, 10px);
-	background: rgb(from var(--secondary-background) r g b / .85); /* as the plaques of the game page */
-	color: #dcdedf;
-	font-size: 12px;
-	line-height: 16px;
-	text-align: center;
-	white-space: nowrap;
-	transform: none;
+.nk-home-hero-play.is-install {
+	background: var(--SystemAccentColor);
 }
-.nk-home-hero-label {
-	color: #fff;
-	font-weight: 700;
-	text-transform: uppercase;
+.nk-home-hero-play.is-install:hover {
+	background: var(--SystemAccentColor);
+	filter: brightness(1.08);
+}
+/* Bottom-right quick buttons matching Game Page's RightControls 1-to-1 (32px, padding 7px, 18px icon, rgba(255,255,255,.5)) */
+.nk-home-hero-actions {
+	position: absolute;
+	right: 10px;
+	bottom: 10px;
+	z-index: 2;
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+.nk-home-hero-actions .nk-recent-action {
+	padding: 7px;
+	background: rgb(from var(--secondary-background) r g b / .85);
+	color: rgba(255, 255, 255, .5);
+	box-shadow: none;
+}
+.nk-home-hero-actions .nk-recent-action::before {
+	width: 18px;
+	height: 18px;
+}
+.nk-home-hero-actions .nk-recent-action:hover {
+	background: var(--secondary-background);
+	color: var(--text-bright-color);
 }
 .nk-home-hero-friends {
 	position: absolute;
@@ -160,7 +313,7 @@ html.nk-home-big-hero .RecentGame.nk-recent-first {
 	display: none !important;
 }
 
-/* Recent games: wide cards (capsule 616x353), the first one as wide as the others */
+/* Recent games: wide cards (280x131, exact 460:215 Steam header ratio); vertical 154x232 when Steam Default is chosen */
 .BoxCarousel:has(.RecentGame) {
 	height: auto !important;
 }
@@ -172,11 +325,48 @@ html.nk-home-big-hero .RecentGame.nk-recent-first {
 .BoxCarousel .RecentGame .otbD9L-pqbo- {
 	position: relative;
 	width: 280px !important;
-	height: 160px !important;
+	height: 131px !important;
 	margin-top: 0 !important;
 	border-radius: var(--nk-lib-radius, 10px);
 	background: var(--plaque-background); /* no art yet: a card, not a black hole */
 	overflow: hidden;
+}
+html[data-nk-recent-cover="cover"] .BoxCarousel .RecentGame:not(.nk-recent-first) {
+	width: 154px !important;
+}
+html[data-nk-recent-cover="cover"] .BoxCarousel .RecentGame:not(.nk-recent-first) .otbD9L-pqbo- {
+	width: 154px !important;
+	height: 232px !important;
+}
+html[data-nk-recent-cover="cover"] .BoxCarousel .RecentGame.nk-recent-first {
+	width: auto !important;
+}
+html[data-nk-recent-cover="cover"] .BoxCarousel .RecentGame.nk-recent-first .otbD9L-pqbo- {
+	width: auto !important;
+	height: 232px !important;
+}
+html[data-nk-recent-cover="cover"] .nk-recent-art,
+html[data-nk-recent-cover="cover"] .nk-recent-noart {
+	display: none !important;
+}
+html[data-nk-recent-cover="cover"] .BoxCarousel .RecentGame .otbD9L-pqbo-:has(> .nk-recent-art:not(.loaded)) {
+	animation: none !important;
+	background: var(--plaque-background) !important;
+}
+html[data-nk-recent-cover="cover"] .nk-recent-actions {
+	flex-wrap: wrap;
+	justify-content: flex-end;
+	gap: 6px;
+}
+html[data-nk-recent-cover="cover"] .nk-recent-actions-space {
+	display: none;
+}
+html[data-nk-recent-cover="cover"] .nk-recent-actions .nk-home-hero-play {
+	order: 2;
+	flex: 1 0 100%;
+}
+html[data-nk-recent-cover="cover"] .nk-recent-actions .nk-recent-action {
+	order: 1;
 }
 .BoxCarousel .RecentGame .otbD9L-pqbo- > .E6FHi-jyiIw- {
 	width: 100% !important;
@@ -247,9 +437,10 @@ html.nk-home-big-hero .RecentGame.nk-recent-first {
 .Showcase .PageButtons > div:last-child::before {
 	-webkit-mask-image: url("../../../Patches/Icons/Gamescope/arrow-right.svg");
 }
-/* No capsule of the game: Steam's own cover fills the card */
+
+/* No local header of the game: Steam's own cover fills the card (do not target .LibraryItemBox > * or .FriendsBar stretches) */
 .BoxCarousel .RecentGame .otbD9L-pqbo- .LibraryItemBox,
-.BoxCarousel .RecentGame .otbD9L-pqbo- .LibraryItemBox > *,
+.BoxCarousel .RecentGame .otbD9L-pqbo- .LibraryItemBox > :first-child,
 .BoxCarousel .RecentGame .otbD9L-pqbo- .LibraryItemBox img {
 	width: 100% !important;
 	height: 100% !important;
@@ -478,7 +669,7 @@ html.nk-home-big-hero .RecentGame.nk-recent-first {
 	display: none !important;
 }
 
-/* Recent games, hover: play on the left; the game's page, properties and menu on the right, 8px from the edges */
+/* Recent games, hover: play on the left; favorite, properties and menu on the right, 8px from the edges */
 .nk-recent-actions {
 	position: absolute;
 	right: 8px;
@@ -497,15 +688,75 @@ html.nk-home-big-hero .RecentGame.nk-recent-first {
 	pointer-events: auto;
 }
 .nk-recent-actions .nk-home-hero-play {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	width: auto;
+	min-width: 0;
 	height: 32px;
-	padding: 0 16px;
+	padding: 0 12px;
+	background: linear-gradient(90deg, rgb(112, 214, 29) 0%, rgb(1, 167, 91) 60%) 25% 50% / 330% 100%;
 	font-size: 13px;
+	font-weight: 300;
+	letter-spacing: 0.7px;
+	line-height: 1;
+	transition: background .2s ease-out, color .2s ease-out;
+}
+.nk-recent-actions .nk-home-hero-play:hover:not(:disabled) {
+	background-position: 0% 50%;
+}
+.nk-recent-actions .nk-home-hero-play::before {
+	content: "";
+	flex: none;
+	width: 12px;
+	height: 12px;
+	background: rgb(193, 255, 203);
+	-webkit-mask: url("../../../Patches/Icons/Steam Export/Other/Play.svg") center / contain no-repeat;
+	mask: url("../../../Patches/Icons/Steam Export/Other/Play.svg") center / contain no-repeat;
+}
+.nk-recent-actions .nk-home-hero-play:is(.is-install, .is-stop) {
+	background: linear-gradient(90deg, rgb(71, 191, 255) 0%, rgb(26, 68, 194) 60%) 25% 50% / 330% 100%;
+}
+.nk-recent-actions .nk-home-hero-play:is(.is-install, .is-stop):hover:not(:disabled) {
+	background-position: 0% 50%;
+}
+.nk-recent-actions .nk-home-hero-play:is(.is-install, .is-stop)::before {
+	background: rgb(203, 238, 255);
+}
+.nk-recent-actions .nk-home-hero-play.is-install::before {
+	-webkit-mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Download.svg");
+	mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Download.svg");
+}
+.nk-recent-actions .nk-home-hero-play.is-update::before {
+	-webkit-mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Update.svg");
+	mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Update.svg");
+}
+.nk-recent-actions .nk-home-hero-play.is-pause::before {
+	-webkit-mask-image: url("../../../Patches/Icons/Steam Export/Other/Pause.svg");
+	mask-image: url("../../../Patches/Icons/Steam Export/Other/Pause.svg");
+}
+.nk-recent-actions .nk-home-hero-play.is-stop::before {
+	width: 10px;
+	height: 10px;
+	-webkit-mask-image: url("../../../Patches/Icons/Steam/Close.svg");
+	mask-image: url("../../../Patches/Icons/Steam/Close.svg");
+}
+.nk-recent-actions .nk-home-hero-play.is-busy {
+	background: rgb(46, 49, 54);
+	color: rgba(255, 255, 255, .5);
+	cursor: default;
+}
+.nk-recent-actions .nk-home-hero-play.is-busy::before {
+	background: currentColor;
 }
 .nk-recent-actions-space {
 	flex: 1;
 }
 .nk-recent-action {
 	display: flex;
+	flex: none;
 	align-items: center;
 	justify-content: center;
 	width: 32px;
@@ -529,6 +780,20 @@ html.nk-home-big-hero .RecentGame.nk-recent-first {
 	background: currentColor;
 	-webkit-mask: url("../../../Patches/Icons/Steam Export/Big Picture/Library.svg") center / contain no-repeat;
 }
+.nk-recent-fav::before {
+	-webkit-mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/HeartEmpty.svg");
+	mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/HeartEmpty.svg");
+}
+.nk-recent-fav.is-fav {
+	color: rgb(103, 179, 255);
+}
+.nk-recent-fav.is-fav:hover {
+	color: rgb(103, 179, 255);
+}
+.nk-recent-fav.is-fav::before {
+	-webkit-mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Heart.svg");
+	mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Heart.svg");
+}
 .nk-recent-properties::before {
 	-webkit-mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Information.svg");
 }
@@ -537,24 +802,79 @@ html.nk-home-big-hero .RecentGame.nk-recent-first {
 	transform: rotate(90deg);
 }
 
-/* Last game: play as an icon (the word stays as the tooltip) */
+/* Last game: Play / Install button — compact box (148x38) with Game Page gradient, icon, font size and weight */
 .nk-home-hero-info .nk-home-hero-play {
-	display: flex;
+	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	width: 56px;
-	padding: 0;
-	font-size: 0;
+	box-sizing: border-box;
+	gap: 8px;
+	width: auto;
+	min-width: 164px;
+	height: 38px;
+	padding: 0 26px;
+	border: none;
+	border-radius: var(--button-radius, 6px);
+	background: linear-gradient(90deg, rgb(112, 214, 29) 0%, rgb(1, 167, 91) 60%) 25% 50% / 330% 100%;
+	color: #fff;
+	font-size: 20px;
+	font-weight: 300;
+	letter-spacing: 1px;
+	line-height: 1;
+	text-transform: uppercase;
+	box-shadow: none;
+	transition: background .2s ease-out, color .2s ease-out;
+}
+.nk-home-hero-info .nk-home-hero-play:hover {
+	background-position: 0% 50%;
 }
 .nk-home-hero-info .nk-home-hero-play::before {
 	content: "";
-	width: 18px;
-	height: 18px;
-	background: currentColor;
+	flex: none;
+	width: 20px;
+	height: 20px;
+	background: rgb(193, 255, 203);
 	-webkit-mask: url("../../../Patches/Icons/Steam Export/Other/Play.svg") center / contain no-repeat;
+	mask: url("../../../Patches/Icons/Steam Export/Other/Play.svg") center / contain no-repeat;
+}
+.nk-home-hero-info .nk-home-hero-play:is(.is-install, .is-stop) {
+	background: linear-gradient(90deg, rgb(71, 191, 255) 0%, rgb(26, 68, 194) 60%) 25% 50% / 330% 100%;
+}
+.nk-home-hero-info .nk-home-hero-play:is(.is-install, .is-stop):hover:not(:disabled) {
+	background-position: 0% 50%;
+	filter: none;
+}
+.nk-home-hero-info .nk-home-hero-play:is(.is-install, .is-stop)::before {
+	background: rgb(203, 238, 255);
+}
+.nk-home-hero-info .nk-home-hero-play.is-install::before {
+	-webkit-mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Download.svg");
+	mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Download.svg");
+}
+.nk-home-hero-info .nk-home-hero-play.is-update::before {
+	-webkit-mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Update.svg");
+	mask-image: url("../../../Patches/Icons/Steam Export/Big Picture/Update.svg");
+}
+.nk-home-hero-info .nk-home-hero-play.is-pause::before {
+	-webkit-mask-image: url("../../../Patches/Icons/Steam Export/Other/Pause.svg");
+	mask-image: url("../../../Patches/Icons/Steam Export/Other/Pause.svg");
+}
+.nk-home-hero-info .nk-home-hero-play.is-stop::before {
+	width: 16px;
+	height: 16px;
+	-webkit-mask-image: url("../../../Patches/Icons/Steam/Close.svg");
+	mask-image: url("../../../Patches/Icons/Steam/Close.svg");
+}
+.nk-home-hero-info .nk-home-hero-play.is-busy {
+	background: rgb(46, 49, 54);
+	color: rgba(255, 255, 255, .5);
+	cursor: default;
+}
+.nk-home-hero-info .nk-home-hero-play.is-busy::before {
+	background: currentColor;
 }
 
-/* Recent games: the shine (Skeleton.css) until the capsule has loaded */
+/* Recent games: the shine (Skeleton.css) until the local header has loaded */
 .BoxCarousel .RecentGame .otbD9L-pqbo-:has(> .nk-recent-art:not(.loaded)) {
 	background: linear-gradient(90deg,
 		var(--nk-skeleton-color) 0%,
@@ -696,4 +1016,163 @@ html.nk-home-big-hero .RecentGame.nk-recent-first {
 /* Remove Steam's 1px grey top border on library game covers */
 .LibraryItemBox {
 	border-top: none !important;
+}
+
+/* Adapt big hero card to Game Page Layout option: Bar */
+@container style(--nk-gp-layout: bar) {
+	.nk-home-hero {
+		display: flex;
+		align-items: flex-end;
+		gap: 12px;
+		padding: 16px;
+		box-sizing: border-box;
+	}
+	.nk-home-hero::before {
+		content: "";
+		position: absolute;
+		left: 10px;
+		right: 10px;
+		bottom: 10px;
+		height: 54px;
+		z-index: 2;
+		border-radius: var(--card-radius, 10px);
+		background: rgb(from var(--secondary-background) r g b / .85);
+		pointer-events: none;
+	}
+	.nk-home-hero-info {
+		display: contents;
+	}
+	.nk-home-hero-logo-wrap {
+		position: absolute;
+		left: 50%;
+		top: 18px;
+		bottom: 76px;
+		transform: translateX(-50%);
+		z-index: 2;
+		max-width: min(380px, 60%);
+		max-height: none;
+	}
+	.nk-home-hero-logo {
+		max-height: 100%;
+	}
+	.nk-home-hero-info .nk-home-hero-play {
+		position: relative;
+		order: 1;
+		flex: none;
+		left: auto;
+		bottom: auto;
+		z-index: 3;
+		height: 42px;
+		min-width: 148px;
+		padding: 0 22px;
+		margin: 0;
+		font-size: 16px;
+	}
+	.nk-home-hero-info .nk-home-hero-play::before {
+		width: 18px;
+		height: 18px;
+	}
+	.nk-home-hero-stats {
+		position: relative;
+		order: 2;
+		flex: 0 1 auto;
+		top: auto;
+		left: auto;
+		right: auto;
+		bottom: auto;
+		z-index: 3;
+		height: 42px;
+		min-width: 0;
+		max-width: none;
+		padding: 0 6px;
+		margin: 0;
+		background: transparent;
+		border-radius: 0;
+	}
+	.nk-home-hero-actions {
+		position: relative;
+		order: 3;
+		flex: none;
+		right: auto;
+		bottom: auto;
+		z-index: 3;
+		height: 42px;
+		margin-left: auto;
+		gap: 8px;
+		align-items: center;
+	}
+	.nk-home-hero-actions .nk-recent-action {
+		background: transparent;
+	}
+	.nk-home-hero-actions .nk-recent-action:hover {
+		background: var(--button-hover-background);
+	}
+	.nk-home-hero-friends {
+		top: 10px;
+		right: 10px;
+		bottom: auto;
+	}
+}
+
+/* Adapt big hero card to Game Page Layout option: Compact */
+@container style(--nk-gp-layout: compact) {
+	.nk-home-hero {
+		height: 198px;
+	}
+	.nk-home-hero-info {
+		display: contents;
+	}
+	.nk-home-hero-logo-wrap {
+		position: absolute;
+		left: 50%;
+		top: 18px;
+		bottom: 64px;
+		transform: translateX(-50%);
+		z-index: 2;
+		max-width: min(340px, 52%);
+		max-height: none;
+	}
+	.nk-home-hero-logo {
+		max-height: 100%;
+	}
+	.nk-home-hero-info .nk-home-hero-play {
+		position: absolute;
+		left: 10px;
+		bottom: 10px;
+		z-index: 3;
+		width: 46px;
+		min-width: 46px;
+		height: 46px;
+		padding: 0;
+		margin: 0;
+		gap: 0;
+		font-size: 0;
+		letter-spacing: 0;
+		line-height: 0;
+		overflow: hidden;
+		border-radius: var(--button-radius, 6px);
+	}
+	.nk-home-hero-info .nk-home-hero-play::before {
+		position: absolute;
+		left: 50%;
+		top: 50%;
+		transform: translate(-50%, -50%);
+		width: 20px;
+		height: 20px;
+		margin: 0;
+	}
+	.nk-home-hero-actions {
+		right: 10px;
+		bottom: 10px;
+		z-index: 3;
+		height: 46px;
+		gap: 8px;
+		align-items: center;
+	}
+	.nk-home-hero-friends {
+		top: 10px;
+		left: 10px;
+		right: auto;
+		bottom: auto;
+	}
 }

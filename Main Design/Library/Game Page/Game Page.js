@@ -811,9 +811,9 @@
   const getDlcMeta = el => {
     const key = Object.keys(el).find(k => k.startsWith("__reactFiber"))
     let f = key ? el[key] : null
-    for (let i = 0; i < 8 && f; i++) {
-      const it = f.memoizedProps?.item
-      if (it && typeof it === "object" && ("strName" in it || "unAppID" in it)) return it
+    for (let i = 0; i < 12 && f; i++) {
+      const it = f.memoizedProps?.item || f.memoizedProps?.dlc
+      if (it && typeof it === "object" && ("strName" in it || "unAppID" in it || "bEnabled" in it || "bInstalled" in it)) return it
       f = f.return
     }
     return null
@@ -875,7 +875,7 @@
       const meta = getDlcMeta(el)
       const img = el.querySelector("img.Image")?.src || ""
       const fullName = meta?.strName || el.querySelector("img.Image")?.alt || ""
-      const enabled = meta ? meta.bEnabled !== false : true
+      const enabled = meta?.bEnabled === true || (meta?.bEnabled == null && meta?.bInstalled === true)
       return { el, img, fullName, enabled }
     })
     // Strip shared "Game Title: " prefix so cards stay compact
@@ -1329,14 +1329,275 @@
     })
   }
 
-  // The banner is made anew for every game page
-  const watch = () => {
-    markGamePage()
+  // Logo editor Done button: dock next to the top stats infoblock (Center/Compact) with a 10px gap and matching height,
+  // or cleanly in the top corner (Bar). Preserve the original button text as title/aria-label.
+  let logoStatsWatched = null
+  const logoStatsResize = new ResizeObserver(() => syncLogoEditor())
+  const clearLogoVars = el => {
+    for (const k of ["--nk-gp-done-top", "--nk-gp-done-left", "--nk-gp-done-right", "--nk-gp-done-w", "--nk-gp-done-h"]) {
+      el.style.removeProperty(k)
+    }
+  }
+  const syncLogoEditor = () => {
+    const tc = document.querySelector(".Header > .TopCapsule")
+    const doneWrap = tc?.querySelector(".jwmOqyEZJ3c-")
+    if (!doneWrap) {
+      if (logoStatsWatched) { logoStatsResize.unobserve(logoStatsWatched); logoStatsWatched = null }
+      return
+    }
+    const btn = doneWrap.querySelector(".Features > button.DialogButton")
+    if (btn) {
+      const label = btn.textContent?.trim()
+      if (label && btn.getAttribute("aria-label") !== label) {
+        btn.setAttribute("aria-label", label)
+        btn.title = label
+      }
+    }
+    const header = tc.parentElement
+    const stats = document.querySelector(".Ts7QPz3pNsA- .Aq5NYlWgszU-.InPage .StatusAndStats")
+    if (!header || !stats) {
+      clearLogoVars(doneWrap)
+      return
+    }
+    if (stats !== logoStatsWatched) {
+      if (logoStatsWatched) logoStatsResize.unobserve(logoStatsWatched)
+      logoStatsWatched = stats
+      logoStatsResize.observe(stats)
+    }
+    const hr = header.getBoundingClientRect()
+    const sr = stats.getBoundingClientRect()
+    const atTop = sr.width > 0 && sr.height > 0 && Math.abs(sr.top - hr.top) < 40
+    if (!atTop) {
+      clearLogoVars(doneWrap)
+      return
+    }
+    const h = Math.round(sr.height)
+    const w = Math.min(h, 46)
+    const top = Math.round(sr.top - hr.top)
+    const distLeft = sr.left - hr.left
+    const distRight = hr.right - sr.right
+    doneWrap.style.setProperty("--nk-gp-done-top", `${top}px`)
+    doneWrap.style.setProperty("--nk-gp-done-h", `${h}px`)
+    doneWrap.style.setProperty("--nk-gp-done-w", `${w}px`)
+    if (distRight <= distLeft) {
+      doneWrap.style.setProperty("--nk-gp-done-left", "auto")
+      doneWrap.style.setProperty("--nk-gp-done-right", `${Math.round(hr.right - sr.left) + 10}px`)
+    } else {
+      doneWrap.style.setProperty("--nk-gp-done-right", "auto")
+      doneWrap.style.setProperty("--nk-gp-done-left", `${Math.round(sr.right - hr.left) + 10}px`)
+    }
+  }
+
+  // New Content Released rollup (Variant A + Variant 2): append DLC title and price bar below each cover
+  const getNcrItem = el => {
+    const fk = Object.keys(el).find(k => k.startsWith("__reactFiber$"))
+    let f = fk ? el[fk] : null
+    for (let i = 0; i < 8 && f; i++) {
+      const item = f.memoizedProps?.item
+      if (item && typeof item.m_strName === "string") return item
+      f = f.return
+    }
+    return null
+  }
+  const styleNewContentReleased = () => {
+    const rollups = document.querySelectorAll(".r4eyiEKMBTI-.Rollup")
+    if (!rollups.length) return
+    rollups.forEach(rollup => {
+      const links = [...rollup.querySelectorAll("a.aW5RPcdvDc8-")]
+      if (!links.length) return
+      const data = links.map(el => {
+        const item = getNcrItem(el)
+        const opt = item?.m_BestPurchaseOption || item?.GetBestPurchaseOption?.()
+        const fullName = item?.m_strName || el.querySelector("img")?.alt || ""
+        const price = opt?.formatted_final_price || (item?.m_bIsFree ? "Free" : "")
+        return { el, fullName, price }
+      })
+      let prefix = ""
+      const sepMatch = data[0].fullName.match(/^(.{2,}?(?::\s+|-\s+|\u2013\s+|\u2014\s+))/)
+      if (sepMatch && data.length > 1) {
+        const base = sepMatch[1].replace(/\s+$/, "")
+        if (data.every(d => d.fullName.startsWith(base))) prefix = base
+      }
+      data.forEach(d => {
+        if (!d.fullName && !d.price) return
+        const name = prefix ? d.fullName.slice(prefix.length).trim() : d.fullName
+        const sig = `${name}|${d.price}`
+        const existing = d.el.querySelector(":scope > .nk-ncr-meta")
+        if (existing && d.el.dataset.nkNcrSig === sig) return
+        d.el.dataset.nkNcrSig = sig
+        if (d.fullName) d.el.title = d.fullName
+        const meta = existing || document.createElement("div")
+        meta.className = "nk-ncr-meta"
+        const nameEl = document.createElement("span")
+        nameEl.className = "nk-ncr-name"
+        nameEl.textContent = name
+        meta.replaceChildren(nameEl)
+        if (d.price) {
+          const priceEl = document.createElement("span")
+          priceEl.className = "nk-ncr-price"
+          priceEl.textContent = d.price
+          meta.append(priceEl)
+        }
+        if (!existing) d.el.append(meta)
+      })
+    })
+  }
+
+  // Eagerly fetch likes and comments for Activity PartnerEvents without requiring mouse hover
+  // Uses IntersectionObserver + WeakSet/WeakMap cache so there is zero layout thrashing in watch()
+  const eagerObserved = new WeakSet()
+  const eagerQueued = new WeakSet()
+  const eagerTriggered = new WeakSet()
+  const eagerQueue = []
+  let eagerTimer = 0
+  let eagerIO = null
+  const getEventHoverProps = el => {
+    const fk = Object.keys(el).find(k => k.startsWith("__reactFiber$"))
+    let f = fk ? el[fk] : null
+    for (let i = 0; i < 6 && f; i++) {
+      const p = f.memoizedProps
+      if (p?.onMouseEnter && p.onMouseEnter.toString().includes("GetEvent")) return p
+      f = f.return
+    }
+    return null
+  }
+  const watchRatingFade = rb => {
+    if (!rb || rb.hasAttribute("data-nk-rb-loading")) return
+    rb.setAttribute("data-nk-rb-loading", "")
+    const startText = rb.textContent.trim().replace(/\s+/g, "")
+    let done = false
+    const finish = () => {
+      if (done) return
+      done = true
+      obs.disconnect()
+      clearTimeout(timer)
+      rb.removeAttribute("data-nk-rb-loading")
+    }
+    const obs = new MutationObserver(() => {
+      const cur = rb.textContent.trim().replace(/\s+/g, "")
+      if (cur && cur !== startText) finish()
+    })
+    obs.observe(rb, { childList: true, characterData: true, subtree: true })
+    const timer = setTimeout(finish, 1500)
+  }
+  const pumpEagerQueue = () => {
+    eagerTimer = 0
+    while (eagerQueue.length) {
+      const el = eagerQueue.shift()
+      if (!el.isConnected) continue
+      const props = getEventHoverProps(el)
+      if (!props) continue
+      eagerTriggered.add(el)
+      const rb = el.querySelector(".RatingBar")
+      const digits = rb ? rb.textContent.trim().replace(/\s+/g, "") : ""
+      if (rb && digits === "00") watchRatingFade(rb)
+      try {
+        props.onMouseEnter()
+        props.onMouseLeave?.()
+      } catch {}
+      break
+    }
+    if (eagerQueue.length) eagerTimer = setTimeout(pumpEagerQueue, 55)
+  }
+  const enqueueEagerEvent = el => {
+    if (eagerTriggered.has(el) || eagerQueued.has(el)) return
+    const props = getEventHoverProps(el)
+    if (!props) return
+    eagerQueued.add(el)
+    eagerQueue.push(el)
+    if (!eagerTimer) eagerTimer = setTimeout(pumpEagerQueue, 20)
+  }
+  const getEagerIO = () => {
+    if (eagerIO) return eagerIO
+    eagerIO = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue
+        const el = entry.target
+        eagerIO.unobserve(el)
+        enqueueEagerEvent(el)
+      }
+    }, { rootMargin: "800px 0px" })
+    return eagerIO
+  }
+  const eagerLoadActivityRatings = () => {
+    const events = document.querySelectorAll(".ActivityFeedContainer .Panel.Event")
+    if (!events.length) return
+    const io = getEagerIO()
+    for (const el of events) {
+      if (eagerTriggered.has(el)) continue
+      // Only mark observed once React fiber actually has GetEvent (fixes skipping posts before mount finishes)
+      if (eagerObserved.has(el)) {
+        const rb = el.querySelector(".RatingBar")
+        if (rb && rb.textContent.trim().replace(/\s+/g, "") === "00") enqueueEagerEvent(el)
+        continue
+      }
+      const props = getEventHoverProps(el)
+      if (!props) continue
+      eagerObserved.add(el)
+      io.observe(el)
+    }
+  }
+
+  // Gently preload Steam's JustLoad Activity wrappers (capped at 20 per page) so posts don't pop in while scrolling
+  const preloadedVO = new WeakSet()
+  const preloadQueue = []
+  let preloadTimer = 0
+  let preloadBanner = null
+  let preloadCount = 0
+  const PRELOAD_CAP = 20
+  const pumpPreloadQueue = () => {
+    preloadTimer = 0
+    const curBanner = document.querySelector(BANNER)
+    if (curBanner !== preloadBanner) {
+      preloadQueue.length = 0
+      preloadBanner = curBanner
+      preloadCount = 0
+    }
+    while (preloadQueue.length && preloadCount < PRELOAD_CAP) {
+      const fn = preloadQueue.shift()
+      preloadCount++
+      try { fn(true) } catch {}
+      break
+    }
+    if (preloadQueue.length && preloadCount < PRELOAD_CAP) {
+      preloadTimer = setTimeout(pumpPreloadQueue, 120)
+    }
+  }
+  const preloadActivityDays = () => {
+    const curBanner = document.querySelector(BANNER)
+    if (curBanner !== preloadBanner) {
+      preloadQueue.length = 0
+      preloadBanner = curBanner
+      preloadCount = 0
+    }
+    if (preloadCount >= PRELOAD_CAP) return
+    const feed = document.querySelector(".ActivityFeedContainer")
+    if (!feed) return
+    for (const el of feed.querySelectorAll(".AppActivityDay > div > div, .Panel.Event")) {
+      const fk = Object.keys(el).find(k => k.startsWith("__reactFiber$"))
+      let f = fk ? el[fk] : null
+      for (let i = 0; i < 6 && f; i++) {
+        const p = f.memoizedProps
+        if (p?.trigger === "once" && typeof p.onVisibilityChange === "function" && !preloadedVO.has(f)) {
+          preloadedVO.add(f)
+          preloadQueue.push(p.onVisibilityChange)
+        }
+        f = f.return
+      }
+    }
+    if (preloadQueue.length && !preloadTimer) preloadTimer = setTimeout(pumpPreloadQueue, 180)
+  }
+
+  // Fast pass runs on navigation/critical changes; heavy DOM scans are throttled to cut Game Page lag
+  let heavyTimer = 0
+  let heavyLast = 0
+  const HEAVY_INTERVAL = 140
+  const runHeavyWatch = () => {
+    heavyTimer = 0
+    heavyLast = performance.now()
     placeScrollTop()
-    waitTiles()
     markLinks()
     markStats()
-    syncTags()
     listCards()
     placeCopy()
     fitLinks()
@@ -1344,22 +1605,48 @@
     styleAchievements()
     styleCards()
     styleDlc()
+    styleNewContentReleased()
     styleCommunity()
     styleReview()
     styleActivity()
     styleScreenshotPosts()
+    eagerLoadActivityRatings()
+    preloadActivityDays()
     markFriends()
     friendsTabs()
     enrichPlayedFriends()
     syncFriendsCollapse()
     friendFrames()
+  }
+  const scheduleHeavyWatch = () => {
+    if (heavyTimer) return
+    const wait = HEAVY_INTERVAL - (performance.now() - heavyLast)
+    if (wait <= 0) runHeavyWatch()
+    else heavyTimer = setTimeout(runHeavyWatch, wait)
+  }
+
+  // The banner is made anew for every game page
+  const watch = (immediate = false) => {
+    markGamePage()
+    waitTiles()
+    syncTags()
+    syncLogoEditor()
+    eagerLoadActivityRatings()
     const banner = document.querySelector(BANNER)
     if (banner) { fitView(); backdrop(banner) }
     else document.querySelector(".nk-gp-backdrop")?.remove() // home, collections: no banner behind them
-    if (banner === watched) return
-    if (watched) resize.unobserve(watched)
-    watched = banner
-    if (banner) resize.observe(banner)
+    if (banner !== watched) {
+      if (watched) resize.unobserve(watched)
+      watched = banner
+      if (banner) resize.observe(banner)
+      immediate = true
+    }
+    if (immediate) {
+      if (heavyTimer) { clearTimeout(heavyTimer); heavyTimer = 0 }
+      runHeavyWatch()
+    } else {
+      scheduleHeavyWatch()
+    }
   }
 
   // Threshold fade on scroll: rAF-throttled + cached boolean so scroll stays smooth
@@ -1386,12 +1673,26 @@
     applyScrolled()
   }
 
+  const isOwnNode = node => {
+    if (!node || node.nodeType !== 1) return false
+    const c = node.className
+    return typeof c === "string" && (c.includes("nk-ncr-") || c.includes("nk-gp-ach-ring") || c.includes("nk-ny-snow"))
+  }
   let queued = false
-  new MutationObserver(() => {
-    if (queued) return
+  new MutationObserver(records => {
+    let relevant = false
+    for (const r of records) {
+      if (r.type !== "childList") continue
+      if (isOwnNode(r.target)) continue
+      let hasForeign = false
+      for (const n of r.addedNodes) if (!isOwnNode(n)) { hasForeign = true; break }
+      if (!hasForeign) for (const n of r.removedNodes) if (!isOwnNode(n)) { hasForeign = true; break }
+      if (hasForeign) { relevant = true; break }
+    }
+    if (!relevant || queued) return
     queued = true
-    requestAnimationFrame(() => { queued = false; watch(); bindScroll() })
+    requestAnimationFrame(() => { queued = false; watch(false); bindScroll() })
   }).observe(document.body, { childList: true, subtree: true })
-  watch()
+  watch(true)
   bindScroll()
 })()

@@ -40,7 +40,6 @@
     "UI Font": BETA,
     "Reduce Motion": BETA,
     "Scrollbars": BETA,
-    "Mini-Profile Backgrounds": BETA,
     "Bypass Link Filter": BETA,
   }
 

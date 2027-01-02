@@ -11,10 +11,13 @@ html:not(.nk-gl-on) .nk-gl {
 	position: relative;
 	flex: 1;
 	min-height: 0;
+	display: flex;
+	flex-direction: column;
 }
 .nk-gl-scroll {
-	position: absolute;
-	inset: 0;
+	position: relative;
+	flex: 1;
+	min-height: 0;
 	overflow-y: auto;
 	padding: 0 8px 8px;
 	box-sizing: border-box;
@@ -275,10 +278,10 @@ html:not(.nk-gl-on) .nk-gl {
 	bottom: 4px;
 }
 
-/* Top: one row - Home, collections, category, search (filters inside it) */
+/* Top: one row - Home, collections, split filter+chevron, search; expandable quick-filter drawer above divider */
 ._3x1HklzyDs4TEjACrRO2tB {
 	display: grid !important;
-	grid-template-columns: 32px 32px 32px minmax(0, 1fr);
+	grid-template-columns: 32px 32px 52px minmax(0, 1fr);
 	grid-template-rows: auto auto minmax(0, 1fr);
 	gap: 8px;
 	padding: 8px 8px 0;
@@ -291,13 +294,16 @@ html:not(.nk-gl-on) .nk-gl {
 	height: 1px;
 	background: var(--button-background);
 }
+._3x1HklzyDs4TEjACrRO2tB:has(> .nk-gl-top-wrap)::after {
+	display: none;
+}
 ._3x1HklzyDs4TEjACrRO2tB > :is(._2TKEazUUS3TlniZfpc8OOe, ._1ZS_xta5HMXzR8JgxDH6n7, ._20QAC4WMXm8qFE8waUT5oo) {
 	display: contents !important;
 }
 ._3x1HklzyDs4TEjACrRO2tB > :is(._1ijTaXJJA5YWl_fW2IxcaT, .nk-gl) {
 	grid-column: 1 / -1;
 	grid-row: 3;
-	margin: -4px -8px 0; /* the list keeps its own 8px sides, tightened under the divider */
+	margin: 0 -8px 0; /* the list keeps its own 8px sides and matching 8px gap under the divider */
 }
 /* Home, collections, category: 32px buttons */
 ._3AhYljPF4e4E8LaBt-FoY0 {
@@ -385,6 +391,8 @@ html:not(.nk-gl-on) .nk-gl {
 }
 .vCCmYvn9yQ_V8CpKupllU {
 	grid-area: 1 / 3;
+	justify-self: start;
+	width: 32px !important;
 	margin: 0 !important;
 }
 ._12vo5L1hsNGdao6_ssuirS {
@@ -393,7 +401,7 @@ html:not(.nk-gl-on) .nk-gl {
 }
 ._12vo5L1hsNGdao6_ssuirS input.DialogInput {
 	height: 32px !important;
-	padding: 0 34px 0 14px !important; /* magnifier / clear on the right */
+	padding: 0 30px 0 12px !important; /* magnifier / clear on the right */
 	width: 100% !important; /* Steam gives it a fixed width */
 	box-sizing: border-box;
 	border-radius: 16px !important;
@@ -416,9 +424,34 @@ html:not(.nk-gl-on) .nk-gl {
 	cursor: pointer;
 	transition: background-color .15s ease-out, color .15s ease-out;
 }
+._3x1HklzyDs4TEjACrRO2tB:has(> .nk-gl-chev) .vCCmYvn9yQ_V8CpKupllU .AdvancedSearchButton {
+	border-radius: var(--button-radius) 0 0 var(--button-radius) !important;
+}
 .vCCmYvn9yQ_V8CpKupllU .AdvancedSearchButton:hover {
 	background: var(--button-hover-background) !important;
 	color: var(--text-bright-color);
+}
+/* Disabled filter button: same base color, lowered opacity like header navigation arrows */
+:is(.vCCmYvn9yQ_V8CpKupllU, .AdvancedSearchContainer).Disabled {
+	background: transparent !important;
+	box-shadow: none !important;
+}
+:is(.vCCmYvn9yQ_V8CpKupllU, .AdvancedSearchContainer).Disabled .AdvancedSearchButton,
+:is(.vCCmYvn9yQ_V8CpKupllU, .AdvancedSearchContainer) .AdvancedSearchButton.Disabled {
+	background: var(--button-background-disabled) !important;
+	color: var(--text-muted-color) !important;
+	opacity: .5 !important;
+	cursor: default !important;
+}
+:is(.vCCmYvn9yQ_V8CpKupllU, .AdvancedSearchContainer).Disabled .AdvancedSearchButton:hover,
+:is(.vCCmYvn9yQ_V8CpKupllU, .AdvancedSearchContainer) .AdvancedSearchButton.Disabled:hover {
+	background: var(--button-background-disabled) !important;
+	color: var(--text-muted-color) !important;
+}
+/* Save as Dynamic Collection disabled state: match header arrow disabled rule */
+.AdvancedSearchContainer button.DialogButton.Primary.Disabled {
+	opacity: .5 !important;
+	cursor: default !important;
 }
 .vCCmYvn9yQ_V8CpKupllU .AdvancedSearchButton > * {
 	display: none !important;
@@ -838,4 +871,268 @@ html.nk-lib-swapped .nk-gl-rail-button.expand::before {
 ._12vo5L1hsNGdao6_ssuirS input.DialogInput {
 	border: none !important;
 	box-shadow: none !important;
+}
+/* Hide Steam's raw squeezed empty-search message (replaced by .nk-gl-empty) */
+.jsz9DAW75D8- .fPHPpjNTiGQ- {
+	display: none !important;
+}
+/* Empty search state inside .nk-gl (Variant B: centered bare state) */
+.nk-gl-empty {
+	display: none;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 10px;
+	padding: 24px 18px;
+	margin: 0;
+	text-align: center;
+}
+.nk-gl.nk-gl-is-empty .nk-gl-scroll {
+	display: flex;
+	flex-direction: column;
+}
+.nk-gl.nk-gl-is-empty .nk-gl-empty {
+	display: flex;
+	flex: 1;
+}
+.nk-gl.nk-gl-is-empty .nk-gl-spacer {
+	display: none;
+}
+.nk-gl-empty-pill {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 48px;
+	height: 48px;
+	border-radius: 14px;
+	background: var(--plaque-background);
+}
+.nk-gl-empty-icon {
+	width: 22px;
+	height: 22px;
+	background: var(--text-muted-color);
+	opacity: .75;
+	-webkit-mask: url("../../../Patches/Icons/Steam Export/Big Picture/Search.svg") center / contain no-repeat;
+	mask: url("../../../Patches/Icons/Steam Export/Big Picture/Search.svg") center / contain no-repeat;
+}
+.nk-gl-empty-title {
+	font-size: 13.5px;
+	font-weight: 600;
+	line-height: 18px;
+	color: var(--text-bright-color);
+}
+.nk-gl-empty-sub {
+	font-size: 12px;
+	font-weight: 400;
+	line-height: 16px;
+	color: var(--text-muted-color);
+}
+.nk-gl-empty-actions {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	width: 100%;
+	margin-top: 4px;
+}
+.nk-gl-empty-btn {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	width: 100%;
+	height: 30px;
+	padding: 0 12px;
+	border: none;
+	border-radius: var(--button-radius, 6px);
+	background: var(--button-background);
+	color: var(--text-muted-color);
+	font: inherit;
+	font-size: 12px;
+	font-weight: 700;
+	cursor: pointer;
+	transition: background-color .15s ease-out, color .15s ease-out;
+}
+.nk-gl-empty-store-ico {
+	width: 13px;
+	height: 13px;
+	flex: none;
+	background: currentColor;
+	-webkit-mask: url("../../../Patches/Icons/Steam/Store.svg") center / contain no-repeat;
+	mask: url("../../../Patches/Icons/Steam/Store.svg") center / contain no-repeat;
+}
+.nk-gl-empty-btn:hover {
+	background: var(--button-hover-background);
+	color: var(--text-bright-color);
+}
+.nk-gl-empty-btn.primary {
+	background: var(--SystemAccentColor-Transparent);
+	color: var(--SystemAccentColor);
+}
+.nk-gl-empty-btn.primary:hover {
+	background: var(--SystemAccentColor-Transparent-Alt);
+	color: var(--SystemAccentColor);
+}
+
+/* Variant 3: split chevron next to Filter + expandable quick-filter drawer above top divider */
+.nk-gl-chev {
+	grid-area: 1 / 3;
+	justify-self: end;
+	position: relative;
+	z-index: 1;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 18px;
+	height: 32px;
+	padding: 0;
+	border: none;
+	border-radius: 0 var(--button-radius, 6px) var(--button-radius, 6px) 0;
+	background: var(--button-background);
+	color: var(--text-muted-color);
+	cursor: pointer;
+	box-shadow: none;
+	transition: background-color .15s ease-out, color .15s ease-out;
+}
+.nk-gl-chev:hover {
+	background: var(--button-hover-background);
+	color: var(--text-bright-color);
+}
+.nk-gl-chev.open {
+	background: var(--SystemAccentColor-Transparent);
+	color: var(--SystemAccentColor);
+}
+.nk-gl-chev.open:hover {
+	background: var(--SystemAccentColor-Transparent-Alt);
+	color: var(--SystemAccentColor);
+}
+.nk-gl-chev::before {
+	content: "";
+	width: 11px;
+	height: 11px;
+	background: currentColor;
+	-webkit-mask: url("../../../Patches/Icons/Steam Export/Big Picture/Chevron.svg") center / contain no-repeat;
+	transition: transform .2s ease-out;
+}
+.nk-gl-chev.open::before {
+	transform: rotate(180deg);
+}
+.nk-gl-chev-dot {
+	position: absolute;
+	top: 5px;
+	right: 3px;
+	width: 5px;
+	height: 5px;
+	border-radius: 50%;
+	background: var(--SystemAccentColor);
+	display: none;
+}
+.nk-gl-chev.has-filter:not(.open) .nk-gl-chev-dot {
+	display: block;
+}
+.nk-gl-top-wrap {
+	grid-column: 1 / -1;
+	grid-row: 2;
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+.nk-gl-drawer {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	overflow: hidden;
+	max-height: 0;
+	opacity: 0;
+	margin-bottom: 0;
+	pointer-events: none;
+	transition: max-height .2s ease-out, opacity .16s ease-out, margin-bottom .2s ease-out;
+}
+.nk-gl-drawer.open {
+	max-height: 32px;
+	opacity: 1;
+	margin-bottom: 8px;
+	pointer-events: auto;
+}
+.nk-gl-top-divider {
+	height: 1px;
+	width: 100%;
+	background: var(--button-background);
+	flex: none;
+}
+.nk-gl-fbtn {
+	flex: 1;
+	min-width: 0;
+	height: 32px;
+	padding: 0 8px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	box-sizing: border-box;
+	border: none;
+	border-radius: var(--button-radius, 6px);
+	background: var(--button-background);
+	color: var(--text-muted-color);
+	font: inherit;
+	font-size: 12px;
+	font-weight: 700;
+	line-height: 1;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	cursor: pointer;
+	box-shadow: none;
+	transition: background-color .15s ease-out, color .15s ease-out;
+}
+.nk-gl-fbtn:hover {
+	background: var(--button-hover-background);
+	color: var(--text-bright-color);
+}
+.nk-gl-fbtn.active {
+	background: var(--SystemAccentColor-Transparent);
+	color: var(--SystemAccentColor);
+}
+.nk-gl-fbtn.active:hover {
+	background: var(--SystemAccentColor-Transparent-Alt);
+	color: var(--SystemAccentColor);
+}
+.nk-gl-fbtn.icon-only {
+	flex: none;
+	width: 32px;
+	padding: 0;
+}
+.nk-gl-fbtn[hidden] {
+	display: none;
+}
+.nk-gl-fbtn::before {
+	content: "";
+	width: 15px;
+	height: 15px;
+	flex: none;
+	background: currentColor;
+	-webkit-mask: var(--nk-gl-fico) center / contain no-repeat;
+}
+.nk-gl-fbtn.installed {
+	--nk-gl-fico: url("../../../Patches/Icons/Steam Export/Big Picture/PlayContained.svg");
+}
+.nk-gl-fbtn.uninstalled {
+	--nk-gl-fico: url("../../../Patches/Icons/Steam Export/Big Picture/Download.svg");
+}
+.nk-gl-fbtn.linux {
+	--nk-gl-fico: url("../../../Patches/Icons/Steam Export/Other/LinuxLogo2.svg");
+}
+.nk-gl-fbtn.nevko::before {
+	display: none;
+}
+.nk-gl-fbtn.nevko svg {
+	width: 16px;
+	height: 16px;
+	flex: none;
+}
+html.nk-lib-left-off .nk-gl-chev,
+html.nk-lib-left-off .nk-gl-top-wrap {
+	display: none;
+}
+.nk-gl-empty-btn[hidden] {
+	display: none;
 }

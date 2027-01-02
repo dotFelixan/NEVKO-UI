@@ -70,8 +70,10 @@
   }
 
   // Steam's game list component: rows, selection, navigation
+  // Also checks .fPHPpjNTiGQ- (Steam's empty-search message) because Steam unmounts STEAM_LIST when visibleRows is empty
+  const EMPTY_SEARCH = ".fPHPpjNTiGQ-"
   const steamList = () => {
-    for (const box of document.querySelectorAll(`${LEFT} ${STEAM_LIST}`)) {
+    for (const box of document.querySelectorAll(`${LEFT} ${STEAM_LIST}, ${LEFT} ${EMPTY_SEARCH}`)) {
       const key = Object.keys(box).find(k => k.startsWith("__reactFiber"))
       if (!key) continue
       for (let f = box[key]; f; f = f.return) if (f.stateNode && "visibleRows" in f.stateNode) return f.stateNode
@@ -144,7 +146,7 @@
       leftEl.style.cssText = "display:flex!important;position:fixed!important;left:-9999px!important;top:0!important;width:260px!important;height:600px!important;visibility:hidden!important;pointer-events:none!important;"
     }
     gl.style.cssText = "display:block!important;position:fixed!important;left:-9999px!important;top:0!important;width:260px!important;height:600px!important;visibility:hidden!important;pointer-events:none!important;"
-    const index = rows ? rows.indexOf(row) : -1
+    const index = row._nkSteamIndex ?? (rawRows ? rawRows.indexOf(row) : (rows ? rows.indexOf(row) : -1))
     if (index >= 0) {
       try { steam?.m_listRef?.scrollToRow?.(index) } catch {}
     }
@@ -253,16 +255,33 @@
   // A click selects at once: the page address changes a moment later, till then the clicked game counts as open
   let clicked = { appid: 0, until: 0 }
   const selectNow = index => {
-    clicked = { appid: rows?.[index]?.appOverview?.appid ?? 0, until: Date.now() + 1500 }
-    steam?.SelectIndex(index)
+    const row = rows?.[index]
+    clicked = { appid: row?.appOverview?.appid ?? 0, until: Date.now() + 1500 }
+    steam?.SelectIndex(row?._nkSteamIndex ?? index)
   }
   const selectedIndex = () => {
-    const index = steam?.GetCurrentSelectedIndex?.() ?? -1
     const appid = (Date.now() < clicked.until && clicked.appid)
       || /\/library\/app\/(\d+)/.exec(steam?.props?.location?.pathname ?? "")?.[1]
-    return appid && rows?.[index]?.appOverview?.appid === Number(appid) ? index : -1
+    if (!appid) return -1
+    const numId = Number(appid)
+    if (onlyUninstalled) {
+      return rows ? rows.findIndex(r => !r.bIsCollection && r.appOverview?.appid === numId) : -1
+    }
+    const index = steam?.GetCurrentSelectedIndex?.() ?? -1
+    return rows?.[index]?.appOverview?.appid === numId ? index : -1
   }
-  const signature = (s, selected, hideOff) => [s.ov.display_name, s.installed, s.running, s.status, s.progress, s.friends.map(f => f.accountid).join("+"), selected, s.ov.minutes_playtime_forever, hideOff ? 1 : 0].join("|")
+  const launchGame = ov => {
+    const gameid = ov?.gameid ?? ov?.GetGameID?.() ?? ov?.appid
+    if (!gameid) return
+    const sc = shared?.SteamClient || window.SteamClient
+    if (typeof sc?.URL?.ExecuteSteamURL === "function") {
+      sc.URL.ExecuteSteamURL(`steam://rungameid/${gameid}`)
+    } else if (typeof sc?.Apps?.RunGame === "function") {
+      sc.Apps.RunGame(String(gameid), "", -1, 100)
+    }
+  }
+
+  const signature = (s, hideOff) => [s.ov.display_name, s.installed, s.running, s.status, s.progress, s.friends.map(f => f.accountid).join("+"), s.ov.minutes_playtime_forever, hideOff ? 1 : 0].join("|")
 
   // Status icons: kind of a status -> icon of Steam Export (text of Steam in its tooltip)
   const STATUS_KIND = {
@@ -441,8 +460,149 @@
   }
 
   // The list
-  let view, scroller, spacer, steam, rows, kind, built = { items: [] }, drawn = new Map(), lastWidth = 0, play = new Map()
+  let view, scroller, spacer, chevBtn, topWrap, drawer, steam, rawRows, rows, kind, lastKind = "", built = { items: [] }, drawn = new Map(), lastWidth = 0, play = new Map()
+  let onlyUninstalled = false
+  let lastFilterMode = false
+  let suppressReadyResetUntil = 0
+  const DRAWER_KEY = "nk-gl-quick-open"
+  const NEVKO_LOGO_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" fill="none"><path d="M6.5 7.3C6.9 6 8.6 5.2 9.9 6.3L12.8 8.8C13.9 9.7 15.2 10.2 16.5 10.2H19.8C21.2 10.2 22.5 9.6 23.5 8.4L25.8 6.2C27 5.2 28.5 5.9 28.9 7.3C30.9 12.6 32 18.1 32 23.6C32 27.4 29.1 30.4 25.6 30.4H10.8C6.9 30.4 4 27.4 4 23.6C4 18.1 4.9 12.6 6.5 7.3Z" fill="currentColor"/></svg>'
+  let drawerOpen = false
+  try { drawerOpen = localStorage.getItem(DRAWER_KEY) === "1" } catch {}
+
+  // Native quick filters in Steam's hidden .ViewFiltersBar
+  const nativeFilterBtn = iconCls => document.querySelector(`${LEFT} .ViewFiltersBar .${iconCls}`)?.closest("[role='button']") || null
+  const isNativeFilterOn = btn => !!btn && /RQcpt2-HN6o-|Active|Selected/i.test(btn.className)
+  const applyUninstalledFilter = srcRows => {
+    if (!onlyUninstalled || !Array.isArray(srcRows)) return srcRows
+    const out = []
+    let pendingHeader = null
+    let pendingGames = []
+    const flush = () => {
+      if (!pendingHeader) {
+        for (const g of pendingGames) out.push(g)
+      } else if (pendingHeader.bIsCollapsed || pendingGames.length) {
+        out.push({ ...pendingHeader, nFilteredSize: pendingHeader.bIsCollapsed ? pendingHeader.nFilteredSize : pendingGames.length })
+        for (const g of pendingGames) out.push(g)
+      }
+      pendingHeader = null
+      pendingGames = []
+    }
+    for (let i = 0; i < srcRows.length; i++) {
+      const r = srcRows[i]
+      if (r.bIsCollection) {
+        flush()
+        pendingHeader = { ...r, _nkSteamIndex: i }
+      } else if (!r.appOverview?.installed) {
+        pendingGames.push({ ...r, _nkSteamIndex: i })
+      }
+    }
+    flush()
+    return out
+  }
+  const syncDrawer = () => {
+    if (!drawer) return
+    const readyBtn = nativeFilterBtn("SVGIcon_ReadyToPlay")
+    const linuxBtn = nativeFilterBtn("SVGIcon_LinuxLogo2")
+    const instEl = drawer.querySelector(".nk-gl-fbtn.installed")
+    const uninstEl = drawer.querySelector(".nk-gl-fbtn.uninstalled")
+    const linuxEl = drawer.querySelector(".nk-gl-fbtn.linux")
+    const nevkoEl = drawer.querySelector(".nk-gl-fbtn.nevko")
+    const readyOn = isNativeFilterOn(readyBtn)
+    if (readyOn && onlyUninstalled && Date.now() > suppressReadyResetUntil) onlyUninstalled = false
+    const instActive = readyOn && Date.now() > suppressReadyResetUntil
+    const linuxActive = isNativeFilterOn(linuxBtn)
+    if (instEl) instEl.classList.toggle("active", instActive)
+    if (uninstEl) uninstEl.classList.toggle("active", onlyUninstalled)
+    if (linuxEl) {
+      linuxEl.hidden = !linuxBtn
+      linuxEl.classList.toggle("active", linuxActive)
+    }
+    if (nevkoEl) nevkoEl.hidden = !!linuxBtn
+    drawer.classList.toggle("open", drawerOpen)
+    if (chevBtn) {
+      chevBtn.classList.toggle("open", drawerOpen)
+      chevBtn.classList.toggle("has-filter", instActive || onlyUninstalled || linuxActive)
+    }
+  }
+  const mountQuickFilters = left => {
+    chevBtn?.remove()
+    topWrap?.remove()
+    chevBtn = el("button", "nk-gl-chev")
+    chevBtn.type = "button"
+    chevBtn.title = "Quick filters"
+    chevBtn.setAttribute("aria-label", chevBtn.title)
+    chevBtn.append(el("span", "nk-gl-chev-dot"))
+    chevBtn.addEventListener("click", e => {
+      e.preventDefault()
+      e.stopPropagation()
+      drawerOpen = !drawerOpen
+      try { localStorage.setItem(DRAWER_KEY, drawerOpen ? "1" : "0") } catch {}
+      syncDrawer()
+    })
+
+    topWrap = el("div", "nk-gl-top-wrap")
+    drawer = el("div", "nk-gl-drawer")
+
+    const instBtn = el("button", "nk-gl-fbtn installed")
+    instBtn.type = "button"
+    instBtn.title = T("installed") || "Installed"
+    instBtn.append(el("span", "", T("glInstalled") || T("installed") || "Installed"))
+    instBtn.addEventListener("click", () => {
+      const readyBtn = nativeFilterBtn("SVGIcon_ReadyToPlay")
+      if (onlyUninstalled) onlyUninstalled = false
+      readyBtn?.click()
+      refreshRowsNow(true)
+      requestAnimationFrame(() => { refreshRowsNow(); syncDrawer() })
+      setTimeout(syncDrawer, 80)
+    })
+
+    const uninstBtn = el("button", "nk-gl-fbtn uninstalled")
+    uninstBtn.type = "button"
+    uninstBtn.title = T("notInstalled") || "Not installed"
+    uninstBtn.append(el("span", "", T("glNotInstalled") || T("notInstalled") || "Uninstalled"))
+    uninstBtn.addEventListener("click", () => {
+      const readyBtn = nativeFilterBtn("SVGIcon_ReadyToPlay")
+      onlyUninstalled = !onlyUninstalled
+      if (onlyUninstalled && isNativeFilterOn(readyBtn)) {
+        suppressReadyResetUntil = Date.now() + 250
+        readyBtn.click()
+      }
+      refreshRowsNow(true)
+      requestAnimationFrame(() => { refreshRowsNow(); syncDrawer() })
+      setTimeout(syncDrawer, 80)
+    })
+
+    const linuxBtn = el("button", "nk-gl-fbtn icon-only linux")
+    linuxBtn.type = "button"
+    linuxBtn.title = T("glLinux") || "Show only games that run on Linux"
+    linuxBtn.setAttribute("aria-label", linuxBtn.title)
+    linuxBtn.addEventListener("click", () => {
+      const nativeLinux = nativeFilterBtn("SVGIcon_LinuxLogo2")
+      nativeLinux?.click()
+      refreshRowsNow(true)
+      requestAnimationFrame(() => { refreshRowsNow(); syncDrawer() })
+      setTimeout(syncDrawer, 80)
+    })
+
+    const nevkoBtn = el("button", "nk-gl-fbtn icon-only nevko")
+    nevkoBtn.type = "button"
+    nevkoBtn.innerHTML = NEVKO_LOGO_SVG
+    nevkoBtn.nkTip = "мяу"
+    nevkoBtn.setAttribute("aria-label", "мяу")
+    nevkoBtn.addEventListener("mouseover", () => showTip(nevkoBtn))
+    nevkoBtn.addEventListener("mouseout", hideTip)
+
+    drawer.append(instBtn, uninstBtn, linuxBtn, nevkoBtn)
+    topWrap.append(drawer, el("div", "nk-gl-top-divider"))
+    left.append(chevBtn, topWrap)
+    syncDrawer()
+  }
   const freeNodes = { h: [], g: [], c: [] }
+  const itemKey = item => item.header
+    ? `h:${item.row.strCollectionId ?? item.index}`
+    : item.games
+      ? `c:${item.games[0].row.strCollectionId ?? ""}:${item.games.map(g => g.row.appOverview.appid).join("_")}`
+      : `g:${item.row.strCollectionId ?? ""}:${item.row.appOverview.appid}`
   const takeNode = (type, cls) => {
     const recycled = freeNodes[type].pop()
     if (recycled) {
@@ -454,6 +614,9 @@
   const dropNode = (key, node) => {
     node.remove()
     delete node.dataset.sig
+    delete node._nkCell
+    delete node._nkTop
+    delete node._nkH
     const type = key[0]
     if (freeNodes[type] && freeNodes[type].length < 80) {
       freeNodes[type].push(node)
@@ -468,8 +631,27 @@
     built = layout(rows, kind, width)
     lastWidth = scroller.clientWidth
     spacer.style.height = `${built.height}px`
-    for (const [key, node] of drawn) dropNode(key, node)
-    drawn.clear()
+    if (lastKind !== kind) {
+      lastKind = kind
+      for (const [key, node] of drawn) dropNode(key, node)
+      drawn.clear()
+    } else {
+      const isPlaques = kind === "plaques"
+      const posByKey = new Map()
+      for (const item of built.items) posByKey.set(itemKey(item), item)
+      for (const [key, node] of drawn) {
+        const item = posByKey.get(key)
+        if (!item) {
+          dropNode(key, node)
+          drawn.delete(key)
+        } else if (node._nkTop !== item.top || node._nkH !== item.h) {
+          node._nkTop = item.top
+          node._nkH = item.h
+          node.style.translate = `0 ${item.top}px`
+          node.style.height = `${isPlaques && !item.header ? item.h - 4 : item.h}px`
+        }
+      }
+    }
     draw()
   }
 
@@ -499,7 +681,7 @@
     for (let i = firstVisibleIndex(items, from); i < items.length; i++) {
       const item = items[i]
       if (item.top > to) break
-      const key = item.header ? `h${item.index}` : item.games ? `c${item.games[0].index}` : `g${item.index}`
+      const key = itemKey(item)
       let node = drawn.get(key)
       if (!node) {
         const type = item.header ? "h" : item.games ? "c" : "g"
@@ -510,18 +692,38 @@
         node._nkH = item.h
         frag.append(node)
         drawn.set(key, node)
+      } else {
+        if (node._nkTop !== item.top) {
+          node.style.translate = `0 ${item.top}px`
+          node._nkTop = item.top
+        }
+        if (node._nkH !== item.h) {
+          node.style.height = `${isPlaques && !item.header ? item.h - 4 : item.h}px`
+          node._nkH = item.h
+        }
       }
       if (item.header) {
         const sig = `${item.row.rgStrNames?.[0]}|${item.row.nFilteredSize}|${item.row.bIsCollapsed}`
         if (node.dataset.sig !== sig) { node.dataset.sig = sig; fillHeader(node, item.row) }
         node.dataset.index = item.index
       } else if (item.games) {
-        const sig = item.games.map(g => signature(gameState(g.row, play), g.index === selected, hideOff)).join("/")
-        if (node.dataset.sig === sig) continue
+        if (node._nkCell !== built.cell) {
+          node._nkCell = built.cell
+          node.style.setProperty("--cell", `${built.cell}px`)
+          node.style.setProperty("--ratio", built.ratio)
+          node.style.setProperty("--cols", built.cols)
+        }
+        const sig = item.games.map(g => signature(gameState(g.row, play), hideOff)).join("/")
+        if (node.dataset.sig === sig && node.children.length === item.games.length) {
+          for (let j = 0; j < item.games.length; j++) {
+            const cell = node.children[j]
+            const idx = item.games[j].index
+            cell.dataset.index = idx
+            cell.classList.toggle("selected", idx === selected)
+          }
+          continue
+        }
         node.dataset.sig = sig
-        node.style.setProperty("--cell", `${built.cell}px`)
-        node.style.setProperty("--ratio", built.ratio)
-        node.style.setProperty("--cols", built.cols)
         node.replaceChildren(...item.games.map(g => {
           const cell = el("div", "nk-gl-game")
           cell.dataset.index = g.index
@@ -531,11 +733,11 @@
         }))
       } else {
         const s = gameState(item.row, play)
-        const sig = signature(s, item.index === selected, hideOff)
-        if (node.dataset.sig === sig) continue
-        node.dataset.sig = sig
+        const sig = signature(s, hideOff)
         node.dataset.index = item.index
         node.classList.toggle("selected", item.index === selected)
+        if (node.dataset.sig === sig) continue
+        node.dataset.sig = sig
         fillGame(node, s, kind, hideOff)
       }
     }
@@ -569,14 +771,52 @@
     return box
   }
 
+  const mountEmpty = () => {
+    const box = el("div", "nk-gl-empty")
+    const pill = el("div", "nk-gl-empty-pill")
+    pill.append(el("div", "nk-gl-empty-icon"))
+    const title = el("div", "nk-gl-empty-title", NEVKO_TEXT.pick(NEVKO_TEXT.gifTexts)?.[8] || "Nothing found")
+    const sub = el("div", "nk-gl-empty-sub")
+    const actions = el("div", "nk-gl-empty-actions")
+    const storeBtn = el("button", "nk-gl-empty-btn primary")
+    storeBtn.type = "button"
+    storeBtn.append(el("span", "nk-gl-empty-store-ico"), el("span", "nk-gl-empty-store-lbl"))
+    storeBtn.addEventListener("click", () => {
+      document.querySelector(`${LEFT} ${EMPTY_SEARCH} .mRuNeL7s8go-`)?.click()
+    })
+    const clearBtn = el("button", "nk-gl-empty-btn")
+    clearBtn.type = "button"
+    clearBtn.textContent = NEVKO_TEXT.pick(NEVKO_TEXT.library.clearSearch) || localize("#Library_ClearSearch") || localize("#Button_Clear") || "Clear"
+    clearBtn.addEventListener("click", () => {
+      document.querySelector(`${LEFT} ._12vo5L1hsNGdao6_ssuirS .DialogInput_ClearAction`)?.click()
+    })
+    actions.append(storeBtn, clearBtn)
+    box.append(pill, title, sub, actions)
+    return box
+  }
+  const syncEmpty = () => {
+    const box = view?.querySelector(".nk-gl-empty")
+    if (!box) return
+    const native = document.querySelector(`${LEFT} ${EMPTY_SEARCH}`)
+    const subText = native?.children[0]?.textContent?.trim() || "Can't find what you're looking for?"
+    const btnText = native?.children[1]?.textContent?.trim() || "Search the Steam store"
+    const subEl = box.querySelector(".nk-gl-empty-sub")
+    const storeLbl = box.querySelector(".nk-gl-empty-store-lbl")
+    const clearBtn = box.querySelector(".nk-gl-empty-btn:not(.primary)")
+    if (subEl && subEl.textContent !== subText) subEl.textContent = subText
+    if (storeLbl && storeLbl.textContent !== btnText) storeLbl.textContent = btnText
+    if (clearBtn) clearBtn.hidden = !document.querySelector(`${LEFT} ._12vo5L1hsNGdao6_ssuirS .DialogInput_ClearAction`)
+  }
+
   const mountList = left => {
     view = el("div", "nk-gl")
     scroller = el("div", "nk-gl-scroll")
     spacer = el("div", "nk-gl-spacer")
-    scroller.append(spacer, skeletonRows())
+    scroller.append(spacer, skeletonRows(), mountEmpty())
     view.append(scroller)
     view.dataset.style = style()
     left.append(view)
+    mountQuickFilters(left)
 
     let frame = 0
     scroller.addEventListener("scroll", () => {
@@ -605,8 +845,14 @@
     view.addEventListener("click", event => {
       const hit = rowAt(event.target)
       if (!hit?.row) return
-      if (hit.row.bIsCollection && !event.target.closest(".nk-gl-header-name")) shared?.uiStore?.toggleCollapsed(hit.row.strCollectionId)
-      else if (hit.row.bIsCollection) steam?.SelectIndex(hit.index) // collection page
+      if (hit.row.bIsCollection && !event.target.closest(".nk-gl-header-name")) {
+        const prev = rawRows
+        shared?.uiStore?.toggleCollapsed(hit.row.strCollectionId)
+        refreshRowsNow()
+        if (rawRows === prev) requestAnimationFrame(refreshRowsNow)
+        return
+      }
+      if (hit.row.bIsCollection) steam?.SelectIndex(hit.row._nkSteamIndex ?? hit.index) // collection page
       else selectNow(hit.index) // game page
       draw()
     })
@@ -624,8 +870,7 @@
     scroller.addEventListener("scroll", hideTip, { passive: true })
     view.addEventListener("dblclick", event => {
       const hit = rowAt(event.target)
-      const gameid = hit?.row?.appOverview?.gameid
-      if (gameid) SteamClient.URL.ExecuteSteamURL(`steam://rungameid/${gameid}`)
+      if (hit?.row && !hit.row.bIsCollection) launchGame(hit.row.appOverview)
     })
     view.addEventListener("contextmenu", event => {
       const hit = rowAt(event.target)
@@ -704,7 +949,12 @@
       if (r.bIsCollection) {
         const c = el("div", "nk-gl-rail-collection" + (r.bIsCollapsed ? " collapsed" : ""))
         c.nkTip = `${r.rgStrNames?.[0] ?? ""} · ${r.nFilteredSize ?? ""}`
-        c.addEventListener("click", () => shared?.uiStore?.toggleCollapsed(r.strCollectionId))
+        c.addEventListener("click", () => {
+          const prev = rawRows
+          shared?.uiStore?.toggleCollapsed(r.strCollectionId)
+          refreshRowsNow()
+          if (rawRows === prev) requestAnimationFrame(refreshRowsNow)
+        })
         return c
       }
       const ov = r.appOverview
@@ -713,10 +963,40 @@
       if (RUNNING.has(ov.display_status) || play.get(ov.appid)?.length) g.append(el("span", "nk-gl-dot"))
       g.nkTip = ov.display_name
       g.addEventListener("click", () => { railClicked.until = 0; selectNow(index); railKey = ""; drawRail() })
-      g.addEventListener("dblclick", () => ov.gameid && SteamClient.URL.ExecuteSteamURL(`steam://rungameid/${ov.gameid}`))
+      g.addEventListener("dblclick", () => launchGame(ov))
       g.addEventListener("contextmenu", event => showMenu(event, r))
       return g
     }))
+  }
+
+  // Immediate row rebuild after category toggle (visibleRows updates synchronously in Steam)
+  const refreshRowsNow = (force = false) => {
+    const nextSteam = steam || steamList()
+    if (!nextSteam || !view || !scroller) return
+    steam = nextSteam
+    const nowRaw = steam.visibleRows
+    if (!Array.isArray(nowRaw)) return
+    if (!force && nowRaw === rawRows && lastFilterMode === onlyUninstalled) return
+    rawRows = nowRaw
+    lastFilterMode = onlyUninstalled
+    rows = applyUninstalledFilter(nowRaw)
+    kind = style()
+    lastHideOff = hideOffLabel()
+    view.dataset.style = kind
+    play = playing()
+    const empty = rows.length === 0
+    view.classList.toggle("nk-gl-is-empty", empty)
+    if (empty) {
+      built = { items: [], height: 0 }
+      spacer.style.height = "0px"
+      for (const [key, node] of drawn) dropNode(key, node)
+      drawn.clear()
+      syncEmpty()
+    } else {
+      build()
+    }
+    drawRail()
+    syncDrawer()
   }
 
   // Keep up with Steam: rows (search, filters, folding), width, style; states every second
@@ -734,14 +1014,43 @@
     if (!view || !left.contains(view)) {
       drawn = new Map()
       mountList(left)
+      rawRows = null
       rows = null
+    } else if (!chevBtn || !left.contains(chevBtn) || !topWrap || !left.contains(topWrap)) {
+      mountQuickFilters(left)
     }
     steam = steamList()
-    const now = steam?.visibleRows
-    view.classList.toggle("nk-gl-loading", !now?.length && Date.now() - STARTED < SKELETON_FOR)
-    if (!now) return
-    if (now !== rows || wanted !== kind || scroller.clientWidth !== lastWidth) {
-      rows = now
+    syncDrawer()
+    const nowRaw = steam?.visibleRows
+    const loading = !nowRaw?.length && Date.now() - STARTED < SKELETON_FOR
+    view.classList.toggle("nk-gl-loading", loading)
+    if (!nowRaw) {
+      const empty = !loading && Array.isArray(nowRaw) && nowRaw.length === 0
+      view.classList.toggle("nk-gl-is-empty", empty)
+      return
+    }
+    const needFilterUpdate = nowRaw !== rawRows || lastFilterMode !== onlyUninstalled
+    const nextRows = needFilterUpdate ? applyUninstalledFilter(nowRaw) : rows
+    const empty = !loading && Array.isArray(nextRows) && nextRows.length === 0
+    view.classList.toggle("nk-gl-is-empty", empty)
+    if (empty) {
+      if (needFilterUpdate || drawn.size) {
+        rawRows = nowRaw
+        lastFilterMode = onlyUninstalled
+        rows = nextRows
+        built = { items: [], height: 0 }
+        spacer.style.height = "0px"
+        for (const [key, node] of drawn) dropNode(key, node)
+        drawn.clear()
+        drawRail()
+      }
+      syncEmpty()
+      return
+    }
+    if (needFilterUpdate || wanted !== kind || scroller.clientWidth !== lastWidth) {
+      rawRows = nowRaw
+      lastFilterMode = onlyUninstalled
+      rows = nextRows
       kind = wanted
       lastHideOff = hideOff
       view.dataset.style = kind

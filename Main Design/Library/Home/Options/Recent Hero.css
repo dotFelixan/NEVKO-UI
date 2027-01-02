@@ -1,0 +1,4 @@
+/* Library home: recent games use the game page hero banner */
+:root {
+	--nk-recent-cover: hero;
+}

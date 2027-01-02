@@ -659,15 +659,56 @@
     return holder
   }
 
+  // Same joinability check & URL logic as Friends List.js (Steam's is_in_joinable_game is true even with empty lobby id)
+  const STEAM_ID64_BASE = 76561197960265728n
+  const isJoinable = f => {
+    const persona = f?.persona
+    if (!persona?.is_ingame || !persona.m_unGamePlayedAppID) return false
+    const lobby = persona.m_game_lobby_id
+    return !!persona.has_joinable_game_flag || (!!lobby && lobby !== "0") || !!persona.has_server_ip
+  }
+  const joinUrl = f => {
+    const persona = f?.persona
+    const app = persona?.m_unGamePlayedAppID
+    if (!app) return null
+    const lobby = persona.m_game_lobby_id && persona.m_game_lobby_id !== "0" ? persona.m_game_lobby_id : null
+    const connect = persona.connect_string
+    const sid = f.steamid64 || f.m_steamid?.ConvertTo64BitString?.() || (f.accountid ? String(STEAM_ID64_BASE + BigInt(f.accountid)) : "")
+    if (!sid) return null
+    if (lobby) return `steam://joinlobby/${app}/${lobby}/${sid}`
+    if (persona.has_joinable_game_flag && !connect?.length) return null
+    return `steam://rungame/${app}/${sid}` + (connect !== undefined ? "/" + encodeURIComponent(connect) : "")
+  }
+  const joinGame = (f, event) => {
+    const url = joinUrl(f)
+    const sc = window.opener?.SteamClient || window.SteamClient
+    if (url && sc?.URL?.ExecuteSteamURL) {
+      sc.URL.ExecuteSteamURL(url)
+      return
+    }
+    const h = hover(f)
+    if (h) h.OnContextMenu(HOVER_CONTEXT, event)
+    else friendsListHover(f, event, "onContextMenu")
+  }
   const friendRow = f => {
     const row = el("div", "nk-lib-friend ingame" + (f.persona.is_awayOrSnooze ? " awayOrSnooze away" : ""))
     const text = el("div", "nk-lib-friend-text")
     text.append(el("div", "nk-lib-friend-name", f.display_name))
     if (f.current_game_rich_presence) text.append(el("div", "nk-lib-friend-status", f.current_game_rich_presence))
+    const actions = el("div", "nk-lib-friend-actions")
+    if (isJoinable(f)) {
+      const join = el("button", "nk-lib-join")
+      join.type = "button"
+      join.title = localize("#Friend_Menu_JoinFriendGame") || "Join Game"
+      join.addEventListener("click", event => { event.stopPropagation(); joinGame(f, event) })
+      actions.append(join)
+    }
     const chat = el("button", "nk-lib-chat")
+    chat.type = "button"
     chat.title = T("chat")
     chat.addEventListener("click", event => { event.stopPropagation(); openChat(f) })
-    row.append(avatarOf(f), text, chat)
+    actions.append(chat)
+    row.append(avatarOf(f), text, actions)
     row.addEventListener("dblclick", () => openChat(f)) // as in the friends list
     row.addEventListener("contextmenu", event => {
       event.preventDefault()
@@ -686,7 +727,7 @@
       const ov = window.opener?.appStore?.GetAppOverviewByAppID(f.persona.m_unGamePlayedAppID)
       return !!ov && (typeof ov.BIsOwned === "function" ? ov.BIsOwned() : true)
     }],
-    ["joinable", f => !!(f.persona.is_in_joinable_game || f.persona.has_joinable_game_flag)],
+    ["joinable", isJoinable],
   ]
   // Tooltip of the filter buttons, as the tooltips of Steam
   let sideTip
@@ -779,7 +820,7 @@
       games.get(id).friends.push(f)
     }
     const list = [...games.values()].sort((a, b) => b.friends.length - a.friends.length || String(a.name).localeCompare(b.name))
-    const key = friendFilter + "#" + friendQuery + "#" + [...collapsed].join() + "#" + list.map(g => g.name + g.friends.map(f => f.accountid + f.display_name + f.current_game_rich_presence + f.persona.avatar_url_medium + f.persona.is_awayOrSnooze).join()).join("|")
+    const key = friendFilter + "#" + friendQuery + "#" + [...collapsed].join() + "#" + list.map(g => g.name + g.friends.map(f => f.accountid + f.display_name + f.current_game_rich_presence + f.persona.avatar_url_medium + f.persona.is_awayOrSnooze + (isJoinable(f) ? "J" : "")).join()).join("|")
     if (key === friendsKey) return
     friendsKey = key
 

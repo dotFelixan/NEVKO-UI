@@ -2,6 +2,7 @@
 /* banner, the buttons at the right of the links */
 
 :root {
+	--nk-gp-layout: center;
 	--nk-gp-pull: 136px; /* play and links, 8px above the page's panel (it goes 10px over the banner) */
 }
 

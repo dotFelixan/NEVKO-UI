@@ -8,7 +8,15 @@
 
   // Buttons
   const BUTTONS = [
-    // Header
+    // Header (Vite semantic names + legacy Webpack hashes)
+    ".SuperNavMenu",                // tabs (Store / Library / Community / Profile)
+    ".RootMenuButton",              // Steam, View, Friends, Games, Help
+    ".AccountMenu",                 // account
+    ".AnnouncementsButton",         // news / announcements
+    ".NotificationButtonContainer", // notifications bell
+    ".AddGameButton",               // Add Game (+)
+    ".FriendsButton",               // Friends
+    ".DownloadStatus",              // Downloads
     "._7AlhCx3XGzBeIrQaCneUD",   // tabs
     "._2UyOBeiSdBayaFdRa39N2O",  // Steam, View, Friends, Games, Help
     "._3yD46y5pd3zOGR7CzKs0mC",  // account
@@ -219,6 +227,20 @@
       }
     }
     collect(button)
+    // Decorative ::after layers (e.g. New Year snow caps) shrink along with split-background buttons
+    const after = getComputedStyle(button, "::after")
+    if (after.content === '""' && after.position === "absolute" && after.backgroundImage !== "none") {
+      const top = parseFloat(after.top) || 0
+      const ah = parseFloat(after.height) || 0
+      const dy = (1 - PRESSED_SCALE) * (box.height * 0.5 - (top + ah * 0.5))
+      result.push({
+        element: button,
+        property: "transform",
+        pseudoElement: "::after",
+        from: "translateY(0px) scale(1)",
+        to: `translateY(${dy.toFixed(2)}px) scale(${PRESSED_SCALE})`,
+      })
+    }
     return result
   }
 
@@ -288,16 +310,24 @@
     if (!button || button === document.documentElement || button === document.body || button.matches(":disabled")) return
 
     release()
-    const list = targets(button).map(target => (target.cleanup ? target : { ...target, cleanup: centerOrigin(target.element) }))
-    pressed = [...list, ...companions(button)].map(({ element, property = "scale", cleanup }) => ({
-      element,
-      property,
-      cleanup,
-      animation: element.animate(
-        [{ [property]: pressedFrom(property, 1) }, { [property]: pressedFrom(property, PRESSED_SCALE) }],
-        { duration: PRESS_MS, easing: "ease-out", fill: "forwards" },
-      ),
-    }))
+    const list = targets(button).map(target => (target.cleanup || target.pseudoElement ? target : { ...target, cleanup: centerOrigin(target.element) }))
+    pressed = [...list, ...companions(button)].map(({ element, property = "scale", pseudoElement, from, to, cleanup }) => {
+      const startVal = from ?? pressedFrom(property, 1)
+      const endVal = to ?? pressedFrom(property, PRESSED_SCALE)
+      const opts = { duration: PRESS_MS, easing: "ease-out", fill: "forwards" }
+      if (pseudoElement) opts.pseudoElement = pseudoElement
+      return {
+        element,
+        property,
+        pseudoElement,
+        startVal,
+        cleanup,
+        animation: element.animate(
+          [{ [property]: startVal }, { [property]: endVal }],
+          opts,
+        ),
+      }
+    })
   }
 
   function release() {
@@ -306,16 +336,18 @@
     pressed = null
 
     // From current point
-    for (const { element, property, cleanup, animation } of list) {
-      const current = getComputedStyle(element).getPropertyValue(property).trim()
+    for (const { element, property, pseudoElement, startVal, cleanup, animation } of list) {
+      const current = getComputedStyle(element, pseudoElement || null).getPropertyValue(property).trim()
       animation.cancel()
       if (!current || current === "none") {
         cleanup?.()
         continue
       }
+      const opts = { duration: RELEASE_MS, easing: SPRING }
+      if (pseudoElement) opts.pseudoElement = pseudoElement
       const back = element.animate(
-        [{ [property]: current }, { [property]: pressedFrom(property, 1) }],
-        { duration: RELEASE_MS, easing: SPRING },
+        [{ [property]: current }, { [property]: startVal ?? pressedFrom(property, 1) }],
+        opts,
       )
       // Restore background after fill is back
       if (cleanup) back.addEventListener("finish", cleanup, { once: true })

@@ -1,0 +1,260 @@
+/* Light Theme - activated solely by html.nk-light (O(1) CSS variable swap, zero DOM scanning) */
+:root.nk-light,
+html.nk-light,
+html.nk-light body {
+	color-scheme: light;
+
+	/* Backgrounds (subtle darkening on light main background) */
+	--secondary-background: color-mix(in srgb, var(--main-background), #000000 5%);
+	--plaque-background: color-mix(in srgb, var(--secondary-background), #000000 6%);
+	--quick-settings-background: var(--secondary-background);
+	--section-header-background: var(--secondary-background);
+	--context-menu-background: var(--main-background);
+	--menu-background: var(--secondary-background);
+	--menu-item-hover-background: #000000;
+	--shadow-soft: rgba(0, 0, 0, .14);
+	--skeleton-color: rgba(0, 0, 0, .06);
+	--skeleton-shine: rgba(0, 0, 0, .13);
+
+	/* Text & Icons (black for primary, dark grey for secondary) */
+	--text-bright-color: #111318;
+	--text-light-color: #1F242B;
+	--text-soft-color: #2B313A;
+	--text-muted-color: #555E6B;
+	--icon-color: #4A5360;
+	--text-dark-color: #FFFFFF;
+	--page-indicator-color: rgba(0, 0, 0, .55);
+	--rich-presence-details-color: rgba(0, 0, 0, .65);
+
+	/* Buttons & Sliders */
+	--button-background: rgba(0, 0, 0, .07);
+	--button-background-disabled: rgba(0, 0, 0, .04);
+	--button-hover-background: rgba(0, 0, 0, .12);
+	--settings-button-background: rgba(0, 0, 0, .06);
+	--boosty-button-background: rgba(0, 0, 0, .08);
+	--settings-button-hover-background: rgba(0, 0, 0, .12);
+	--slider-track: rgba(0, 0, 0, .15);
+	--slider-marker: rgba(0, 0, 0, .55);
+	--slider-thumb: #111318;
+
+	/* Tooltips */
+	--tooltip-background: #E9ECEF;
+	--tooltip-text: #111318;
+	--tooltip-subtext: #555E6B;
+	--tooltip-shadow: rgba(0, 0, 0, .16);
+}
+
+/* NEVKO standard white cat badge -> black on light theme */
+html.nk-light img[src*="standard/nevko-chan.svg"] {
+	filter: brightness(0) !important;
+}
+
+/* Remove Steam's dark #383c43 border & shadow on avatars (Account Button, Friends List, etc.) */
+html.nk-light .avatarHolder img.avatar {
+	border: none !important;
+	width: 100% !important;
+	height: 100% !important;
+	box-shadow: none !important;
+}
+
+/* Match notification bell icon & button backgrounds across header (keep unread green / ingame states) */
+html.nk-light .NotificationButtonContainer .NotificationsButton:not(.Active, .HasNew, .New),
+html.nk-light .AccountMenu:not(.ingame) {
+	background-color: var(--button-background) !important;
+}
+html.nk-light .NotificationButtonContainer .NotificationsButton:not(.Active, .HasNew, .New):hover,
+html.nk-light .AccountMenu:not(.ingame):hover {
+	background-color: var(--button-hover-background) !important;
+}
+html.nk-light .NotificationButtonContainer .NotificationsButton:not(.Active, .HasNew, .New) svg {
+	color: var(--icon-color) !important;
+}
+html.nk-light .NotificationButtonContainer .NotificationsButton:not(.Active, .HasNew, .New) svg path {
+	fill: var(--icon-color) !important;
+}
+
+/* Contrast fixes for elements that use hardcoded white text/icons instead of CSS vars */
+html.nk-light .PartnerEventRowCapsule_TextTitle,
+html.nk-light .PartnerEventRowCapsule_TextCtn .Event_Title {
+	color: var(--text-bright-color) !important;
+}
+html.nk-light .PartnerEventRowCapsule_TextCtn {
+	color: var(--text-muted-color) !important;
+}
+html.nk-light .nk-home-hero-stats,
+html.nk-light .nk-home-hero-stat,
+html.nk-light .nk-home-hero-stat-txt,
+html.nk-light .nk-home-hero-stat-val {
+	color: var(--text-light-color) !important;
+}
+html.nk-light .nk-home-hero-label,
+html.nk-light .GameStatsSection .PlayBarLabel {
+	color: var(--text-bright-color) !important;
+}
+html.nk-light .GameStatsSection .PlayBarDetailLabel {
+	color: var(--text-muted-color) !important;
+}
+html.nk-light .nk-home-hero-stat-ico,
+html.nk-light .nk-home-hero-cloud::after {
+	background-color: var(--icon-color) !important;
+}
+html.nk-light .nk-home-hero-actions .nk-recent-action:not(.is-fav):not(:hover) {
+	color: var(--icon-color) !important;
+}
+
+/* Game Page icons, stats, achievements, prompts & DLC rollup */
+html.nk-light h2.SectionHeader::before,
+html.nk-light .GameStatsSection .LastPlayed:is([data-nk-stat="last"], [data-nk-stat="disk"])::before,
+html.nk-light .Rollup .Label::before,
+html.nk-light .nk-gp-tags-dot {
+	background-color: var(--icon-color) !important;
+}
+html.nk-light .GameStatsSection .GameStatIcon,
+html.nk-light .GameStatsSection .GameStatIcon svg,
+html.nk-light .GameStatsSection svg {
+	color: var(--icon-color) !important;
+}
+html.nk-light .RightControls .MenuButton:not(.FavoriteButton) :is(svg, path) {
+	color: var(--icon-color) !important;
+	fill: var(--icon-color) !important;
+}
+html.nk-light .RightControls .MenuButton:not(.FavoriteButton):hover :is(svg, path) {
+	color: var(--text-bright-color) !important;
+	fill: var(--text-bright-color) !important;
+}
+html.nk-light .nk-gp-ach-track {
+	stroke: rgba(0, 0, 0, .12) !important;
+}
+html.nk-light .nk-gp-tags-sep {
+	color: rgba(0, 0, 0, .25) !important;
+}
+html.nk-light .nk-gp-tag-btn {
+	color: var(--text-muted-color) !important;
+}
+html.nk-light .nk-gp-tag-btn:hover {
+	color: var(--text-bright-color) !important;
+}
+html.nk-light [data-nk-ach] .IconRow > div:last-child,
+html.nk-light [data-nk-ach] .IconRow > div:last-child * {
+	color: var(--text-bright-color) !important;
+}
+html.nk-light .SpotlightLeftColumn > div {
+	background: var(--secondary-background) !important;
+	box-shadow: none !important;
+}
+html.nk-light .SpotlightLeftColumn .Title {
+	color: var(--text-bright-color) !important;
+}
+html.nk-light .SpotlightLeftColumn .DialogButton.Secondary {
+	background: var(--button-background) !important;
+	color: var(--text-bright-color) !important;
+}
+html.nk-light .SpotlightLeftColumn .DialogButton.Secondary:hover {
+	background: var(--button-hover-background) !important;
+}
+html.nk-light .SpotlightLeftColumn .DialogButton.Primary {
+	color: #FFFFFF !important;
+}
+
+/* Context menu & dropdown text */
+html.nk-light .contextMenuContents,
+html.nk-light .contextMenuItem:not(.ContextMenuAction, .disabled, :disabled),
+html.nk-light .DialogMenuPosition.ContextMenuPosition .DialogDropDownMenu_Item:not(:disabled, .Disabled) {
+	color: var(--text-light-color) !important;
+}
+html.nk-light .contextMenuItem:not(.ContextMenuAction, .disabled, :disabled):hover,
+html.nk-light .DialogMenuPosition.ContextMenuPosition .DialogDropDownMenu_Item:not(:disabled, .Disabled):is(:hover, [aria-selected="true"]) {
+	color: var(--text-bright-color) !important;
+}
+
+/* Write a Review / Your Review block */
+html.nk-light [data-nk-review]:not([data-nk-rhas]) .VoteUpDownContainer > button {
+	color: var(--text-bright-color) !important;
+}
+html.nk-light [data-nk-review] .ReviewTextContainer {
+	color: var(--text-light-color) !important;
+}
+html.nk-light [data-nk-review] .ReviewMetadata.Highlight .ReviewIcon,
+html.nk-light [data-nk-review] .ReviewMetadata.Highlight .ReviewIcon svg {
+	color: var(--icon-color) !important;
+}
+html.nk-light [data-nk-review] :is(.nk-gp-rfold, .nk-gp-redit)::before {
+	background-color: var(--icon-color) !important;
+}
+html.nk-light [data-nk-review] .j69e3vZtBU0-,
+html.nk-light .ScreenshotUploaded.Event .CaptionQuoteContainer,
+html.nk-light .ReceivedNewGame.Event .HeadlineGameName {
+	color: var(--text-bright-color) !important;
+}
+
+/* Notes body & RightColumn muted/light labels */
+html.nk-light [data-nk-section="notes"] .Body,
+html.nk-light [data-nk-section="notes"] .Body :not(button),
+html.nk-light .AppDetailsSectionContainer:has([data-nk-section="notes"]) {
+	color: var(--text-light-color) !important;
+}
+html.nk-light .RightColumn .SubsectionHeader,
+html.nk-light .RightColumn .BadgeName,
+html.nk-light [data-nk-ach] .ProgressRow span {
+	color: var(--text-muted-color) !important;
+}
+html.nk-light .RightColumn [data-nk-section="cards"] .Title {
+	color: var(--text-bright-color) !important;
+}
+html.nk-light .RightColumn [data-nk-ach] .ProgressRow svg {
+	color: var(--icon-color) !important;
+	fill: var(--icon-color) !important;
+}
+
+/* Small Update / Patch Notes & Activity icons */
+html.nk-light .ActivityFeedContainer :is(.PartnerEventTextOnly_Title, .PartnerEventMediumImage_Title, .Event_Title, .EventHeader) {
+	color: var(--text-bright-color) !important;
+}
+html.nk-light .ActivityFeedContainer :is(.PartnerEventType, .EventType, .PartnerEventTextOnly_Summary, .PartnerEventMediumImage_Summary, .EventSummary) {
+	color: var(--text-muted-color) !important;
+}
+html.nk-light .ActivityFeedContainer .Panel.Event :is(.EventIcon, .PartnerEventTextOnly_Icon, .SmallUpdateIcon, svg):not(.RatingIcon) {
+	color: var(--icon-color) !important;
+}
+html.nk-light .ActivityFeedContainer .Panel.Event :is(.EventIcon, .PartnerEventTextOnly_Icon, .SmallUpdateIcon) path {
+	fill: var(--icon-color) !important;
+}
+
+/* Chats & Friends List: remove dark text-shadows, soften white wallpaper veil, fix OpenGraph & group chats */
+html.nk-light #nk-chat-header .nk-chat-header-text,
+html.nk-light #nk-chat-header .nk-chat-header-text *,
+html.nk-light .ChatRoomGroupAvatar_initials {
+	text-shadow: none !important;
+}
+html.nk-light #nk-chat-bg::after {
+	opacity: calc(var(--nk-chat-bg-dim, 45%) * 0.22) !important;
+}
+html.nk-light .ChatMessageOpenGraph {
+	background: var(--secondary-background) !important;
+	background-image: none !important;
+}
+html.nk-light .ChatMessageOpenGraph .OpenGraphImgContainer {
+	background: transparent !important;
+}
+html.nk-light .ChatMessageOpenGraph .ChatMessageOpenGraph_Title {
+	color: var(--text-bright-color) !important;
+	text-shadow: none !important;
+}
+html.nk-light .ChatMessageOpenGraph .ChatMessageOpenGraph_Description {
+	color: var(--text-muted-color) !important;
+	text-shadow: none !important;
+}
+html.nk-light .ChatMessageOpenGraph .OpenGraphMessageURL {
+	background: var(--button-background) !important;
+	background-image: none !important;
+}
+html.nk-light .ChatMessageOpenGraph :is(.OpenGraphMessageURL_short, .OpenGraphMessageURLPosition) {
+	color: var(--text-muted-color) !important;
+	text-shadow: none !important;
+}
+html.nk-light .groupChatSectionTitle {
+	color: var(--text-muted-color) !important;
+}
+html.nk-light .chatRoomName {
+	color: var(--text-bright-color) !important;
+}

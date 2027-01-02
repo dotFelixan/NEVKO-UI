@@ -28,18 +28,30 @@
   const SMALL = 12 // px: icons are left alone
   const SWEEP = 1000 // ms
 
-  // Loaded or failed: the shine off (a load just now: the picture fades in)
+  // Loaded or failed: the shine off (a load just now: decode off-thread first, then fade in without hitching)
   const done = (img, loaded) => {
-    img.dataset.nkReady = ""
-    if (img.dataset.nkLoading === undefined) return
-    delete img.dataset.nkLoading
-    if (!loaded) return
-    img.dataset.nkLoaded = ""
-    setTimeout(() => delete img.dataset.nkLoaded, 300)
+    const finish = () => {
+      if (!img.isConnected) return
+      img.dataset.nkReady = ""
+      if (img.dataset.nkLoading === undefined) return
+      delete img.dataset.nkLoading
+      if (!loaded) return
+      img.dataset.nkLoaded = ""
+      setTimeout(() => delete img.dataset.nkLoaded, 420)
+    }
+    if (loaded && typeof img.decode === "function") {
+      const src = img.currentSrc || img.src
+      img.decode().catch(() => {}).then(() => {
+        if ((img.currentSrc || img.src) === src) finish()
+      })
+      return
+    }
+    finish()
   }
   // Events of the picture itself: in the windows of the friends list Steam draws from another window, its load
   // events did not always come to this window's listener
   const mark = img => {
+    if (img.decoding !== "async") img.decoding = "async"
     if (img.complete) { img.dataset.nkReady = ""; return }
     if (img.dataset.nkLoading !== undefined) return
     delete img.dataset.nkReady

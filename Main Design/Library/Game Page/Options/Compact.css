@@ -2,6 +2,7 @@
    links plaque in the middle, Favorite/Info/Settings on the right; stats stay at the top right of the banner */
 
 :root {
+	--nk-gp-layout: compact;
 	--nk-gp-pull: 74px; /* single 56px row, 8px above the page's panel (it goes 10px over the banner) */
 }
 

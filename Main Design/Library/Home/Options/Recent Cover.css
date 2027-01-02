@@ -1,0 +1,4 @@
+/* Library home: recent games use Steam's default vertical covers */
+:root {
+	--nk-recent-cover: cover;
+}

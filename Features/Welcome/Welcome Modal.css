@@ -1,4 +1,4 @@
-/* NEVKO-UI First-Run Welcome Modal (Concept D, flat NEVKO UI tokens, inset dividers) */
+/* NEVKO-UI First-Run Welcome & Setup Wizard (Concept B, flat NEVKO UI tokens, inset dividers) */
 
 .nk-welcome-bg {
 	position: fixed;
@@ -13,17 +13,55 @@
 }
 
 .nk-welcome-card {
-	width: min(410px, 100%);
+	width: min(420px, 100%);
 	background: var(--main-background, #161D25);
 	border-radius: var(--card-radius, 10px);
-	padding: 18px 15px 12px;
+	padding: 16px 15px 12px;
 	display: flex;
 	flex-direction: column;
 	align-items: center;
 	text-align: center;
-	gap: 10px;
+	gap: 12px;
 	box-sizing: border-box;
 	font-family: "Motiva Sans", Arial, Helvetica, sans-serif;
+}
+
+.nk-welcome-dots {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+}
+
+.nk-welcome-dot {
+	width: 6px;
+	height: 6px;
+	padding: 0;
+	border: none;
+	border-radius: 99px;
+	background: var(--button-background, rgba(103, 112, 123, 0.2));
+	cursor: pointer;
+	transition: width .18s ease-out, background-color .18s ease-out;
+}
+
+.nk-welcome-dot.is-active {
+	width: 18px;
+	background: var(--text-bright-color, #FFFFFF);
+}
+
+.nk-welcome-stage {
+	width: 100%;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 10px;
+}
+
+.nk-welcome-head {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 8px;
 }
 
 .nk-welcome-logo {
@@ -31,7 +69,7 @@
 	height: 56px;
 	border-radius: 14px;
 	background: var(--secondary-background, #23262E);
-	color: var(--text-bright-color, #FFFFFF);
+	color: var(--SystemAccentColor, #006eff);
 	display: flex;
 	align-items: center;
 	justify-content: center;
@@ -61,15 +99,41 @@
 	border-radius: 99px;
 }
 
-.nk-welcome-body {
+.nk-welcome-step-title {
+	font-size: 15px;
+	font-weight: 700;
+	line-height: 1.25;
+	color: var(--text-bright-color, #FFFFFF);
+}
+
+.nk-welcome-step-sub {
+	margin: -4px 0 2px;
+	font-size: 12px;
+	line-height: 1.4;
+	color: var(--text-muted-color, #81878F);
+}
+
+.nk-welcome-body,
+.nk-welcome-panel {
 	width: 100%;
 	background: var(--secondary-background, #23262E);
 	border-radius: var(--card-radius, 10px);
 	padding: 12px 14px;
 	display: flex;
 	flex-direction: column;
-	gap: 6px;
+	gap: 8px;
 	box-sizing: border-box;
+}
+
+.nk-welcome-panel.is-left {
+	text-align: left;
+}
+
+.nk-welcome-plbl {
+	font-size: 12px;
+	font-weight: 600;
+	color: var(--text-bright-color, #FFFFFF);
+	line-height: 1.25;
 }
 
 .nk-welcome-desc,
@@ -86,7 +150,7 @@
 }
 
 .nk-welcome-link {
-	color: #57B8F7;
+	color: var(--SystemAccentColor, #006eff);
 	font-weight: 600;
 	text-decoration: none;
 	cursor: pointer;
@@ -94,6 +158,146 @@
 
 .nk-welcome-link:hover {
 	text-decoration: underline;
+}
+
+.nk-welcome-swatches {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex-wrap: wrap;
+}
+
+.nk-welcome-sw,
+.nk-welcome-sw-custom {
+	position: relative;
+	width: 28px;
+	height: 28px;
+	padding: 0;
+	border: 2px solid transparent;
+	border-radius: var(--button-radius, 6px);
+	cursor: pointer;
+	box-sizing: border-box;
+	transition: border-color .15s ease-out;
+}
+
+.nk-welcome-sw.is-active {
+	border-color: var(--text-bright-color, #FFFFFF);
+}
+
+.nk-welcome-sw-custom {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	background: var(--button-background, rgba(103, 112, 123, 0.2));
+	color: var(--text-muted-color, #81878F);
+	font-size: 15px;
+	font-weight: 600;
+	overflow: hidden;
+}
+
+.nk-welcome-sw-custom:hover {
+	background: var(--button-hover-background, rgba(99, 99, 99, 0.28));
+	color: var(--text-bright-color, #FFFFFF);
+}
+
+.nk-welcome-sw-custom input {
+	position: absolute;
+	inset: 0;
+	opacity: 0;
+	cursor: pointer;
+	border: none;
+	padding: 0;
+}
+
+.nk-welcome-seg {
+	display: grid;
+	gap: 6px;
+}
+
+.nk-welcome-seg-btn {
+	height: 30px;
+	padding: 0 10px;
+	border: none;
+	border-radius: var(--button-radius, 6px);
+	background: var(--button-background, rgba(103, 112, 123, 0.2));
+	color: var(--text-muted-color, #81878F);
+	font-family: inherit;
+	font-size: 12px;
+	font-weight: 600;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	white-space: nowrap;
+	cursor: pointer;
+	transition: background-color .15s ease-out, color .15s ease-out;
+}
+
+.nk-welcome-seg-btn:hover {
+	background: var(--button-hover-background, rgba(99, 99, 99, 0.28));
+	color: var(--text-bright-color, #FFFFFF);
+}
+
+.nk-welcome-seg-btn.is-active {
+	background: var(--plaque-background, #31343E);
+	color: var(--text-bright-color, #FFFFFF);
+}
+
+.nk-welcome-bg-dot {
+	width: 10px;
+	height: 10px;
+	border-radius: 3px;
+	border: 1px solid rgba(255, 255, 255, 0.22);
+	flex: none;
+}
+
+.nk-welcome-hdr-demo {
+	width: 100%;
+	background: var(--secondary-background, #23262E);
+	border-radius: var(--card-radius, 10px);
+	padding: 10px 12px;
+	display: flex;
+	align-items: center;
+	gap: 5px;
+	box-sizing: border-box;
+	overflow: hidden;
+}
+
+.nk-welcome-pill {
+	height: 22px;
+	padding: 0 8px;
+	border-radius: 5px;
+	background: var(--button-background, rgba(103, 112, 123, 0.2));
+	color: var(--text-muted-color, #81878F);
+	font-size: 10px;
+	font-weight: 600;
+	display: inline-flex;
+	align-items: center;
+	white-space: nowrap;
+}
+
+.nk-welcome-pill.is-on {
+	background: var(--SystemAccentColor-Transparent, rgba(0, 110, 255, 0.2));
+	color: var(--SystemAccentColor, #57B8F7);
+}
+
+.nk-welcome-pill.is-dim {
+	opacity: 0.35;
+	text-decoration: line-through;
+}
+
+.nk-welcome-sp {
+	flex: 1;
+}
+
+.nk-welcome-tips {
+	gap: 5px;
+}
+
+.nk-welcome-tip {
+	font-size: 12px;
+	line-height: 1.4;
+	color: var(--text-muted-color, #81878F);
 }
 
 .nk-welcome-boosty {
@@ -195,6 +399,10 @@
 	padding-top: 10px;
 }
 
+.nk-welcome-foot.is-3 {
+	grid-template-columns: 1fr 1fr 1fr;
+}
+
 .nk-welcome-foot::before {
 	content: "";
 	position: absolute;
@@ -213,7 +421,7 @@
 	background: var(--button-background, rgba(103, 112, 123, 0.2));
 	color: var(--text-muted-color, #81878F);
 	font-family: inherit;
-	font-size: 13px;
+	font-size: 12.5px;
 	font-weight: 600;
 	white-space: nowrap;
 	cursor: pointer;
@@ -223,4 +431,18 @@
 .nk-welcome-btn:hover {
 	background: var(--button-hover-background, rgba(99, 99, 99, 0.28));
 	color: var(--text-bright-color, #FFFFFF);
+}
+
+.nk-welcome-btn.is-primary {
+	background: var(--SystemAccentColor-Transparent, rgba(0, 110, 255, 0.15));
+	color: var(--SystemAccentColor, #006eff);
+}
+
+.nk-welcome-btn.is-primary:hover {
+	background: var(--SystemAccentColor-Transparent-Alt, rgba(0, 110, 255, 0.1));
+	color: var(--SystemAccentColor, #006eff);
+}
+
+.nk-welcome-btn.is-full {
+	width: 100%;
 }

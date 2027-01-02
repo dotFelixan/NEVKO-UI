@@ -1,0 +1,4 @@
+/* Social panel: show the "Send Message" button next to friends (default is hidden; Join button shows when joinable) */
+:root {
+	--nk-side-msg-btn: show;
+}

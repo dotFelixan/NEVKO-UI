@@ -575,6 +575,8 @@
 
   // Where Steam takes the cover of an active invite from (its STORE_ITEM_BASE_URL)
   const STORE_ITEMS = "https://shared.steamstatic.com/store_item_assets/"
+  // Remember appIDs whose invite cover failed so MutationObserver never loops insert -> error -> remove -> insert
+  const failedInviteCovers = new Set()
 
   function ownInviteExpired(invite) {
     if (!invite) return false
@@ -606,13 +608,32 @@
       if (!expired) { mark?.remove(); cover?.remove(); continue }
       // Drawn as the card of an active invite (Chat.css): the game's cover with a tab "Expired" on top
       const appID = inviteOf(el)?.appID
-      if (!cover && appID) {
+      if (!cover && appID && !failedInviteCovers.has(appID) && el.dataset.nkNoCover !== String(appID)) {
         cover = document.createElement("span")
         cover.className = "nk-invite-cover"
         const picture = document.createElement("img")
-        picture.src = `${STORE_ITEMS}steam/apps/${appID}/header.jpg`
         picture.draggable = false
-        picture.addEventListener("error", () => cover.remove(), { once: true }) // no cover: the icon card stays
+        const sources = []
+        try {
+          const name = (window.NEVKO_SHARED || window.opener)?.appStore?.GetAppOverviewByAppID?.(appID)?.header_filename
+          if (name) sources.push(`https://steamloopback.host/assets/${appID}/${name}`)
+        } catch {}
+        sources.push(`${STORE_ITEMS}steam/apps/${appID}/header.jpg`)
+        const fail = () => {
+          sources.shift()
+          if (sources.length) {
+            picture.src = sources[0]
+            return
+          }
+          failedInviteCovers.add(appID)
+          el.dataset.nkNoCover = String(appID)
+          cover.remove() // no cover: the icon card stays, never retried
+        }
+        picture.addEventListener("error", fail)
+        picture.addEventListener("load", () => {
+          if (picture.naturalWidth <= 10) fail()
+        })
+        picture.src = sources[0]
         cover.append(picture)
         el.prepend(cover)
       }

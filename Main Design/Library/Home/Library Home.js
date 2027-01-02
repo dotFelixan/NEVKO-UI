@@ -18,12 +18,33 @@
   const shown = () => NEVKO_OPTION("--nk-home-top", "both")
   // Option "Last Played Game": --nk-home-hero: big (the default) / row
   const bigHero = () => NEVKO_OPTION("--nk-home-hero", "big") === "big"
+  // Option "Recent Games Cover": --nk-recent-cover: header (the default) / hero / cover
+  const recentCoverMode = () => {
+    const m = NEVKO_OPTION("--nk-recent-cover", "header")
+    return m === "hero" || m === "cover" ? m : "header"
+  }
   const CDN = "https://shared.steamstatic.com/store_item_assets/steam/apps"
   // Steam's own wide picture of a game (its header, the one of the client's language; new games keep it under a hash
   // in the address, the plain CDN address of them is missing): served by Steam itself
   const steamHeader = appid => {
     const name = shared?.appStore?.GetAppOverviewByAppID(appid)?.header_filename
     return name ? `https://steamloopback.host/assets/${appid}/${name}` : null
+  }
+  const localSourcesFor = (app, mode) => {
+    const ov = shared?.appStore?.GetAppOverviewByAppID(app.appid) || app
+    const header = steamHeader(app.appid)
+    const plainHeader = `https://steamloopback.host/assets/${app.appid}/header.jpg`
+    if (mode === "hero") {
+      const customHero = shared?.appStore?.GetCustomHeroImageURLs?.(ov) || []
+      return [
+        ...(Array.isArray(customHero) ? customHero : []),
+        `https://steamloopback.host/clientassets/libraryhero/${app.appid}/library_hero.jpg`,
+        `https://steamloopback.host/assets/${app.appid}/library_hero.jpg`,
+        header,
+        plainHeader,
+      ].filter(Boolean)
+    }
+    return [header, plainHeader].filter(Boolean)
   }
   const localize = token => {
     for (const win of [window, shared]) {
@@ -142,7 +163,168 @@
     return null
   }
 
-  // Recent games, hover: play on the left, on the right the game's page, its properties and Steam's menu of the game
+  const STEAM_CLIENT = () => shared?.SteamClient || window.SteamClient
+  // Steam EAppDisplayStatus -> adaptive hero/recent action button state
+  const appAction = ov => {
+    const s = ov?.display_status
+    const installed = ov?.installed !== false
+    if (s === 4) {
+      return {
+        state: "running", cls: "is-stop", icon: "stop",
+        label: localize("#GameAction_Stop") || "Stop",
+        run: () => {
+          const sc = STEAM_CLIENT()
+          const gid = ov?.gameid || String(ov?.appid || "")
+          if (sc?.Apps?.TerminateApp && gid) sc.Apps.TerminateApp(gid, false)
+        },
+      }
+    }
+    if (s === 12) {
+      return { state: "stopping", cls: "is-busy", icon: "stop", disabled: true, label: localize("#DisplayStatus_Stopping") || "Stopping", run: () => {} }
+    }
+    if (s === 1) {
+      return {
+        state: "launching", cls: "is-busy", icon: "play",
+        label: localize("#DisplayStatus_Launching") || "Launching",
+        run: () => {
+          const sc = STEAM_CLIENT()
+          const gid = ov?.gameid || String(ov?.appid || "")
+          if (sc?.Apps?.CancelLaunch && gid) sc.Apps.CancelLaunch(gid)
+        },
+      }
+    }
+    if (s === 8) {
+      return { state: "uninstalling", cls: "is-busy", icon: "install", disabled: true, label: localize("#DisplayStatus_Uninstalling") || "Uninstalling", run: () => {} }
+    }
+    if (s === 10) {
+      return { state: "validating", cls: "is-busy", icon: "update", disabled: true, label: localize("#DisplayStatus_Validating") || "Validating", run: () => {} }
+    }
+    if (s === 2 || s === 6 || s === 20 || s === 21 || s === 22) {
+      return {
+        state: "downloading", cls: "is-install is-pause", icon: "pause",
+        label: localize("#GameAction_Pause") || "Pause",
+        run: () => STEAM_CLIENT()?.Downloads?.PauseAppUpdate?.(ov.appid),
+      }
+    }
+    if (s === 19) {
+      return {
+        state: "paused", cls: "is-install", icon: "install",
+        label: localize("#GameAction_Resume") || "Resume",
+        run: () => STEAM_CLIENT()?.Downloads?.ResumeAppUpdate?.(ov.appid),
+      }
+    }
+    if (installed && (s === 13 || s === 14 || s === 16 || s === 18)) {
+      return {
+        state: "update", cls: "is-install is-update", icon: "update",
+        label: localize("#GameAction_Update") || "Update",
+        run: () => {
+          const sc = STEAM_CLIENT()
+          if (sc?.Downloads?.QueueAppUpdate) sc.Downloads.QueueAppUpdate(ov.appid)
+          else sc?.URL?.ExecuteSteamURL?.(`steam://install/${ov.appid}`)
+        },
+      }
+    }
+    if (!installed || s === 9) {
+      return {
+        state: "install", cls: "is-install", icon: "install",
+        label: localize("#GameAction_Install") || "Install",
+        run: () => STEAM_CLIENT()?.URL?.ExecuteSteamURL?.(`steam://install/${ov.appid}`),
+      }
+    }
+    return {
+      state: "play", cls: "", icon: "play",
+      label: localize("#GameAction_Play") || "Play",
+      run: () => {
+        const sc = STEAM_CLIENT()
+        const gid = ov?.gameid || (typeof ov?.GetGameID === "function" ? ov.GetGameID() : String(ov?.appid || ""))
+        if (gid) sc?.URL?.ExecuteSteamURL?.(`steam://rungameid/${gid}`)
+      },
+    }
+  }
+  const applyActionBtn = (btn, ov) => {
+    const act = appAction(ov)
+    const sig = `${act.state}|${act.label}`
+    if (btn.dataset.nkAct === sig) return
+    btn.dataset.nkAct = sig
+    btn.className = "nk-home-hero-play" + (act.cls ? " " + act.cls : "")
+    btn.textContent = act.label
+    btn.title = act.label
+    btn.disabled = !!act.disabled
+  }
+  const playTimeLong = min => {
+    const m = min || 0
+    ensureFormats()
+    if (m >= 60) return unit(Math.round(m / 6) / 10, "hour", 1).replace(/\bhr\b/i, "hours")
+    return unit(m, "minute", 0)
+  }
+  const lastPlayedText = ts => {
+    if (!ts) return ""
+    ensureFormats()
+    const d = new Date(ts * 1000)
+    const now = new Date()
+    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()
+    const startOfDay = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()
+    const diffDays = Math.round((startOfDay - startOfToday) / 86400000)
+    if (diffDays === 0 || diffDays === -1) {
+      try {
+        const s = new Intl.RelativeTimeFormat(fmtLang, { numeric: "auto" }).format(diffDays, "day")
+        return s.charAt(0).toUpperCase() + s.slice(1)
+      } catch {}
+    }
+    const opts = d.getFullYear() === now.getFullYear()
+      ? { month: "short", day: "numeric" }
+      : { month: "short", day: "numeric", year: "numeric" }
+    try { return new Intl.DateTimeFormat(fmtLang, opts).format(d) } catch { return d.toLocaleDateString() }
+  }
+  const requestedDetails = new Set()
+  const detailsOf = appid => {
+    const store = shared?.appDetailsStore
+    if (!store || !appid) return null
+    const det = store.GetAppDetails?.(appid) || null
+    if (!det && !requestedDetails.has(appid) && typeof store.RequestAppDetails === "function") {
+      requestedDetails.add(appid)
+      try {
+        Promise.resolve(store.RequestAppDetails(appid)).finally(() => queue())
+      } catch {}
+    }
+    return det
+  }
+
+  const favCol = () => shared?.collectionStore?.favoriteGamesCollection || shared?.collectionStore?.GetCollection?.("favorite")
+  const isFavApp = appid => {
+    const col = favCol()
+    return !!(col?.allApps?.some?.(a => a.appid === appid) || col?.apps?.has?.(appid))
+  }
+  const favLabel = fav => fav
+    ? (localize("#GameAction_RemoveFromFavorites") || "Remove from Favorites")
+    : (localize("#GameAction_AddToFavorites") || "Add to Favorites")
+  const syncFavBtn = (btn, appid) => {
+    const fav = isFavApp(appid)
+    btn.classList.toggle("is-fav", fav)
+    btn.title = favLabel(fav)
+    btn.setAttribute("aria-pressed", fav ? "true" : "false")
+  }
+  const toggleFav = (ov, btn) => {
+    const cs = shared?.collectionStore
+    const col = favCol()
+    const full = cs && (shared?.appStore?.GetAppOverviewByAppID(ov.appid) || ov)
+    if (!full) return
+    const next = !isFavApp(ov.appid)
+    if (typeof cs?.SetAppsAsFavorite === "function") cs.SetAppsAsFavorite([full], next)
+    else if (col) {
+      if (next) col.AddApps?.([full])
+      else col.RemoveApps?.([full])
+      col.Save?.()
+    }
+    if (btn) {
+      btn.classList.toggle("is-fav", next)
+      btn.title = favLabel(next)
+      btn.setAttribute("aria-pressed", next ? "true" : "false")
+    }
+    queue()
+  }
+
+  // Recent games, hover: play on the left, on the right favorite, properties and Steam's menu of the game
   const recentActions = (media, item) => {
     const bar = el("div", "nk-recent-actions")
     const button = (cls, title, run) => {
@@ -155,13 +337,13 @@
       })
       return b
     }
+    const favBtn = button("nk-recent-action nk-recent-fav", null, (app, b) => toggleFav(app, b))
     bar.append(
       button("nk-home-hero-play", null, app => {
-        const ov = shared?.appStore?.GetAppOverviewByAppID(app.appid)
-        if (ov?.gameid) SteamClient.URL.ExecuteSteamURL(`steam://rungameid/${ov.gameid}`)
+        appAction(shared?.appStore?.GetAppOverviewByAppID(app.appid) || app).run()
       }),
       el("span", "nk-recent-actions-space"),
-      button("nk-recent-action nk-recent-page", T("gamePage"), app => shared?.SteamUIStore?.Navigate(`/library/app/${app.appid}`)),
+      favBtn,
       button("nk-recent-action nk-recent-properties", localize("#GameAction_GameProperties"), app => navigator(media)?.AppProperties(app.appid)),
       button("nk-recent-action nk-recent-menu", null, (app, b) => {
         // Steam's own menu of the game: a right click on its card, under the button
@@ -171,7 +353,11 @@
         }))
       }),
     )
-    bar.firstChild.textContent = localize("#GameAction_Play") || "Play"
+    const initApp = appOfItem(item)
+    if (initApp) {
+      applyActionBtn(bar.firstChild, shared?.appStore?.GetAppOverviewByAppID(initApp.appid) || initApp)
+      syncFavBtn(favBtn, initApp.appid)
+    } else bar.firstChild.textContent = localize("#GameAction_Play") || "Play"
     media.append(bar)
   }
   // No wide art (a new or non-Steam game): Steam's portrait cover whole in the middle, the same cover blurred behind it
@@ -215,6 +401,10 @@
     }
   }
   const dressRecent = () => {
+    const mode = recentCoverMode()
+    if (document.documentElement.dataset.nkRecentCover !== mode) {
+      document.documentElement.dataset.nkRecentCover = mode
+    }
     const items = [...document.querySelectorAll(RECENT_ITEM)]
     const visible = []
     items.forEach(item => {
@@ -228,23 +418,45 @@
       visible.push(item)
       item.classList.toggle("nk-recent-first", visible.length === 1)
       const media = item.querySelector(".otbD9L-pqbo-")
-      if (media && !media.querySelector(":scope > .nk-recent-actions")) recentActions(media, item)
-      // nkNoArt: neither picture exists (a non-Steam game...) - Steam's cover whole on its blur (noArt), no new tries
-      if (media?.dataset.nkNoArt) { noArt(media); return }
-      if (!media || media.querySelector(":scope > .nk-recent-art")) return
-      if (!app) return
+      if (media) {
+        if (!media.querySelector(":scope > .nk-recent-actions")) recentActions(media, item)
+        const rPlay = media.querySelector(":scope > .nk-recent-actions > .nk-home-hero-play")
+        if (rPlay && app) applyActionBtn(rPlay, shared?.appStore?.GetAppOverviewByAppID(app.appid) || app)
+        const rFav = media.querySelector(":scope > .nk-recent-actions > .nk-recent-fav")
+        if (rFav && app) syncFavBtn(rFav, app.appid)
+      }
+      if (!media || !app) return
+      // Steam Default mode: leave Steam's own cover completely untouched
+      if (mode === "cover") {
+        media.querySelector(":scope > .nk-recent-art")?.remove()
+        media.querySelector(":scope > .nk-recent-noart")?.remove()
+        delete media.dataset.nkNoArtMode
+        return
+      }
+      const existing = media.querySelector(":scope > .nk-recent-art")
+      if (existing && existing.dataset.nkMode === mode) return
+      if (media.dataset.nkNoArtMode === mode) { noArt(media); return }
+      // Mode switched live: clear previous overlay art and load the newly selected local Steam asset
+      existing?.remove()
+      media.querySelector(":scope > .nk-recent-noart")?.remove()
+      delete media.dataset.nkNoArtMode
+      const sources = localSourcesFor(app, mode)
+      if (!sources.length) { media.dataset.nkNoArtMode = mode; noArt(media); return }
       const art = el("img", "nk-recent-art")
-      // Not lazy: the cards out of the carousel's view never loaded, their skeleton ran forever
+      art.dataset.nkMode = mode
       art.decoding = "async"
       art.draggable = false
-      art.onload = () => art.classList.add("loaded") // shown only once it has loaded: no broken picture icon
-      // Steam's header first (language, new games), then the wide capsule of the store, then its header
-      const sources = [steamHeader(app.appid), `${CDN}/${app.appid}/capsule_616x353.jpg`, `${CDN}/${app.appid}/header.jpg`].filter(Boolean)
-      art.onerror = () => {
+      const tryNext = () => {
         sources.shift()
         if (sources.length) art.src = sources[0]
-        else { media.dataset.nkNoArt = "1"; art.remove(); noArt(media) }
+        else { media.dataset.nkNoArtMode = mode; art.remove(); noArt(media) }
       }
+      // Steam loopback returns a tiny 40-byte placeholder (naturalWidth <= 10) for missing hashed header.jpg
+      art.onload = () => {
+        if (art.naturalWidth <= 10 || art.naturalHeight <= 10) tryNext()
+        else art.classList.add("loaded")
+      }
+      art.onerror = tryNext
       art.src = sources[0]
       media.append(art)
     })
@@ -282,35 +494,167 @@
     letReorder = false
   }
 
-  // The big card of the last game: its hero picture, play and the time played in the middle, friends playing it
-  const heroCard = (ov, friends) => {
+  // The big card of the last game: styled after our Game Page (hero art, centered logo, top-right stats infoblock,
+  // Play/Install button, and bottom-right quick controls)
+  const heroCard = (ov, friends, sourceItem) => {
+    const fullOv = shared?.appStore?.GetAppOverviewByAppID(ov.appid) || ov
+    const det = detailsOf(ov.appid)
+    const installed = fullOv.installed !== false
     const card = el("div", "nk-home-hero")
+
     const pic = el("img", "nk-home-hero-art")
-    pic.src = `${CDN}/${ov.appid}/library_hero.jpg`
-    pic.onerror = () => { pic.onerror = null; pic.src = `${CDN}/${ov.appid}/header.jpg` }
+    pic.draggable = false
+    const heroSources = [
+      `https://steamloopback.host/clientassets/libraryhero/${ov.appid}/library_hero.jpg`,
+      `${CDN}/${ov.appid}/library_hero.jpg`,
+      steamHeader(ov.appid),
+      `${CDN}/${ov.appid}/header.jpg`,
+    ].filter(Boolean)
+    pic.onerror = () => {
+      heroSources.shift()
+      if (heroSources.length) pic.src = heroSources[0]
+      else pic.remove()
+    }
+    pic.src = heroSources[0]
+
+    // Top-right infoblock matching Game Page's StatusAndStats / GameStatsSection
+    const stats = el("div", "nk-home-hero-stats")
+    const addStat = (id, label, value, extra) => {
+      const s = el("div", "nk-home-hero-stat")
+      s.dataset.stat = id
+      const ico = el("span", "nk-home-hero-stat-ico")
+      const txt = el("div", "nk-home-hero-stat-txt")
+      txt.append(el("div", "nk-home-hero-label", label))
+      const valRow = el("div", "nk-home-hero-stat-val")
+      valRow.append(el("span", null, value))
+      if (extra) valRow.append(extra)
+      txt.append(valRow)
+      s.append(ico, txt)
+      stats.append(s)
+      return s
+    }
+    const sizeBytes = Number(fullOv.size_on_disk || det?.lDiskUsageBytes || 0)
+    if (!installed && sizeBytes > 0) {
+      const sz = sizeBytes >= 1e12
+        ? unit(Math.round(sizeBytes / 1e10) / 100, "terabyte", 2)
+        : unit(Math.round(sizeBytes / 1e8) / 10, "gigabyte", 1)
+      addStat("disk", localize("#AppDetails_SectionTitle_SpaceRequired") || "Space Required", sz)
+    }
+    const lastTs = fullOv.rt_last_time_played || det?.rtLastTimePlayed || 0
+    if (lastTs > 0) {
+      addStat("last", localize("#AppDetails_SectionTitle_LastPlayed") || "Last Played", lastPlayedText(lastTs))
+    }
+    const ptMins = fullOv.minutes_playtime_forever || 0
+    const ptStat = addStat("time", localize("#AppDetails_SectionTitle_PlayTime") || "Play Time", (() => {
+      ensureFormats()
+      const hrs = Math.round(ptMins / 6) / 10
+      try {
+        return ptMins >= 60
+          ? new Intl.NumberFormat(fmtLang, { style: "unit", unit: "hour", unitDisplay: "long", maximumFractionDigits: 1 }).format(hrs)
+          : new Intl.NumberFormat(fmtLang, { style: "unit", unit: "minute", unitDisplay: "long", maximumFractionDigits: 0 }).format(ptMins)
+      } catch {
+        return playTimeLong(ptMins)
+      }
+    })())
+    if (fullOv.minutes_playtime_last_two_weeks > 0) {
+      ptStat.title = T("playedTwoWeeks").replace("%s", playTime(fullOv.minutes_playtime_last_two_weeks))
+    }
+    const ach = det?.achievements
+    if (ach?.nTotal > 0) {
+      const bar = el("div", "nk-home-hero-ach-bar")
+      const fill = el("div", "nk-home-hero-ach-fill")
+      fill.style.width = `${Math.max(0, Math.min(100, (ach.nAchieved / ach.nTotal) * 100))}%`
+      bar.append(fill)
+      const s = el("div", "nk-home-hero-stat")
+      s.dataset.stat = "ach"
+      const ico = el("span", "nk-home-hero-stat-ico")
+      const txt = el("div", "nk-home-hero-stat-txt")
+      txt.append(el("div", "nk-home-hero-label", localize("#AppDetails_SectionTitle_Achievements") || "Achievements"))
+      const valRow = el("div", "nk-home-hero-stat-val")
+      valRow.append(el("span", null, `${ach.nAchieved}/${ach.nTotal}`), bar)
+      txt.append(valRow)
+      s.append(ico, txt)
+      stats.append(s)
+    }
+    if (det?.bCloudEnabledForApp && det?.eCloudStatus) {
+      const cloud = el("div", "nk-home-hero-cloud")
+      cloud.title = localize("#AppDetails_SectionTitle_Cloud") || "Steam Cloud"
+      stats.append(cloud)
+    }
+
+    // Center logo (falls back to game title) + Play / Install button
     const info = el("div", "nk-home-hero-info")
-    const play = el("button", "nk-home-hero-play", localize("#GameAction_Play") || "Play")
-    play.title = play.textContent
+    const logoWrap = el("div", "nk-home-hero-logo-wrap")
+    const logo = el("img", "nk-home-hero-logo")
+    logo.draggable = false
+    logo.alt = fullOv.display_name || ""
+    const logoSources = [
+      `https://steamloopback.host/assets/${ov.appid}/logo.png`,
+      `${CDN}/${ov.appid}/logo.png`,
+    ]
+    logo.onerror = () => {
+      logoSources.shift()
+      if (logoSources.length) logo.src = logoSources[0]
+      else {
+        logo.remove()
+        logoWrap.append(el("div", "nk-home-hero-title", fullOv.display_name || ""))
+      }
+    }
+    logo.src = logoSources[0]
+    logoWrap.append(logo)
+
+    const play = el("button", "nk-home-hero-play")
+    play.type = "button"
+    applyActionBtn(play, fullOv)
     play.addEventListener("click", event => {
       event.stopPropagation()
-      if (ov.gameid) SteamClient.URL.ExecuteSteamURL(`steam://rungameid/${ov.gameid}`)
+      const liveOv = shared?.appStore?.GetAppOverviewByAppID(ov.appid) || fullOv
+      appAction(liveOv).run()
     })
-    const time = el("div", "nk-home-hero-time")
-    time.append(
-      el("div", "nk-home-hero-label", localize("#AppDetails_SectionTitle_PlayTime") || ""),
-      el("div", null, [
-        T("playedTotal").replace("%s", playTime(ov.minutes_playtime_forever)),
-        ov.minutes_playtime_last_two_weeks && T("playedTwoWeeks").replace("%s", playTime(ov.minutes_playtime_last_two_weeks)),
-      ].filter(Boolean).join(" · ")),
+    info.append(logoWrap, play)
+
+    // Bottom-right quick controls matching Game Page's RightControls
+    const liveItem = () => {
+      if (sourceItem?.isConnected && appOfItem(sourceItem)?.appid === ov.appid) return sourceItem
+      const all = document.querySelectorAll(RECENT_ITEM)
+      for (const item of all) if (appOfItem(item)?.appid === ov.appid) return item
+      return document.querySelector(".BoxCarousel .RecentGame.nk-recent-first")
+    }
+    const actions = el("div", "nk-home-hero-actions")
+    const actionBtn = (cls, title, run) => {
+      const b = el("button", "nk-recent-action " + cls)
+      b.type = "button"
+      if (title) b.title = title
+      b.addEventListener("click", event => {
+        event.stopPropagation()
+        run(b)
+      })
+      return b
+    }
+    const favBtn = actionBtn("nk-recent-fav", null, b => toggleFav(fullOv, b))
+    syncFavBtn(favBtn, ov.appid)
+    actions.append(
+      favBtn,
+      actionBtn("nk-recent-properties", localize("#GameAction_GameProperties"), () => {
+        const anchor = document.querySelector(HOME) || liveItem()
+        navigator(anchor)?.AppProperties(ov.appid)
+      }),
+      actionBtn("nk-recent-menu", null, b => {
+        const at = b.getBoundingClientRect()
+        const target = liveItem()?.querySelector(".LibraryItemBox")
+        target?.dispatchEvent(new MouseEvent("contextmenu", {
+          bubbles: true, cancelable: true, view: window, button: 2, clientX: at.left, clientY: at.bottom,
+        }))
+      }),
     )
-    info.append(play, time)
+
     if (friends.length) {
       const bar = el("div", "nk-home-hero-friends")
       bar.title = friends.map(f => f.display_name).join(", ")
       for (const f of friends.slice(0, 4)) bar.append(Object.assign(el("img"), { src: f.persona.avatar_url_medium }))
       card.append(bar)
     }
-    card.prepend(pic, info)
+    card.prepend(pic, stats, info, actions)
     card.addEventListener("click", () => shared?.SteamUIStore?.Navigate(`/library/app/${ov.appid}`))
     return card
   }
@@ -361,8 +705,13 @@
     const last = big && items.length ? appOfItem(items[0]) : null
     const loading = !list.length || (big && !items.length && Date.now() - STARTED < SKELETON_FOR)
     const lastFriends = last ? friendsIn(last.appid) : []
+    const lastLive = last ? (shared?.appStore?.GetAppOverviewByAppID(last.appid) || last) : null
+    const lastDet = last ? detailsOf(last.appid) : null
     const key = [loading, mode, active, list.length, installed.length, twoWeeks, disk, [...friendsNow].join(),
-      last?.appid, last?.minutes_playtime_forever, lastFriends.map(f => f.accountid).join()].join("|")
+      last?.appid, lastLive?.installed, lastLive?.display_status, lastLive?.rt_last_time_played, lastLive?.minutes_playtime_forever,
+      last ? isFavApp(last.appid) : false,
+      lastDet?.achievements?.nAchieved, lastDet?.achievements?.nTotal, lastDet?.eCloudStatus,
+      lastFriends.map(f => f.accountid).join()].join("|")
     if (!force && key === lastKey) return
     lastKey = key
 
@@ -372,7 +721,7 @@
       return
     }
     // The last game first, then the stats and the filters
-    const parts = last ? [heroCard(last, lastFriends)] : []
+    const parts = last ? [heroCard(last, lastFriends, items[0])] : []
     if (["both", "stats"].includes(mode)) {
       const stats = el("div", "nk-home-stats")
       const stat = (id, value, label) => {

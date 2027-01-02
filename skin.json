@@ -1,6 +1,6 @@
 {
   "name": "NEVKO-UI",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Another Design for Steam",
   "author": "dotFelixan",
   "RootColors": "Patches/Colors/root.css",
@@ -267,7 +267,7 @@
       }
     },
     "Online Indicator": {
-      "description": "Shows online status as a classic side bar or a dot on the avatar",
+      "description": "Shows online status as a classic border around the avatar or a dot on it",
       "default": "Modern",
       "tab": "General",
       "section": "Users",
@@ -838,6 +838,31 @@
         }
       }
     },
+    "Recent Games Cover": {
+      "description": "Chooses the artwork and card shape for Recent Games in Library Home and preview (Wide Banner 460:215, Game Page Banner, or Steam vertical covers)",
+      "default": "Wide Banner",
+      "tab": "UI Personalization",
+      "section": "Library Home",
+      "values": {
+        "Wide Banner": {},
+        "Game Page Banner": {
+          "TargetCss": {
+            "affects": [
+              "^Steam$"
+            ],
+            "src": "Main Design/Library/Home/Options/Recent Hero.css"
+          }
+        },
+        "Steam": {
+          "TargetCss": {
+            "affects": [
+              "^Steam$"
+            ],
+            "src": "Main Design/Library/Home/Options/Recent Cover.css"
+          }
+        }
+      }
+    },
     "Hide Add Shelf": {
       "description": "Hides the \"Add shelf\" row on the library home",
       "default": "no",
@@ -868,6 +893,30 @@
               "^Steam$"
             ],
             "src": "Main Design/Library/Home/Options/Hide Family Copies.css"
+          }
+        }
+      }
+    },
+    "Cover Reflection": {
+      "description": "Shows the glossy reflection effect on game covers across the library",
+      "default": "no",
+      "tab": "UI Personalization",
+      "section": "Library Home",
+      "values": {
+        "no": {
+          "TargetCss": {
+            "affects": [
+              "^Steam$"
+            ],
+            "src": "Patches/Remove Shiny Effect/noShiny.css"
+          }
+        },
+        "yes": {
+          "TargetCss": {
+            "affects": [
+              "^Steam$"
+            ],
+            "src": "Main Design/Library/Home/Options/Show Cover Shine.css"
           }
         }
       }
@@ -952,6 +1001,23 @@
               "^Steam$"
             ],
             "src": "Main Design/Library/Layout/Options/Side hide on game page.css"
+          }
+        }
+      }
+    },
+    "Social Panel Message Button": {
+      "description": "Shows or hides the Send Message button in the social panel Friends tab (Join button shows automatically when joinable)",
+      "default": "Hide",
+      "tab": "UI Personalization",
+      "section": "Library Home",
+      "values": {
+        "Hide": {},
+        "Show": {
+          "TargetCss": {
+            "affects": [
+              "^Steam$"
+            ],
+            "src": "Main Design/Library/Layout/Options/Side show message.css"
           }
         }
       }
@@ -1819,6 +1885,14 @@
     },
     {
       "MatchRegexString": "^.*$|.*",
+      "TargetCss": "Patches/Colors/Light Theme.css"
+    },
+    {
+      "MatchRegexString": "^.*$|.*",
+      "TargetJs": "Patches/Colors/Light Theme.js"
+    },
+    {
+      "MatchRegexString": "^.*$|.*",
       "TargetJs": "Patches/Shared Window Compatibility.js"
     },
     {
@@ -2036,10 +2110,6 @@
     {
       "MatchRegexString": "^.*$",
       "TargetCss": "Patches/Remove ALL Sleep Icons/Sleep Icons.css"
-    },
-    {
-      "MatchRegexString": "^Steam$",
-      "TargetCss": "Patches/Remove Shiny Effect/noShiny.css"
     },
     {
       "MatchRegexString": ".friendsui-container",

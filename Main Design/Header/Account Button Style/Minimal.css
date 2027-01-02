@@ -34,6 +34,7 @@
 }
 /* Avatar Size (scoped to Account Button) */
 ._3yD46y5pd3zOGR7CzKs0mC .nibodjvvrm86uCfnnAn4g.X-Small {
+	position: relative !important;
 	height: 28px !important;
 	width: 28px !important;
 	transform: none !important;

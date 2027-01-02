@@ -1,0 +1,67 @@
+:root {
+	--nk-cover-shine: on;
+}
+
+/* Steam native covers: keep LibraryItemBoxShine visible and interactive above art layers */
+.LibraryItemBox .MyNb5dG3FsBnKdp8j_ntk,
+.LibraryItemBox .LibraryItemBoxShine {
+	display: block !important;
+	pointer-events: none !important;
+}
+
+/* Library Home Recent Games (Wide Banner / Game Page Banner): diagonal cover reflection over loaded .nk-recent-art */
+html:not([data-nk-recent-cover="cover"]) .BoxCarousel .RecentGame .otbD9L-pqbo-:has(> .nk-recent-art.loaded)::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: 2;
+	pointer-events: none;
+	border-radius: inherit;
+	background: linear-gradient(
+		226deg,
+		rgba(255, 255, 255, 0.28) 0%,
+		rgba(255, 255, 255, 0.14) 30%,
+		rgba(255, 255, 255, 0.04) 48%,
+		rgba(255, 255, 255, 0) 56%
+	);
+	background-size: 200% 200%;
+	background-position: 100% 0%;
+	opacity: 0;
+	transition: opacity .22s ease-out, background-position .35s ease-out;
+}
+html:not([data-nk-recent-cover="cover"]) .BoxCarousel .RecentGame .otbD9L-pqbo-:has(> .nk-recent-art.loaded):hover::after {
+	opacity: 1;
+	background-position: 35% 65%;
+}
+
+/* Game List Covers style: matching diagonal cover reflection on hover */
+.nk-gl[data-style="icons"] .nk-gl-game::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: 2;
+	pointer-events: none;
+	border-radius: inherit;
+	background: linear-gradient(
+		226deg,
+		rgba(255, 255, 255, 0.28) 0%,
+		rgba(255, 255, 255, 0.14) 30%,
+		rgba(255, 255, 255, 0.04) 48%,
+		rgba(255, 255, 255, 0) 56%
+	);
+	background-size: 200% 200%;
+	background-position: 100% 0%;
+	opacity: 0;
+	transition: opacity .22s ease-out, background-position .35s ease-out;
+}
+.nk-gl[data-style="icons"] .nk-gl-game:hover::after {
+	opacity: 1;
+	background-position: 35% 65%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html:not([data-nk-recent-cover="cover"]) .BoxCarousel .RecentGame .otbD9L-pqbo-:has(> .nk-recent-art.loaded)::after,
+	.nk-gl[data-style="icons"] .nk-gl-game::after {
+		transition: none;
+	}
+}

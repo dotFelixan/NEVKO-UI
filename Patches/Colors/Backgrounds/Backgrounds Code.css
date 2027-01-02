@@ -2,10 +2,10 @@
 :root,
 body {
 	/* Secondary */
-	/* Main Background, lighter: #161D25 -> #23262E; follows Main Background */
-	--secondary-background: rgb(from var(--main-background) calc(r + 13) calc(g + 9) calc(b + 9));
-	/* Plaques (friends, chats): the button color as it is drawn on Secondary Background, on any background */
-	--plaque-background: rgb(from var(--secondary-background) calc(r * 0.8 + 21) calc(g * 0.8 + 22) calc(b * 0.8 + 25)); /* = rgba(103, 112, 123, .2) over it, as Steam draws it (#31343E) */
+	/* Secondary: neutral lift from Main Background (no red tint on #000000 or grey themes) */
+	--secondary-background: color-mix(in srgb, var(--main-background), #FFFFFF 5%);
+	/* Plaques (friends, chats): neutral lift from Secondary Background */
+	--plaque-background: color-mix(in srgb, var(--secondary-background), #FFFFFF 7%);
 
 	/* Quick Settings */
 	--quick-settings-background: var(--secondary-background); /* was #171D25 */

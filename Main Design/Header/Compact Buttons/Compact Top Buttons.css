@@ -103,22 +103,37 @@
 	max-width: 215px;
 	align-items: center !important;
 }
-/* Game icon of a download: the size of the other icons of the header (20px), no shadow and frame */
+/* Game icon of a download: the size of the other icons of the header (20px), no shadow, blur, or bevel overlay */
 ._2VtAqT03BpBsVdmxwptn9D ._1KrJ3sFAqPBN9mfpaNTU5F,
-._2VtAqT03BpBsVdmxwptn9D ._1KrJ3sFAqPBN9mfpaNTU5F img {
+._2VtAqT03BpBsVdmxwptn9D ._1KrJ3sFAqPBN9mfpaNTU5F img,
+.DownloadStatus .Icon:has(img),
+.DownloadStatus .Icon img {
 	width: 20px !important;
 	height: 20px !important;
+	min-width: 20px !important;
+	min-height: 20px !important;
 	border: none !important;
 	outline: none !important;
 	box-shadow: none !important;
+	background: none !important;
+	backdrop-filter: none !important;
 }
-._2VtAqT03BpBsVdmxwptn9D ._1KrJ3sFAqPBN9mfpaNTU5F img {
+._2VtAqT03BpBsVdmxwptn9D ._1KrJ3sFAqPBN9mfpaNTU5F img,
+.DownloadStatus .Icon img {
 	border-radius: 4px;
+	object-fit: cover;
+	display: block;
 }
 ._3vCzSrrXZzZjVJFZNg9SGu ._2iJsgdTIX9Tj23rWnB7Q-c,
 ._3vCzSrrXZzZjVJFZNg9SGu ._2EQ7ghgqIdjKv9jsQC0Zq9 ._2VtAqT03BpBsVdmxwptn9D ._21vPQjHoo0uwud5lfCD_x-,
-._3vCzSrrXZzZjVJFZNg9SGu ._2EQ7ghgqIdjKv9jsQC0Zq9 ._2VtAqT03BpBsVdmxwptn9D .IconBevel {
+._3vCzSrrXZzZjVJFZNg9SGu ._2EQ7ghgqIdjKv9jsQC0Zq9 ._2VtAqT03BpBsVdmxwptn9D .IconBevel,
+.DownloadStatus .Icon .LuRRUrZ3xM4-,
+.DownloadStatus .Icon .IconBevel,
+.DownloadStatus .Icon > div:not(:has(img)) {
 	display: none !important;
+	background: none !important;
+	box-shadow: none !important;
+	backdrop-filter: none !important;
 }
 /* Buttons Location */
 ._3vCzSrrXZzZjVJFZNg9SGu {

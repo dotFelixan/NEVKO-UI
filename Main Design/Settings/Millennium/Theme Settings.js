@@ -43,6 +43,34 @@
   const LOGO = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" fill="none"><path d="M6.5 7.3C6.9 6 8.6 5.2 9.9 6.3L12.8 8.8C13.9 9.7 15.2 10.2 16.5 10.2H19.8C21.2 10.2 22.5 9.6 23.5 8.4L25.8 6.2C27 5.2 28.5 5.9 28.9 7.3C30.9 12.6 32 18.1 32 23.6C32 27.4 29.1 30.4 25.6 30.4H10.8C6.9 30.4 4 27.4 4 23.6C4 18.1 4.9 12.6 6.5 7.3Z" fill="currentColor"/></svg>'
   // Standard Millennium tab order; Colors is always last
   const TABS = ["General", "UI Personalization", "Chats", "Privacy", "Colors"]
+  const EXTRA_TAB_ALIASES = {
+    General: ["general", "общие"],
+    "UI Personalization": ["ui personalization"],
+    Chats: ["chats", "чаты"],
+    Privacy: ["privacy", "приватность"],
+    Colors: ["colors", "colours", "colour", "цвета", "кольори", "цветове", "farben", "couleurs", "colores", "cores", "colori", "kleuren", "kolory", "barvy", "színek", "culori", "farver", "värit", "färger", "farger", "χρώματα", "renkler", "สี", "màu sắc", "warna", "カラー", "색상", "颜色", "顏色", "الألوان"],
+  }
+  const normalizeTabKey = raw => {
+    const l = String(raw || "").trim().toLowerCase()
+    if (!l) return ""
+    const all = window.NEVKO_SETTINGS_TEXT?.all
+    for (const key of TABS) {
+      if (l === key.toLowerCase()) return key
+      if (EXTRA_TAB_ALIASES[key]?.includes(l)) return key
+      if (all) {
+        for (const lang of Object.values(all)) {
+          const tv = lang?.tabs?.[key]
+          if (typeof tv === "string" && tv.trim().toLowerCase() === l) return key
+        }
+      }
+    }
+    return ""
+  }
+  const isColorsTabName = raw => normalizeTabKey(raw) === "Colors"
+  const tabsMatch = (a, b) => {
+    const ka = normalizeTabKey(a), kb = normalizeTabKey(b)
+    return ka && kb ? ka === kb : String(a || "").trim().toLowerCase() === String(b || "").trim().toLowerCase()
+  }
 
   const el = (tag, cls, text) => {
     const e = document.createElement(tag)
@@ -90,7 +118,7 @@
       const items = d.querySelectorAll(".contextMenu.visible .contextMenuItem, .DialogMenuPosition .contextMenuItem")
       for (const item of items) {
         const t = item.textContent?.trim()?.toLowerCase()
-        if (t === lower || (lower === "colors" && t === "цвета")) return item
+        if (tabsMatch(t, targetName)) return item
       }
     }
     return null
@@ -110,29 +138,27 @@
     const dd = editor.querySelector(HEADER_DD)
     if (!dd) return
     const lower = targetName.toLowerCase()
-    const matchOpt = label => {
-      const l = (typeof label === "string" ? label : "").trim().toLowerCase()
-      return l === lower || (lower === "colors" && l === "цвета")
-    }
+    const matchOpt = label => tabsMatch(label, targetName)
     // Primary (0ms, zero popup flash): call Millennium's Dropdown React onChange directly
     const fk = Object.keys(dd).find(k => k.startsWith("__reactFiber"))
     if (fk) {
       for (let f = dd[fk], i = 0; f && i < 10; f = f.return, i++) {
         const p = f.memoizedProps
         if (Array.isArray(p?.rgOptions) && typeof p?.onChange === "function") {
-          const opt = p.rgOptions.find(o => matchOpt(o?.label))
+          const opt = p.rgOptions.find(o => matchOpt(o?.label) || (typeof o?.data === "string" && tabsMatch(o.data, targetName)))
+            || (isColorsTabName(targetName) && p.rgOptions.length === TABS.length ? p.rgOptions[p.rgOptions.length - 1] : null)
           if (opt) {
             const content = editor.querySelector(CONTENT)
             // Highlight clicked sidebar button immediately, but keep activeTabName & old previews intact until React commits the new tab!
             for (const btn of editor.querySelectorAll(".nk-set-nav-btn")) {
               const t = btn.dataset.tab.toLowerCase()
-              btn.classList.toggle("active", lower === t || (t === "colors" && lower === "цвета"))
+              btn.classList.toggle("active", tabsMatch(lower, t))
             }
             if (content) {
               clearTabFreeze()
               pendingTabSwitch = true
               let done = false
-              const toColors = lower === "colors" || lower === "цвета"
+              const toColors = isColorsTabName(lower)
               const prevHeaders = [...content.querySelectorAll(".SettingsDialogSubHeader")].map(h => h.textContent).join("|")
               if (toColors) {
                 const cr = content.getBoundingClientRect()
@@ -260,10 +286,11 @@
 
     try {
       const setAccent = ffi("Core_ChangeAccentColor")
-      const origAccent = core?.accentColor?.originalAccent
+      const origRaw = normHex(core?.accentColor?.originalAccent)
+      const targetAccent = (!origRaw || origRaw === "#000000") ? "#006eff" : origRaw
       const curAccent = core?.accentColor?.accent
-      if (setAccent && origAccent && normHex(curAccent) !== normHex(origAccent)) {
-        await setAccent(origAccent).catch(() => null)
+      if (setAccent && normHex(curAccent) !== targetAccent) {
+        await setAccent(targetAccent).catch(() => null)
       }
     } catch (e) {
       console.error("[NEVKO Reset] Accent reset failed:", e)
@@ -639,13 +666,13 @@
     })
   }
 
-  function getBadgeData(steamid64) {
+  function getBadgeList(steamid64) {
     let data = null
     try { data = window.__nevkoBadgesData || window.NEVKO_SHARED?.__nevkoBadgesData || window.opener?.__nevkoBadgesData } catch {}
-    if (!data || !steamid64) return null
+    if (!data || !steamid64) return []
     const sid = String(steamid64)
 
-    // v2 format: developers / custom_animated / custom / nevko with SHA-256 hashes
+    // v2 format: developers / custom_animated / custom / nevko with SHA-256 hashes (duplicates allowed)
     if (data.version >= 2 || data.developers || data.custom_animated || data.custom || data.nevko) {
       const hex = badgeHashCache.get(sid)
       if (!hex) {
@@ -654,16 +681,18 @@
       }
       const nevkoDef = data.defaults?.nevko || { icon: "standard/nevko-chan.svg", description: "NEVKO-UI Supporter" }
       const order = ["developers", "custom_animated", "custom", "nevko"]
+      const out = []
       for (const cat of order) {
         const list = Array.isArray(data[cat]) ? data[cat] : []
-        const entry = list.find(u => u && (String(u.hash || "").toLowerCase() === hex || String(u.id || "") === sid))
-        if (!entry) continue
-        const def = cat === "nevko" ? nevkoDef : null
-        const icon = resolveBadgeIcon(entry.icon || def?.icon || "")
-        if (!icon) continue
-        return { icon, title: entry.description || def?.description || "" }
+        for (const entry of list) {
+          if (!entry || (String(entry.hash || "").toLowerCase() !== hex && String(entry.id || "") !== sid)) continue
+          const def = cat === "nevko" ? nevkoDef : null
+          const icon = resolveBadgeIcon(entry.icon || def?.icon || "")
+          if (!icon) continue
+          out.push({ icon, title: entry.description || def?.description || "" })
+        }
       }
-      return null
+      return out
     }
 
     // Legacy fallback format
@@ -671,10 +700,18 @@
       ...(Array.isArray(data.users) ? data.users : []),
       ...(Array.isArray(data.users_legacy) ? data.users_legacy : []),
     ]
-    const entry = all.find(u => u && String(u.id) === sid)
-    if (!entry) return null
-    const icon = resolveBadgeIcon(data.icons?.[entry.badge] || "")
-    return icon ? { icon, title: entry.description || entry.badge } : null
+    const out = []
+    for (const entry of all) {
+      if (!entry || String(entry.id) !== sid) continue
+      const icon = resolveBadgeIcon(data.icons?.[entry.badge] || "")
+      if (icon) out.push({ icon, title: entry.description || entry.badge })
+    }
+    return out
+  }
+
+  function getBadgeData(steamid64) {
+    const list = getBadgeList(steamid64)
+    return list === undefined ? undefined : (list[0] || null)
   }
 
   let cachedFriend = undefined
@@ -946,8 +983,8 @@
       node.append(el("span", "nk-cp-name-txt", person.name))
       return
     }
-    const badge = person.steamid ? getBadgeData(person.steamid) : null
-    if (badge === undefined) {
+    const badges = person.steamid ? getBadgeList(person.steamid) : []
+    if (badges === undefined) {
       badgePendingNodes.add({ node, person, sid: String(person.steamid) })
       if (!node.dataset.nkKey) {
         node.dataset.nkKey = `${person.name}|pending`
@@ -956,12 +993,12 @@
       }
       return
     }
-    const key = `${person.name}|${badge ? badge.icon : ""}`
+    const key = `${person.name}|${badges.map(b => b.icon).join(",")}`
     if (node.dataset.nkKey === key) return
     node.dataset.nkKey = key
     node.innerHTML = ""
     node.append(el("span", "nk-cp-name-txt", person.name))
-    if (badge) {
+    for (const badge of badges) {
       const b = el("span", "nk-cp-badge")
       bindBadgeTip(b, badge.title)
       if (badge.icon.trimStart().startsWith("<svg")) {
@@ -1093,7 +1130,7 @@
     if (!content) return
     const dd = editor.querySelector(HEADER_DD)
     const curTab = (activeTabName || dd?.textContent || "").trim().toLowerCase()
-    const isChatsTab = curTab === "chats" || curTab === "чаты"
+    const isChatsTab = normalizeTabKey(curTab) === "Chats"
     const headers = isChatsTab ? content.querySelectorAll(".SettingsDialogSubHeader") : []
     let msgHeader = null
     for (const h of headers) {
@@ -1418,8 +1455,7 @@
     const seen = new Set()
     const sh = window.NEVKO_SHARED || window.opener || window
     const store = sh?.appStore
-    // Read real apps from Steam's appStore so we get icon, vertical cover AND wide header/capsule (matches Library Home.js)
-    const STEAM_CDN = "https://shared.steamstatic.com/store_item_assets/steam/apps"
+    // Read real apps from Steam's appStore so we get icon, vertical cover, local header AND local hero banner (matches Library Home.js, no external CDN)
     const apps = store?.allApps || []
     let usedAppStore = false
     for (const app of apps) {
@@ -1430,17 +1466,22 @@
       const hrs = formatLibHours(mins)
       const icon = store?.GetIconURLForApp?.(app) || ""
       const cover = store?.GetCachedVerticalCapsuleURL?.(app)?.[0] || icon
+      const plainHeader = `https://steamloopback.host/assets/${app.appid}/header.jpg`
       const header = app.header_filename
         ? `https://steamloopback.host/assets/${app.appid}/${app.header_filename}`
-        : `${STEAM_CDN}/${app.appid}/capsule_616x353.jpg`
-      const headerFallbacks = [
+        : plainHeader
+      const customHero = store?.GetCustomHeroImageURLs?.(app) || []
+      const headerFallbacks = [header, plainHeader, cover, icon].filter(Boolean)
+      const heroFallbacks = [
+        ...(Array.isArray(customHero) ? customHero : []),
+        `https://steamloopback.host/clientassets/libraryhero/${app.appid}/library_hero.jpg`,
+        `https://steamloopback.host/assets/${app.appid}/library_hero.jpg`,
         header,
-        `${STEAM_CDN}/${app.appid}/capsule_616x353.jpg`,
-        `${STEAM_CDN}/${app.appid}/header.jpg`,
+        plainHeader,
         cover,
         icon,
       ].filter(Boolean)
-      pool.push({ appid: app.appid, name: app.display_name, hrs, mins, installed: !!app.installed, icon, cover, header, headerFallbacks })
+      pool.push({ appid: app.appid, name: app.display_name, hrs, mins, installed: !!app.installed, icon, cover, header, headerFallbacks, heroFallbacks })
     }
     // Fallback to live DOM rows if appStore wasn't ready
     if (!pool.length) {
@@ -2522,7 +2563,46 @@
     infoBtn.append(el("span", "nk-sup-info-ico"), el("span", "", copy.btn))
     infoBtn.addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); openSupportersModal(editor, "info") })
 
-    wrap.append(boostyBtn, infoBtn)
+    const refreshBtn = el("button", "nk-sup-refresh-btn")
+    refreshBtn.type = "button"
+    const isRu = /^ru/i.test(window.NEVKO_TEXT?.language?.() || "")
+    refreshBtn.title = isRu ? "Сбросить кэш и обновить значки" : "Clear cache and refresh badges"
+    refreshBtn.setAttribute("aria-label", refreshBtn.title)
+    refreshBtn.append(el("span", "nk-sup-refresh-ico"))
+    let refreshBusy = false
+    let refreshTimer = 0
+    refreshBtn.addEventListener("click", async e => {
+      e.preventDefault()
+      e.stopPropagation()
+      if (refreshBusy) return
+      refreshBusy = true
+      clearTimeout(refreshTimer)
+      refreshBtn.classList.remove("is-done")
+      refreshBtn.classList.add("is-loading")
+      let ok = false
+      try {
+        localStorage.removeItem("nevko-badges-remote-v2")
+        if (typeof window.__nkRefreshBadges === "function") {
+          ok = await window.__nkRefreshBadges()
+        } else {
+          const res = await fetch(`https://raw.githubusercontent.com/dotFelixan/NEVKO-UI/badges/users/badges.json?t=${Date.now()}`, { cache: "no-store" })
+          if (res.ok) {
+            const json = await res.json()
+            localStorage.setItem("nevko-badges-remote-v2", JSON.stringify({ at: Date.now(), data: json }))
+            ok = true
+          }
+        }
+        try { window.opener?.__nkRefreshBadges?.() } catch {}
+      } catch {}
+      refreshBtn.classList.remove("is-loading")
+      if (ok) {
+        refreshBtn.classList.add("is-done")
+        refreshTimer = setTimeout(() => refreshBtn.classList.remove("is-done"), 1400)
+      }
+      refreshBusy = false
+    })
+
+    wrap.append(boostyBtn, infoBtn, refreshBtn)
     row.append(wrap)
   }
 
@@ -2709,10 +2789,11 @@
     if (!content) return
     const dd = editor.querySelector(HEADER_DD)
     const curTab = (activeTabName || dd?.textContent || "").trim().toLowerCase()
-    const isGeneral = curTab === "general" || curTab === "общие"
-    const isUI = curTab === "ui personalization"
-    const isChats = curTab === "chats" || curTab === "чаты"
-    const isPrivacy = curTab === "privacy" || curTab === "приватность"
+    const curKey = normalizeTabKey(curTab)
+    const isGeneral = curKey === "General"
+    const isUI = curKey === "UI Personalization"
+    const isChats = curKey === "Chats"
+    const isPrivacy = curKey === "Privacy"
     const { me, other, framed } = getChatPreviewPeople()
 
     // Remove legacy Main card preview if still in DOM
@@ -2851,37 +2932,66 @@
       lsCard.classList.toggle("legacy-ind", !isModernMp)
       if (nm) updateNameWithBadge(nm, me)
 
-      // Real animated video/mp4 or static image mini-profile background
-      const bgObj = comm?.profile_background || mpData?.profile_background || null
-      const webm = typeof bgObj === "object" ? (bgObj?.["video/webm"] || "") : ""
-      const mp4 = typeof bgObj === "object" ? (bgObj?.["video/mp4"] || "") : ""
-      const imgBg = typeof bgObj === "string" ? bgObj : (bgObj?.image || "")
-      const bgKey = `${webm}|${mp4}|${imgBg}`
+      // Sync Mini-Profile Backgrounds toggle (Show / Hide) + prefer animated video background
+      const mpBgVal = (readFieldValue(content, "mini-profile backgrounds") || "").toLowerCase()
+      const hideMpBg = mpBgVal ? (mpBgVal.includes("hide") || mpBgVal.includes("скры")) : hasStylesheet("Hide Mini-Profile Backgrounds/Hide.css")
+      lsCard.classList.toggle("hide-mp-bg", hideMpBg)
+
+      const readBgFields = p => {
+        const pd = p?.player?.miniProfileData
+        if (!pd) return null
+        try { pd.EnsureCommunityDataLoaded?.() } catch {}
+        if (!pd.community_data_ready) waitForMiniProfile(editor, pd)
+        const c = pd.community_data || pd.m_communityData || null
+        const obj = c?.profile_background || pd.profile_background || null
+        if (!obj) return null
+        if (typeof obj === "string") return { webm: "", mp4: "", img: obj }
+        const webm = obj["video/webm"] || obj.video_webm || obj.movie_webm || ""
+        const mp4 = obj["video/mp4"] || obj.video_mp4 || obj.movie_mp4 || ""
+        const img = obj.image || obj.image_large || ""
+        return (webm || mp4 || img) ? { webm, mp4, img } : null
+      }
+      let bgPicked = readBgFields(me)
+      if (!bgPicked || (!bgPicked.webm && !bgPicked.mp4)) {
+        const { other: mpOther, friends: mpFriends } = getChatPreviewPeople()
+        for (const cand of [mpOther, ...(mpFriends || [])]) {
+          const b = readBgFields(cand)
+          if (b && (b.webm || b.mp4)) { bgPicked = b; break }
+          if (!bgPicked && b) bgPicked = b
+        }
+      }
+      const webm = bgPicked?.webm || ""
+      const mp4 = bgPicked?.mp4 || ""
+      const imgBg = bgPicked?.img || ""
+      const bgKey = `${hideMpBg ? "off" : "on"}|${webm}|${mp4}|${imgBg}`
       if (media && media.dataset.nkKey !== bgKey) {
         media.dataset.nkKey = bgKey
         media.innerHTML = ""
-        if (webm || mp4) {
-          const vid = document.createElement("video")
-          vid.autoplay = true
-          vid.loop = true
-          vid.muted = true
-          vid.playsInline = true
-          if (webm) {
-            const s1 = document.createElement("source")
-            s1.src = webm
-            s1.type = "video/webm"
-            vid.append(s1)
+        media.style.backgroundImage = ""
+        if (!hideMpBg) {
+          if (webm || mp4) {
+            const vid = document.createElement("video")
+            vid.autoplay = true
+            vid.loop = true
+            vid.muted = true
+            vid.playsInline = true
+            if (webm) {
+              const s1 = document.createElement("source")
+              s1.src = webm
+              s1.type = "video/webm"
+              vid.append(s1)
+            }
+            if (mp4) {
+              const s2 = document.createElement("source")
+              s2.src = mp4
+              s2.type = "video/mp4"
+              vid.append(s2)
+            }
+            media.append(vid)
+            vid.play?.().catch(() => {})
+          } else if (imgBg) {
+            media.style.backgroundImage = `url("${imgBg}")`
           }
-          if (mp4) {
-            const s2 = document.createElement("source")
-            s2.src = mp4
-            s2.type = "video/mp4"
-            vid.append(s2)
-          }
-          media.append(vid)
-          vid.play?.().catch(() => {})
-        } else if (imgBg) {
-          media.style.backgroundImage = `url("${imgBg}")`
         }
       }
 
@@ -3921,25 +4031,60 @@
       // Center: authentic Library Home replica (exact topOrder: Hero -> Stats -> Chips -> Shelf -> Add Shelf)
       const shell = el("div", "nk-lh-prev-shell")
 
-      // 1. Big Last Played Hero card (TOP)
+      // 1. Big Last Played Hero card (TOP) — matches our redesigned Game Page-style hero card
       const hero = el("div", "nk-lhp-hero")
       const hArt = el("img", "nk-lhp-hero-art")
       hArt.draggable = false
       const liveHeroArt = document.querySelector(".nk-home-hero-art")?.src || document.querySelector('img[src*="libraryhero/"]')?.src
       hArt.src = liveHeroArt || games[0]?.header || games[0]?.cover || games[0]?.icon || ""
+
+      const hStats = el("div", "nk-lhp-hero-stats")
+      const addHStat = (icoCls, lbl, val, barPct) => {
+        const s = el("div", "nk-lhp-hstat")
+        s.append(el("span", "nk-lhp-ico " + icoCls))
+        const tx = el("div", "nk-lhp-hstxt")
+        tx.append(el("div", "nk-lhp-hlbl", lbl))
+        const vr = el("div", "nk-lhp-hval")
+        vr.append(el("span", "", val))
+        if (barPct != null) {
+          const bar = el("span", "nk-lhp-hach-bar")
+          const fill = el("span", "nk-lhp-hach-fill")
+          fill.style.width = `${barPct}%`
+          bar.append(fill)
+          vr.append(bar)
+        }
+        tx.append(vr)
+        s.append(tx)
+        hStats.append(s)
+      }
+      addHStat("ico-recent", pv("lastPlayed", "Last Played"), pv("yesterday", "Yesterday"))
+      addHStat("ico-clock-solid", pv("playTime", "Play Time"), games[0]?.hrs || "42 h")
+      addHStat("ico-ach", pv("achievements", "Achievements"), "45/73", 62)
+      hStats.append(el("span", "nk-lhp-hcloud"))
+
       const hInfo = el("div", "nk-lhp-hero-info")
+      const liveLogoSrc = document.querySelector(".nk-home-hero-logo")?.src || document.querySelector(".TitleLogo")?.src
+      if (liveLogoSrc) {
+        const hLogo = el("img", "nk-lhp-hero-logo")
+        hLogo.draggable = false
+        hLogo.src = liveLogoSrc
+        hLogo.onerror = () => hLogo.replaceWith(el("div", "nk-lhp-hero-title", games[0]?.name || "Game"))
+        hInfo.append(hLogo)
+      } else {
+        hInfo.append(el("div", "nk-lhp-hero-title", games[0]?.name || "Game"))
+      }
       const playBtn = el("span", "nk-lhp-play")
       playBtn.title = pv("play", "Play")
-      playBtn.append(el("span", "nk-lhp-ico ico-play"))
-      const hTime = el("div", "nk-lhp-time")
-      const liveLbl = document.querySelector(".nk-home-hero-label")?.textContent?.trim()
-      const liveTimeLine = document.querySelector(".nk-home-hero-time > div:nth-child(2)")?.textContent?.trim()
-      hTime.append(
-        el("div", "nk-lhp-tlabel", liveLbl || pv("youPlayed", "You played")),
-        el("div", "nk-lhp-tsub", liveTimeLine || pv("playedTotal", "%s total · 4.2 h last two weeks", games[0]?.hrs || "42 h")),
-      )
-      hInfo.append(playBtn, hTime)
-      hero.append(hArt, hInfo)
+      playBtn.append(el("span", "nk-lhp-ico ico-play"), el("span", "nk-lhp-play-txt", pv("play", "Play")))
+      hInfo.append(playBtn)
+
+      const hActs = el("div", "nk-lhp-hero-acts")
+      for (const cls of ["ico-heart", "ico-info-btn", "ico-dots"]) {
+        const ab = el("span", "nk-lhp-hact" + (cls === "ico-heart" ? " is-fav" : ""))
+        ab.append(el("span", "nk-lhp-ico " + cls))
+        hActs.append(ab)
+      }
+      hero.append(hArt, hStats, hInfo, hActs)
 
       // 2. Stats: 4 cards with exact icon boxes
       const stats = el("div", "nk-lhp-stats")
@@ -3978,23 +4123,16 @@
       editBtn.append(el("span", "nk-lhp-ico ico-edit"))
       chips.append(editBtn)
 
-      // 4. Recent games shelf: real wide capsules
+      // 4. Recent games shelf: local Steam artwork synced with Recent Games Cover option (Wide Banner / Game Page Banner / Steam)
       const shelf = el("div", "nk-lhp-shelf")
       const rec = el("div", "nk-lhp-recent")
       games.slice(0, 5).forEach((g, idx) => {
         const tile = el("div", "nk-lhp-tile" + (idx === 0 ? " first" : "") + (idx === 4 ? " extra" : ""))
-        const srcs = [...(g?.headerFallbacks || [g?.header, g?.cover, g?.icon].filter(Boolean))]
-        if (srcs.length) {
-          const im = el("img")
-          im.draggable = false
-          im.decoding = "async"
-          im.onerror = () => {
-            srcs.shift()
-            if (srcs.length) im.src = srcs[0]
-          }
-          im.src = srcs[0]
-          tile.append(im)
-        }
+        tile._nkGame = g
+        const im = el("img")
+        im.draggable = false
+        im.decoding = "async"
+        tile.append(im)
         if (idx === 1) {
           const cp = el("span", "nk-lhp-copies")
           cp.append(el("span", "nk-lhp-ico ico-friends"), el("span", "", "2"))
@@ -4192,6 +4330,12 @@
       const showFilters = topVal.includes("filter")
       const heroVal = (readFieldValue(content, "last played game") || "big").toLowerCase()
       const heroRow = heroVal.includes("row")
+      const rcRaw = (readFieldValue(content, "recent games cover") || "").toLowerCase()
+      const rcMode = rcRaw
+        ? (rcRaw.includes("game page") || rcRaw.includes("hero") || rcRaw.includes("баннер страницы") ? "hero"
+          : (rcRaw === "steam" || rcRaw.includes("vertical") || rcRaw.includes("вертикаль")) ? "cover"
+          : "header")
+        : (hasStylesheet("Recent Hero.css") ? "hero" : hasStylesheet("Recent Cover.css") ? "cover" : "header")
       const hideShelf = readFieldValue(content, "hide add shelf") === "yes"
       const famVal = (readFieldValue(content, "family sharing copies badge") || "show").toLowerCase()
       const hideCopies = famVal.includes("hide")
@@ -4214,10 +4358,22 @@
       const sideMode = sideVal
         ? (sideVal.includes("none") ? "none" : sideVal.includes("news") ? "news" : sideVal.includes("friend") ? "friends" : "both")
         : (hasStylesheet("Side none.css") ? "none" : hasStylesheet("Side news.css") ? "news" : hasStylesheet("Side friends.css") ? "friends" : "both")
+      const gpVal = (readFieldValue(content, "game page layout") || "").toLowerCase()
+      const gpLayout = gpVal
+        ? (gpVal.includes("bar") || gpVal.includes("полос") ? "bar" : (gpVal.includes("compact") || gpVal.includes("компакт")) ? "compact" : "center")
+        : (hasStylesheet("Game%20Page/Options/Bar.css") || hasStylesheet("Game Page/Options/Bar.css") ? "bar"
+          : (hasStylesheet("Game%20Page/Options/Compact.css") || hasStylesheet("Game Page/Options/Compact.css")) ? "compact"
+          : "center")
 
       libHomeCard.classList.toggle("hide-stats", !showStats)
       libHomeCard.classList.toggle("hide-filters", !showFilters)
       libHomeCard.classList.toggle("hero-row", heroRow)
+      libHomeCard.classList.toggle("gp-center", gpLayout === "center")
+      libHomeCard.classList.toggle("gp-bar", gpLayout === "bar")
+      libHomeCard.classList.toggle("gp-compact", gpLayout === "compact")
+      libHomeCard.classList.toggle("rc-header", rcMode === "header")
+      libHomeCard.classList.toggle("rc-hero", rcMode === "hero")
+      libHomeCard.classList.toggle("rc-cover", rcMode === "cover")
       libHomeCard.classList.toggle("hide-shelf", hideShelf)
       libHomeCard.classList.toggle("hide-copies", hideCopies)
       libHomeCard.classList.toggle("gl-classic", glStyle === "classic")
@@ -4234,6 +4390,25 @@
       for (const img of libHomeCard.querySelectorAll(".nk-lhp-lr-sq img")) {
         const want = glStyle === "covers" ? (img.dataset.cover || img.dataset.icon) : (img.dataset.icon || img.dataset.cover)
         if (want && img.getAttribute("src") !== want) img.src = want
+      }
+      for (const tile of libHomeCard.querySelectorAll(".nk-lhp-tile")) {
+        const g = tile._nkGame
+        const im = tile.querySelector("img")
+        if (!g || !im || im.dataset.nkMode === rcMode) continue
+        im.dataset.nkMode = rcMode
+        const list = rcMode === "hero"
+          ? [...(g.heroFallbacks || [g.header, g.cover, g.icon])]
+          : rcMode === "cover"
+            ? [g.cover, g.icon]
+            : [...(g.headerFallbacks || [g.header, g.cover, g.icon])]
+        const srcs = list.filter(Boolean)
+        const tryNext = () => {
+          srcs.shift()
+          if (srcs.length) im.src = srcs[0]
+        }
+        im.onload = () => { if (im.naturalWidth <= 10 || im.naturalHeight <= 10) tryNext() }
+        im.onerror = tryNext
+        if (srcs.length) im.src = srcs[0]
       }
       const offSub = libHomeCard.querySelector(".nk-lhp-lr-row.off .nk-lhp-lr-sub")
       if (offSub) {
@@ -5057,6 +5232,7 @@
         const next = rc.textContent.replace(re, `$1${norm}`)
         if (next !== rc.textContent) rc.textContent = next
       }
+      if (cssVar === "--main-background") d.defaultView?.__nkSyncLightTheme?.(norm)
     }
   }
   function clearRootColorLive(cssVar) {
@@ -5066,6 +5242,7 @@
     clearTimeout(rootLiveTimers.get(cssVar))
     rootLiveTimers.delete(cssVar)
     document.documentElement.style.removeProperty(cssVar)
+    if (cssVar === "--main-background") window.__nkSyncLightTheme?.()
   }
   function setRootColorLive(cssVar, hex, isFinal = false) {
     const norm = normHex(hex).toUpperCase()
@@ -5082,7 +5259,10 @@
       rootRafTimer = 0
       rootLastApply = performance.now()
       const st = document.documentElement.style
-      for (const [k, v] of rootLivePending.entries()) st.setProperty(k, v)
+      for (const [k, v] of rootLivePending.entries()) {
+        st.setProperty(k, v)
+        if (k === "--main-background") window.__nkSyncLightTheme?.(v)
+      }
       rootLivePending.clear()
     }
     const elapsed = performance.now() - rootLastApply
@@ -5112,7 +5292,7 @@
     const content = editor.querySelector(CONTENT)
     if (!content) return
     const cur = (activeTabName || editor.querySelector(HEADER_DD)?.textContent || "").trim().toLowerCase()
-    const isColors = cur === "colors" || cur === "цвета"
+    const isColors = isColorsTabName(cur)
     if (!isColors) {
       if (content.dataset.nkInd || content.querySelector(".nk-clr-own, .nk-clr-row")) clearColorsTabDecor(content)
       return
@@ -5291,19 +5471,20 @@
   function syncActive(editor) {
     const dd = editor.querySelector(HEADER_DD)
     const cur = (activeTabName || dd?.textContent || "").trim().toLowerCase()
+    const curKey = normalizeTabKey(cur)
     const content = editor.querySelector(CONTENT)
     if (content) content.dataset.nkTab = cur
     for (const btn of editor.querySelectorAll(".nk-set-nav-btn")) {
       const t = btn.dataset.tab.toLowerCase()
-      const active = cur === t || (t === "colors" && cur === "цвета")
+      const active = tabsMatch(cur, t)
       btn.classList.toggle("active", active)
     }
     const preview = editor.querySelector(".nk-set-preview")
     if (preview) {
-      const show = cur === "ui personalization" || cur === "colors" || cur === "цвета"
+      const show = curKey === "UI Personalization" || curKey === "Colors"
       preview.classList.toggle("hidden", !show)
     }
-    const isColorsTab = cur === "colors" || cur === "цвета"
+    const isColorsTab = curKey === "Colors"
     if (isColorsTab) {
       if (content) {
         for (const stale of content.querySelectorAll(".nk-set-inline-prev")) {
@@ -5590,9 +5771,12 @@
     if (ddSeen) requestAnimationFrame(translateOpenDropdownPopup)
   }).observe(document.body, { childList: true, subtree: true })
   // Also catch opens & clicks on Steam dropdown popups rendered outside .MillenniumDesktopSidebar_EditorContent
+  let lastOpenedDd = null
+  const PASS_THROUGH_SEL = ".MillenniumDesktopSidebar_EditorContent .DialogDropDown:not(.nk-set-dd-hidden), .nk-set-seg > button, .nk-set-nav-btn, .nk-pl-opt, .nk-cw-opt, .nk-pm-opt, .nk-wb-btn, .MillenniumDesktopSidebar_EditorContent .DialogToggle_Field"
   const captureSettingsDd = event => {
     const clickedDd = event.target?.closest?.(".MillenniumDesktopSidebar_EditorContent .DialogDropDown")
     if (!clickedDd) return
+    lastOpenedDd = clickedDd
     const props = getDropdownReact(clickedDd)
     if (props?.rgOptions?.length) {
       activeSettingsDdLabels = new Set(props.rgOptions.filter(o => o && o.label != null && typeof o.label !== "object" && !o.bIsHR).map(o => String(o.label).trim()))
@@ -5604,19 +5788,44 @@
       activeSettingsDdTimer = setTimeout(() => { activeSettingsDdLabels = null }, 15000)
     }
   }
-  document.addEventListener("pointerdown", captureSettingsDd, true)
+  document.addEventListener("pointerdown", event => {
+    const overlay = event.target?.closest?.(".ContextMenuMouseOverlay")
+    const editor = document.querySelector(EDITOR)
+    if (overlay && editor && document.querySelector(".DialogMenuPosition.visible")) {
+      const prevPe = overlay.style.pointerEvents
+      overlay.style.pointerEvents = "none"
+      const under = document.elementFromPoint(event.clientX, event.clientY)
+      overlay.style.pointerEvents = prevPe
+      const hit = under?.closest?.(PASS_THROUGH_SEL)
+      if (hit && hit !== lastOpenedDd && !hit.closest?.(".nk-set-locked")) {
+        const isSameDd = lastOpenedDd && hit.contains(lastOpenedDd)
+        if (!isSameDd) {
+          lastOpenedDd = hit.matches?.(".DialogDropDown") ? hit : null
+          setTimeout(() => {
+            if (!document.querySelector(".DialogMenuPosition.visible")) hit.click()
+          }, 16)
+          return
+        }
+      }
+      lastOpenedDd = null
+      return
+    }
+    captureSettingsDd(event)
+  }, true)
   document.addEventListener("click", event => {
     const editor = document.querySelector(EDITOR)
     if (!editor) return
     captureSettingsDd(event)
     if (!editor.contains(event.target) && !event.target?.closest?.(".contextMenu, .contextMenuItem, .DialogMenuPosition, .DialogDropDownMenu_Item")) {
       activeSettingsDdLabels = null
+      lastOpenedDd = null
       return
     }
     if (event.target?.closest?.(".nk-set-nav-btn")) return
     if (!switching && event.target?.closest?.(".contextMenuItem, .DialogDropDownMenu_Item")) {
       markNeedsReload()
       activeSettingsDdLabels = null
+      lastOpenedDd = null
     }
     const run = () => { if (pendingTabSwitch) return; enhanceDropdowns(editor); syncMessagesPreview(editor); syncOtherPreviews(editor); syncDependencies(editor); applySettingsTranslations(editor) }
     requestAnimationFrame(run)

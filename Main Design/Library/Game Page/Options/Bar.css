@@ -2,6 +2,7 @@
 /* under it, both see-through Secondary Background */
 
 :root {
+	--nk-gp-layout: bar;
 	--nk-gp-pull: 152px; /* bar and links, 8px above the page's panel (it goes 10px over the banner) */
 }
 

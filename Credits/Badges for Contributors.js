@@ -9,11 +9,11 @@
   const REMOTE_CDN_BASE = "https://cdn.jsdelivr.net/gh/dotFelixan/NEVKO-UI@badges/"
   const REMOTE_JSON_URL = REMOTE_BASE + "users/badges.json"
   const REMOTE_CACHE_KEY = "nevko-badges-remote-v2"
-  const REMOTE_TTL_MS = 3 * 60 * 60 * 1000 // 3 hours
+  const REMOTE_TTL_MS = 60 * 1000 // revalidate quietly after 1 min
   const HASH_SALT = "nevko-badge-v1:"
   const STEAM_ID64_BASE = 76561197960265728n
 
-  const ACCOUNT_BUTTON = "._3yD46y5pd3zOGR7CzKs0mC"
+  const ACCOUNT_BUTTON = ".AccountMenu, ._3yD46y5pd3zOGR7CzKs0mC"
   const NATIVE_TOOLTIP = "._2FxbHJzYoH024ko7zqcJOf"
 
   // Legacy plaintext id -> user, v2 sha256 hash -> user
@@ -70,12 +70,15 @@
     document.head.appendChild(script)
   }
 
-  async function fetchRemoteBadges() {
+  const isClientHost = () => /(^|\.)steamloopback\.host$/i.test(location.hostname)
+
+  async function fetchRemoteBadges(bust = false, revalidate = false) {
     const controller = typeof AbortController === "function" ? new AbortController() : null
     const timer = controller ? setTimeout(() => controller.abort(), 6000) : 0
     try {
-      const res = await fetch(REMOTE_JSON_URL, {
-        cache: "default",
+      const url = bust ? `${REMOTE_JSON_URL}?t=${Date.now()}` : REMOTE_JSON_URL
+      const res = await fetch(url, {
+        cache: bust ? "no-store" : (revalidate ? "no-cache" : "default"),
         signal: controller?.signal
       })
       if (!res.ok) return null
@@ -93,10 +96,15 @@
   function loadData(onReady) {
     const cached = readRemoteCache()
     if (cached) {
+      let prevRaw = ""
+      try { prevRaw = JSON.stringify(cached.data) } catch {}
       onReady(cached.data)
       if (Date.now() - (cached.at || 0) < REMOTE_TTL_MS) return
-      fetchRemoteBadges().then(fresh => {
-        if (fresh) onReady(fresh)
+      fetchRemoteBadges(false, true).then(fresh => {
+        if (!fresh) return
+        let nextRaw = ""
+        try { nextRaw = JSON.stringify(fresh) } catch {}
+        if (!prevRaw || !nextRaw || prevRaw !== nextRaw) onReady(fresh)
       })
       return
     }
@@ -148,16 +156,28 @@
     })
   }
 
-  function lookupUser(id) {
-    if (!id) return null
+  function lookupUsers(id) {
+    if (!id) return []
     const key = String(id)
-    const plain = plainUsers.get(key)
-    if (plain) return plain
-    if (!hasHashedUsers) return null
+    const plain = plainUsers.get(key) || []
+    if (!hasHashedUsers) return plain
     const hex = hashCache.get(key)
-    if (hex) return hashedUsers.get(hex) || null
+    if (hex) {
+      const hashed = hashedUsers.get(hex) || []
+      return plain.length ? (hashed.length ? [...plain, ...hashed] : plain) : hashed
+    }
     requestHash(key)
-    return null
+    return plain
+  }
+
+  function lookupUser(id) {
+    return lookupUsers(id)[0] || null
+  }
+
+  const pushEntry = (map, key, entry) => {
+    const list = map.get(key)
+    if (list) list.push(entry)
+    else map.set(key, [entry])
   }
 
   function applyData(data) {
@@ -168,8 +188,8 @@
 
     if (isV2Data(data)) {
       const nevkoDef = data.defaults?.nevko || { icon: "standard/nevko-chan.svg", description: "NEVKO-UI Supporter" }
-      // Lowest -> highest priority (developers always wins)
-      const order = ["nevko", "custom", "custom_animated", "developers"]
+      // Highest -> lowest priority so the primary badge appears first; duplicates append additional badges
+      const order = ["developers", "custom_animated", "custom", "nevko"]
       const customExampleSet = new Set()
       for (const cat of order) {
         const list = Array.isArray(data[cat]) ? data[cat] : []
@@ -187,16 +207,16 @@
             tooltip: raw.tooltip || ""
           }
           if (cat === "custom" && icon) customExampleSet.add(icon)
-          if (raw.id) nextPlain.set(String(raw.id), entry)
-          if (entry.hash) nextHashed.set(entry.hash, entry)
+          if (raw.id) pushEntry(nextPlain, String(raw.id), entry)
+          if (entry.hash) pushEntry(nextHashed, entry.hash, entry)
         }
       }
       data.customIcons = [...customExampleSet]
       window.__nevkoBadgesData = data
     } else {
-      // Legacy format: regular entries win over legacy
-      for (const user of [...(data.users_legacy || []), ...(data.users || [])]) {
-        if (user?.id) nextPlain.set(String(user.id), user)
+      // Legacy format: regular entries first, then legacy
+      for (const user of [...(data.users || []), ...(data.users_legacy || [])]) {
+        if (user?.id) pushEntry(nextPlain, String(user.id), user)
       }
       window.__nevkoBadgesData = data
     }
@@ -245,8 +265,12 @@
     return null
   }
 
-  // Own account: newest PopupSavedDimensions_<accountId>
+  // Own account: live Steam session first, fallback to newest PopupSavedDimensions_<accountId>
   function findMyself() {
+    const shared = window.opener || window
+    const liveId = shared?.App?.GetCurrentUser?.()?.strSteamID
+    if (liveId && /^\d+$/.test(String(liveId))) return lookupUsers(String(liveId))
+
     let bestAccount = null
     let bestTime = -1
 
@@ -263,7 +287,7 @@
       } catch { /* broken entry */ }
     }
 
-    return bestAccount ? lookupUser(toSteamId64(bestAccount)) : null
+    return bestAccount ? lookupUsers(toSteamId64(bestAccount)) : []
   }
 
 
@@ -356,6 +380,7 @@
     }
 
     const icon = user.icon || icons[user.badge] || ""
+    badge.dataset.nkIcon = icon
     if (icon.trimStart().startsWith("<svg")) {
       badge.innerHTML = withUniqueIds(icon)
       pinPaint(badge.querySelector("svg"))
@@ -405,7 +430,9 @@
     badge.classList.add(REVEAL)
     badge.addEventListener("animationend", () => badge.classList.remove(REVEAL), { once: true })
   }
-  const findBadge = el => el.querySelector(BADGE_SELECTOR)
+  const findBadges = el => [...el.querySelectorAll(BADGE_SELECTOR)]
+  const removeBadges = el => { for (const b of el.querySelectorAll(BADGE_SELECTOR)) b.remove() }
+  const createBadges = (users, opts) => users.map(u => createBadge(u, opts))
 
 
   // Places
@@ -413,18 +440,25 @@
   // Site Profile
   function profilePage() {
     const id = window.g_rgProfileData?.steamid || idFromProfileLink(location.pathname)
-    const user = id && lookupUser(id)
+    const users = id ? lookupUsers(id) : []
     const name = document.querySelector(".actual_persona_name")
-    if (!user || !name || findBadge(name)) return
-    name.append(createBadge(user, { size: "full" }))
+    if (!name) return
+    const existing = findBadges(name)
+    if (existing.length && badgesMatch(existing, users)) return
+    removeBadges(name)
+    if (!users.length) return
+    name.append(...createBadges(users, { size: "full" }))
   }
 
   // Comment Authors (name link, not avatar link)
   function comments() {
     for (const link of document.querySelectorAll(".commentthread_comment_author a[data-miniprofile]")) {
-      if (link.querySelector("img") || findBadge(link)) continue
-      const user = lookupUser(toSteamId64(link.dataset.miniprofile))
-      if (user) link.append(createBadge(user))
+      if (link.querySelector("img")) continue
+      const users = lookupUsers(toSteamId64(link.dataset.miniprofile))
+      const existing = findBadges(link)
+      if (existing.length && badgesMatch(existing, users)) continue
+      removeBadges(link)
+      if (users.length) link.append(...createBadges(users))
     }
   }
 
@@ -438,53 +472,81 @@
     for (const layout of FRIEND_BLOCKS) {
       for (const block of document.querySelectorAll(layout.block)) {
         const content = block.querySelector(layout.content)
-        if (!content || findBadge(content)) continue
+        if (!content) continue
 
         const link = block.querySelector(layout.link)
         const miniprofile = block.dataset.miniprofile || link?.dataset.miniprofile
         const id = block.dataset.steamid
           || (miniprofile && toSteamId64(miniprofile))
           || idFromProfileLink(link?.getAttribute("href"))
-        const user = id && lookupUser(id)
-        if (user) appendAfterName(content, createBadge(user))
+        const users = id ? lookupUsers(id) : []
+        const existing = findBadges(content)
+        if (existing.length && badgesMatch(existing, users)) continue
+        removeBadges(content)
+        if (users.length) appendAfterName(content, createBadges(users))
       }
     }
   }
 
-  // Wrap name text node so badge goes right after it
-  function appendAfterName(content, badge) {
+  // Wrap name text node so badges go right after it
+  function appendAfterName(content, badges) {
     const first = content.firstChild
     if (first?.nodeType === Node.TEXT_NODE) {
       const wrapper = document.createElement("span")
       wrapper.textContent = first.textContent
-      wrapper.append(badge)
+      wrapper.append(...badges)
       first.replaceWith(wrapper)
     } else if (first?.nodeType === Node.ELEMENT_NODE) {
-      first.append(badge)
+      first.append(...badges)
     } else {
-      content.append(badge)
+      content.append(...badges)
     }
+  }
+
+  const badgeMatches = (badge, user) => {
+    if (!badge || !user) return false
+    const icon = user.icon || icons[user.badge] || ""
+    return badge.dataset.steamid === user.id && badge.dataset.nkIcon === icon
+  }
+
+  const badgesMatch = (els, users) => {
+    if (!Array.isArray(els) || !Array.isArray(users)) return false
+    if (els.length !== users.length) return false
+    for (let i = 0; i < els.length; i++) {
+      if (!badgeMatches(els[i], users[i])) return false
+    }
+    return true
   }
 
   // Account Button
   function accountButton(myself) {
     const button = document.querySelector(ACCOUNT_BUTTON)
-    if (!myself || !button || findBadge(button)) return
+    if (!button) return
+    const users = Array.isArray(myself) ? myself : (myself ? [myself] : [])
+    const existing = findBadges(button)
+    if (existing.length && badgesMatch(existing, users)) return
+    removeBadges(button)
+    if (!users.length) return
     const nameDiv = [...button.children].find(el => el.tagName === "DIV" && !el.className)
-    nameDiv?.after(createBadge(myself, { tooltipDirection: "down" }))
+    nameDiv?.after(...createBadges(users, { tooltipDirection: "down" }))
   }
 
   // Own Name in Friends Header (no React props)
   function myNameInFriends(myself) {
     const name = document.querySelector(".currentUserContainer .playerName, .currentUserContainer [class*='playerName']")
-    if (!myself || !name || findBadge(name)) return
-    const badge = createBadge(myself, { size: "modern", tooltipDirection: "down" })
-    badge.classList.add("nevko-badge-current-user")
-    name.append(badge)
+    if (!name) return
+    const users = Array.isArray(myself) ? myself : (myself ? [myself] : [])
+    const existing = findBadges(name)
+    if (existing.length && badgesMatch(existing, users)) return
+    removeBadges(name)
+    if (!users.length) return
+    const badges = createBadges(users, { size: "modern", tooltipDirection: "down" })
+    for (const badge of badges) badge.classList.add("nevko-badge-current-user")
+    name.append(...badges)
   }
 
   // Client Names | Steam reuses nodes, cache by text
-  let checkedNames = new WeakMap() // element -> { text, user }
+  let checkedNames = new WeakMap() // element -> { text, users }
 
   function clientNames(doc) {
     // .speakerName: name above the messages in a chat
@@ -501,16 +563,17 @@
 
       if (checked?.text !== text) {
         const id = chatRow ? toSteamId64(chatRow.dataset.nkAccountid) : idFromReactAncestors(name, doc.body)
-        checked = { text, user: lookupUser(id) }
+        checked = { text, users: lookupUsers(id) }
         checkedNames.set(name, checked)
       }
 
-      const badge = findBadge(name)
+      const existing = findBadges(name)
       // Handled by myNameInFriends
-      if (badge?.classList.contains("nevko-badge-current-user")) continue
-      if (badge && badge.dataset.steamid !== checked.user?.id) badge.remove()
-      if (checked.user && !findBadge(name)) {
-        name.append(createBadge(checked.user, { size: "modern", tooltipDirection: "up-near" }))
+      if (existing.some(b => b.classList.contains("nevko-badge-current-user"))) continue
+      if (existing.length && badgesMatch(existing, checked.users)) continue
+      removeBadges(name)
+      if (checked.users.length) {
+        name.append(...createBadges(checked.users, { size: "modern", tooltipDirection: "up-near" }))
       }
     }
   }
@@ -585,28 +648,28 @@
     // Popup fingerprint: avatar or name
     const shownKey = avatarHashIn(popup) || ownText(name)
 
-    // Same user, badge already set
-    const badge = findBadge(popup)
-    if (badge && badge.dataset.shownKey === shownKey) return
-
     // Client: SteamID from React | Site: check last hover
     const id = idFromReactAncestors(name, popup)
       || (popupShowsHovered(popup, name) ? hovered.id : null)
-    const user = id ? lookupUser(id) : null
+    const users = id ? lookupUsers(id) : []
 
-    // Other user now
-    badge?.remove()
-    if (!user) return
+    // Same user & same badges already set
+    const existing = findBadges(popup)
+    if (existing.length && existing[0].dataset.shownKey === shownKey && badgesMatch(existing, users)) return
 
-    const newBadge = createBadge(user, { tooltipDirection: "up-near" })
-    newBadge.dataset.shownKey = shownKey
+    // Other user or updated badge list
+    removeBadges(popup)
+    if (!users.length) return
+
+    const newBadges = createBadges(users, { tooltipDirection: "up-near" })
+    for (const b of newBadges) b.dataset.shownKey = shownKey
     if (label) {
-      label.append(newBadge)
+      label.append(...newBadges)
     } else if (name === webName) {
       Object.assign(webName.style, { display: "inline-flex", alignItems: "center", gap: "4px" })
-      webName.append(newBadge)
+      webName.append(...newBadges)
     } else {
-      name.after(newBadge)
+      name.after(...newBadges)
     }
   }
 
@@ -697,7 +760,7 @@
     if (readRemoteCache()) return
     const ids = readCache()
     if (!ids.length) return
-    plainUsers = new Map(ids.map(id => [id, { id, pending: true }]))
+    plainUsers = new Map(ids.map(id => [id, [{ id, pending: true }]]))
     myself = findMyself()
     startWatching()
     refresh()
@@ -757,6 +820,9 @@
     .nevko-badge,
     .nevko-badge-mini { margin: -4px 0 0 var(--nk-badge-gap); }
     .nevko-badge-modern { margin: 0 0 0 var(--nk-badge-gap); }
+    :is(.nevko-badge, .nevko-badge-mini, .nevko-badge-modern) + :is(.nevko-badge, .nevko-badge-mini, .nevko-badge-modern) {
+      margin-left: 3px !important;
+    }
 
     .nevko-badge svg,
     .nevko-badge img { width: 20px; height: 20px; filter: drop-shadow(0 1px 2px var(--shadow-soft, rgba(0,0,0,.3))); }
@@ -764,7 +830,7 @@
     .nevko-badge-modern :is(svg, img) { width: 16px; height: 16px; filter: drop-shadow(0 1px 1px var(--shadow-soft, rgba(0,0,0,.3))); }
 
     /* Account Button */
-    ${ACCOUNT_BUTTON} .nevko-badge-mini { margin: 0 2px; }
+    :is(${ACCOUNT_BUTTON}) .nevko-badge-mini { margin: 0 2px; }
 
     /* Own Name in Friends Header */
     .nevko-badge-current-user {
@@ -823,6 +889,22 @@
   const begin = () => {
     startFromCache()
     loadData(start)
+  }
+  window.addEventListener("storage", event => {
+    if (event.key !== REMOTE_CACHE_KEY || !event.newValue) return
+    try {
+      const parsed = JSON.parse(event.newValue)
+      if (parsed && typeof parsed === "object" && isV2Data(parsed.data)) start(parsed.data)
+    } catch { /* ignore invalid cache */ }
+  })
+  window.__nkRefreshBadges = async () => {
+    try { localStorage.removeItem(REMOTE_CACHE_KEY) } catch {}
+    const fresh = await fetchRemoteBadges(true)
+    if (fresh) {
+      start(fresh)
+      return true
+    }
+    return false
   }
   document.readyState === "loading"
     ? document.addEventListener("DOMContentLoaded", begin, { once: true })

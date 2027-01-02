@@ -223,6 +223,95 @@
 ._2gZXhRmKUk68pA28-5ZmGQ > .NZMJ6g2iVnFsOOp-lDmIP {
 	height: 100% !important;
 }
+/* Logo area and "Adjust Logo Position" editor end cleanly above the pulled-up playbar / links / controls */
+.Header > .TopCapsule {
+	height: calc(100% - var(--nk-gp-pull, 0px) - 8px) !important;
+	max-height: none !important;
+}
+.Header > .TopCapsule:has(.BoxSizerContainer) {
+	position: relative !important;
+}
+.Header > .TopCapsule:has(.BoxSizerContainer) > .BoxSizerContainer {
+	top: 16px !important;
+	bottom: 16px !important;
+	height: auto !important;
+}
+.Header > .TopCapsule > .jwmOqyEZJ3c- {
+	top: var(--nk-gp-done-top, 8px) !important;
+	bottom: auto !important;
+	left: var(--nk-gp-done-left, var(--nk-gp-stats-left, auto)) !important;
+	right: var(--nk-gp-done-right, var(--nk-gp-stats-right, 18px)) !important;
+	width: auto !important;
+	height: auto !important;
+	padding: 0 !important;
+	z-index: 1200 !important;
+	pointer-events: none !important;
+	transition: opacity .55s ease !important;
+}
+.Header > .TopCapsule > .jwmOqyEZJ3c- .Features {
+	padding: 0 !important;
+	pointer-events: none !important;
+}
+.Header > .TopCapsule > .jwmOqyEZJ3c- .Features > button.DialogButton,
+.Header > .TopCapsule > .jwmOqyEZJ3c- .Features > button.DialogButton.Primary {
+	position: relative !important;
+	z-index: 1201 !important;
+	pointer-events: auto !important;
+	display: inline-flex !important;
+	align-items: center !important;
+	justify-content: center !important;
+	box-sizing: border-box !important;
+	width: var(--nk-gp-done-w, 46px) !important;
+	min-width: var(--nk-gp-done-w, 46px) !important;
+	height: var(--nk-gp-done-h, 46px) !important;
+	min-height: var(--nk-gp-done-h, 46px) !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	border: none !important;
+	outline: none !important;
+	border-radius: var(--card-radius, 10px) !important;
+	background: rgb(from var(--secondary-background) r g b / .85) !important;
+	color: var(--text-muted-color) !important;
+	font-size: 0 !important;
+	line-height: 0 !important;
+	box-shadow: none !important;
+	filter: none !important;
+	cursor: pointer !important;
+	transition: background-color .15s ease-out, color .15s ease-out !important;
+}
+.Header > .TopCapsule > .jwmOqyEZJ3c- .Features > button.DialogButton::before,
+.Header > .TopCapsule > .jwmOqyEZJ3c- .Features > button.DialogButton:hover::before,
+.Header > .TopCapsule > .jwmOqyEZJ3c- .Features > button.DialogButton:active::before {
+	content: none !important;
+	display: none !important;
+	opacity: 0 !important;
+	box-shadow: none !important;
+}
+.Header > .TopCapsule > .jwmOqyEZJ3c- .Features > button.DialogButton::after {
+	content: "" !important;
+	display: block !important;
+	flex: none !important;
+	width: 18px !important;
+	height: 18px !important;
+	background-color: currentColor !important;
+	-webkit-mask: url("../../../Patches/Icons/Steam Export/Big Picture/Checkmark.svg") center / contain no-repeat !important;
+	mask: url("../../../Patches/Icons/Steam Export/Big Picture/Checkmark.svg") center / contain no-repeat !important;
+	pointer-events: none !important;
+}
+.Header > .TopCapsule > .jwmOqyEZJ3c- .Features > button.DialogButton:hover,
+.Header > .TopCapsule > .jwmOqyEZJ3c- .Features > button.DialogButton.Primary:hover,
+.Header > .TopCapsule > .jwmOqyEZJ3c- .Features > button.DialogButton:enabled:active,
+.Header > .TopCapsule > .jwmOqyEZJ3c- .Features > button.DialogButton.Primary:enabled:active,
+.Header > .TopCapsule > .jwmOqyEZJ3c- .Features > button.DialogButton:enabled:active:hover,
+.Header > .TopCapsule > .jwmOqyEZJ3c- .Features > button.DialogButton.Primary:enabled:hover:active,
+.Header > .TopCapsule > .jwmOqyEZJ3c- .Features > button.DialogButton:focus,
+.Header > .TopCapsule > .jwmOqyEZJ3c- .Features > button.DialogButton.gpfocus {
+	background: var(--secondary-background) !important;
+	color: var(--text-bright-color) !important;
+	box-shadow: none !important;
+	outline: none !important;
+	filter: none !important;
+}
 
 /* Everything else of the page in the theme's colors: plaques inside the tiles, our buttons, the accent for progress,
    no blue frames, glows, gloss or shadows of Steam */
@@ -486,6 +575,7 @@
 	padding: 6px 0 !important;
 	border-radius: var(--card-radius, 10px) var(--card-radius, 10px) 0 0;
 	font-size: 15px !important;
+	cursor: default !important;
 }
 .OhSdLYuggDtBcWjYP0j_9 ._39Zk32AvV5cr6g-83IVRVS ._1XpBItdUymdlwPZzvvOnyW img {
 	width: 560px !important;
@@ -1865,6 +1955,10 @@ html:not(.ContextMenuPopup) .nk-gp-more-menu {
 .Ts7QPz3pNsA- .RatingBar {
 	visibility: visible !important;
 	opacity: 1 !important;
+	transition: opacity .32s ease;
+}
+.Ts7QPz3pNsA- .RatingBar[data-nk-rb-loading] {
+	opacity: .38 !important;
 }
 .Ts7QPz3pNsA- .RatingBar .RatingDetails {
 	display: none !important;
@@ -1895,12 +1989,14 @@ html:not(.ContextMenuPopup) .nk-gp-more-menu {
 }
 .Ts7QPz3pNsA- .TitleLogo,
 .Ts7QPz3pNsA- .Aq5NYlWgszU-.InPage :is(.PlayButtonContainer, .StatusAndStats, .RightControls, .z8GYwNt_nbBZrf7OVjs-s, .ChooseButton),
-.Ts7QPz3pNsA- .LinksSection {
+.Ts7QPz3pNsA- .LinksSection,
+.Header > .TopCapsule > :is(.jwmOqyEZJ3c-, .EmNTtllgxMI-, .BoxSizerContainer) {
 	transition: opacity .55s ease;
 }
 html.nk-gp-scrolled .Ts7QPz3pNsA- .TitleLogo,
 html.nk-gp-scrolled .Ts7QPz3pNsA- .Aq5NYlWgszU-.InPage :is(.PlayButtonContainer, .StatusAndStats),
-html.nk-gp-scrolled .Ts7QPz3pNsA- .LinksSection {
+html.nk-gp-scrolled .Ts7QPz3pNsA- .LinksSection,
+html.nk-gp-scrolled .Header > .TopCapsule > :is(.jwmOqyEZJ3c-, .EmNTtllgxMI-, .BoxSizerContainer) {
 	opacity: 0 !important;
 	pointer-events: none !important;
 }
@@ -1911,7 +2007,8 @@ html.nk-gp-scrolled .Ts7QPz3pNsA- .Aq5NYlWgszU-.InPage :is(.RightControls, .z8GY
 @media (prefers-reduced-motion: reduce) {
 	.Ts7QPz3pNsA- .TitleLogo,
 	.Ts7QPz3pNsA- .Aq5NYlWgszU-.InPage :is(.PlayButtonContainer, .StatusAndStats, .RightControls, .z8GYwNt_nbBZrf7OVjs-s, .ChooseButton),
-	.Ts7QPz3pNsA- .LinksSection {
+	.Ts7QPz3pNsA- .LinksSection,
+	.Header > .TopCapsule > :is(.jwmOqyEZJ3c-, .EmNTtllgxMI-, .BoxSizerContainer) {
 		transition: none;
 	}
 }
@@ -3396,6 +3493,10 @@ html.nk-gp-scrolled .Ts7QPz3pNsA- .Aq5NYlWgszU-.InPage :is(.RightControls, .z8GY
 	background: var(--plaque-background) !important;
 	box-shadow: none !important;
 }
+.PartnerEventFeatured > .PartnerEventFeaturedHeader,
+.PartnerEventFeatured.PartnerEventMediumImage > .PartnerEventFeaturedHeader {
+	cursor: default !important;
+}
 .PartnerEventFeatured.PartnerEventMediumImage > .PartnerEventFeaturedHeader {
 	position: absolute !important;
 	left: 50% !important;
@@ -3441,7 +3542,8 @@ html.nk-gp-scrolled .Ts7QPz3pNsA- .Aq5NYlWgszU-.InPage :is(.RightControls, .z8GY
 	z-index: 0;
 }
 .MediumImageContainer:has(> .PartnerEventMediumImage_Image[data-nk-ready])::before {
-	display: none;
+	opacity: 0;
+	visibility: hidden;
 	animation: none;
 }
 .PartnerEventMediumImage_Image {
@@ -3483,7 +3585,8 @@ html.nk-gp-scrolled .Ts7QPz3pNsA- .Aq5NYlWgszU-.InPage :is(.RightControls, .z8GY
 	z-index: 0;
 }
 .PartnerEventRowCapsule_MainImageContainer:has(> .PartnerEventRowCapsule_MainImage[data-nk-ready])::before {
-	display: none;
+	opacity: 0;
+	visibility: hidden;
 	animation: none;
 }
 .PartnerEventRowCapsule_MainImage {
@@ -4017,6 +4120,8 @@ textarea.PostTextEntryArea {
 .Ts7QPz3pNsA- .nXL8r1X8zLo-.Glassy,
 .Ts7QPz3pNsA- ._1SWAgrbh1FA-.nXL8r1X8zLo- {
 	background: none !important;
+	backdrop-filter: none !important;
+	-webkit-backdrop-filter: none !important;
 }
 
 /* Collection tags (e.g. "Testing") moved from banner top-right into the stats infoblock (Game Page.js: syncTags) */
@@ -4088,4 +4193,308 @@ html:not(.nk-gp-scrolled) .Ts7QPz3pNsA- .Aq5NYlWgszU-.InPage .StatusNameContaine
 }
 html.nk-gp-scrolled .nk-gp-tags-row {
 	display: none !important;
+}
+
+/* New Content Released rollup (Variant A): flat NEVKO-UI card with single-row header */
+.r4eyiEKMBTI-.Rollup {
+	margin: 12px 0 16px !important;
+	padding: 0 !important;
+	background: none !important;
+	box-shadow: none !important;
+}
+.r4eyiEKMBTI-.Rollup > .EC0eE-6D7cU- {
+	display: grid !important;
+	grid-template-columns: minmax(0, 1fr) auto auto !important;
+	align-items: center !important;
+	gap: 10px 6px !important;
+	padding: 12px !important;
+	margin: 0 !important;
+	border: none !important;
+	border-radius: var(--card-radius, 10px) !important;
+	background: var(--plaque-background) !important;
+	box-shadow: none !important;
+	overflow: hidden !important;
+}
+.r4eyiEKMBTI-.Rollup .eDGtQw63G7w-,
+.r4eyiEKMBTI-.Rollup .eKkZxjHwX84- {
+	display: contents !important;
+}
+.r4eyiEKMBTI-.Rollup .eKkZxjHwX84- > h2.SectionHeader {
+	grid-row: 1 !important;
+	grid-column: 1 !important;
+	display: flex !important;
+	align-items: center !important;
+	justify-content: flex-start !important;
+	gap: 0 !important;
+	min-width: 0 !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	overflow: hidden !important;
+}
+.r4eyiEKMBTI-.Rollup .bbjIetXoCMA-.Label {
+	display: flex !important;
+	align-items: center !important;
+	gap: 8px !important;
+	min-width: 0 !important;
+	height: auto !important;
+	margin: 0 !important;
+	padding: 0 !important;
+}
+.r4eyiEKMBTI-.Rollup .bbjIetXoCMA-.Label::before {
+	content: "";
+	width: 18px;
+	height: 18px;
+	flex: none;
+	background-color: rgba(255, 255, 255, 0.45);
+	-webkit-mask: url("../../../Patches/Icons/Steam/DLC.svg") center / contain no-repeat;
+	mask: url("../../../Patches/Icons/Steam/DLC.svg") center / contain no-repeat;
+}
+.r4eyiEKMBTI-.Rollup .JGvla4ojsWc-.LabelText {
+	min-width: 0 !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	color: var(--text-bright-color) !important;
+	font-size: 15px !important;
+	font-weight: 500 !important;
+	line-height: 20px !important;
+	letter-spacing: normal !important;
+	text-transform: none !important;
+	white-space: nowrap !important;
+	overflow: hidden !important;
+	text-overflow: ellipsis !important;
+}
+.r4eyiEKMBTI-.Rollup .MoreInfoIcon {
+	display: none !important;
+}
+.r4eyiEKMBTI-.Rollup .yxRAr4-mgtY- {
+	grid-row: 1 !important;
+	grid-column: 2 !important;
+	display: flex !important;
+	align-items: center !important;
+	margin: 0 !important;
+	padding: 0 !important;
+}
+.r4eyiEKMBTI-.Rollup .yxRAr4-mgtY- > a {
+	display: inline-flex !important;
+	align-items: center !important;
+	justify-content: center !important;
+	gap: 6px !important;
+	height: 28px !important;
+	margin: 0 !important;
+	padding: 0 11px !important;
+	border: none !important;
+	border-radius: var(--button-radius, 6px) !important;
+	background: var(--button-background) !important;
+	color: var(--text-muted-color) !important;
+	font-family: inherit !important;
+	font-size: 12px !important;
+	font-weight: 700 !important;
+	line-height: 1 !important;
+	white-space: nowrap !important;
+	text-decoration: none !important;
+	box-shadow: none !important;
+	transition: background-color .15s ease, color .15s ease !important;
+}
+.r4eyiEKMBTI-.Rollup .yxRAr4-mgtY- > a:hover {
+	background: var(--button-hover-background) !important;
+	color: var(--text-bright-color) !important;
+}
+.r4eyiEKMBTI-.Rollup .yxRAr4-mgtY- > a::before {
+	content: "";
+	width: 13px;
+	height: 13px;
+	flex: none;
+	background-color: currentColor;
+	-webkit-mask: url("../../../Patches/Icons/Steam/Store.svg") center / contain no-repeat;
+	mask: url("../../../Patches/Icons/Steam/Store.svg") center / contain no-repeat;
+}
+.r4eyiEKMBTI-.Rollup .SdyOJ8PQ040- {
+	grid-row: 1 !important;
+	grid-column: 3 !important;
+	display: flex !important;
+	align-items: center !important;
+	gap: 6px !important;
+	margin: 0 !important;
+	padding: 0 !important;
+}
+.r4eyiEKMBTI-.Rollup .SdyOJ8PQ040-::before {
+	content: "";
+	width: 1px;
+	height: 16px;
+	margin: 0 2px;
+	background: var(--button-background);
+	flex: none;
+}
+.r4eyiEKMBTI-.Rollup .SdyOJ8PQ040- > div {
+	display: inline-flex !important;
+	align-items: center !important;
+	justify-content: center !important;
+	flex: none !important;
+	width: 28px !important;
+	height: 28px !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	border: none !important;
+	border-radius: var(--button-radius, 6px) !important;
+	background: var(--button-background) !important;
+	color: var(--text-muted-color) !important;
+	box-shadow: none !important;
+	cursor: pointer !important;
+	transition: background-color .15s ease, color .15s ease, opacity .15s ease !important;
+}
+.r4eyiEKMBTI-.Rollup .SdyOJ8PQ040- > div:hover:not(.Disabled) {
+	background: var(--button-hover-background) !important;
+	color: var(--text-bright-color) !important;
+}
+.r4eyiEKMBTI-.Rollup .SdyOJ8PQ040- > div.Disabled {
+	opacity: .35 !important;
+	cursor: default !important;
+	pointer-events: none !important;
+}
+.r4eyiEKMBTI-.Rollup .SdyOJ8PQ040- > div > svg {
+	display: none !important;
+}
+.r4eyiEKMBTI-.Rollup .SdyOJ8PQ040- > div::after {
+	content: "";
+	width: 14px;
+	height: 14px;
+	background-color: currentColor;
+}
+.r4eyiEKMBTI-.Rollup .SdyOJ8PQ040- > div.E7kPfHFmBhE-::after {
+	-webkit-mask: url("../../../Patches/Icons/Gamescope/arrow-left.svg") center / contain no-repeat;
+	mask: url("../../../Patches/Icons/Gamescope/arrow-left.svg") center / contain no-repeat;
+}
+.r4eyiEKMBTI-.Rollup .SdyOJ8PQ040- > div.L5GzBtvwZOw-::after {
+	-webkit-mask: url("../../../Patches/Icons/Gamescope/arrow-right.svg") center / contain no-repeat;
+	mask: url("../../../Patches/Icons/Gamescope/arrow-right.svg") center / contain no-repeat;
+}
+.r4eyiEKMBTI-.Rollup .SdyOJ8PQ040- > div.cH7s-P2mMQI-::after {
+	width: 11px;
+	height: 11px;
+	-webkit-mask: url("../../../Patches/Icons/Steam/Close.svg") center / contain no-repeat;
+	mask: url("../../../Patches/Icons/Steam/Close.svg") center / contain no-repeat;
+}
+.r4eyiEKMBTI-.Rollup .eDGtQw63G7w- > div:not(.HeaderPageControls) {
+	grid-row: 2 !important;
+	grid-column: 1 / -1 !important;
+	min-width: 0 !important;
+	margin: 0 !important;
+	padding: 0 !important;
+}
+.r4eyiEKMBTI-.Rollup .BoxCarouselContents {
+	height: auto !important;
+	max-height: none !important;
+	padding: 0 !important;
+	gap: 10px !important;
+	align-items: stretch !important;
+	scrollbar-width: none !important;
+}
+.r4eyiEKMBTI-.Rollup .BoxCarouselContents::-webkit-scrollbar {
+	display: none !important;
+}
+.r4eyiEKMBTI-.Rollup a.aW5RPcdvDc8- {
+	display: flex !important;
+	flex-direction: column !important;
+	flex: 0 0 222px !important;
+	width: 222px !important;
+	height: auto !important;
+	border-radius: var(--button-radius, 6px) !important;
+	overflow: hidden !important;
+	background: var(--button-background) !important;
+	color: var(--text-bright-color) !important;
+	text-decoration: none !important;
+	box-shadow: none !important;
+	transition: background-color .15s ease-out !important;
+}
+.r4eyiEKMBTI-.Rollup a.aW5RPcdvDc8-:hover {
+	background: var(--button-hover-background) !important;
+}
+.r4eyiEKMBTI-.Rollup .LYcGsHj-Pas- {
+	flex: none !important;
+	width: 222px !important;
+	height: 104px !important;
+	border-radius: 0 !important;
+	box-shadow: none !important;
+	overflow: hidden !important;
+}
+.r4eyiEKMBTI-.Rollup .DLCArt,
+.r4eyiEKMBTI-.Rollup .pkvzFzigwfA- {
+	border-radius: 0 !important;
+	box-shadow: none !important;
+	overflow: hidden !important;
+}
+.r4eyiEKMBTI-.Rollup .Gloss {
+	display: none !important;
+}
+.r4eyiEKMBTI-.Rollup a.aW5RPcdvDc8- img {
+	display: block !important;
+	transition: transform .18s ease-out !important;
+}
+.r4eyiEKMBTI-.Rollup a.aW5RPcdvDc8-:hover img {
+	transform: scale(1.03) !important;
+}
+.r4eyiEKMBTI-.Rollup .nk-ncr-meta {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	width: 100%;
+	min-width: 0;
+	padding: 7px 9px;
+	box-sizing: border-box;
+}
+.r4eyiEKMBTI-.Rollup .nk-ncr-name {
+	flex: 1;
+	min-width: 0;
+	font-size: 12px;
+	font-weight: 700;
+	line-height: 15px;
+	color: var(--text-bright-color);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.r4eyiEKMBTI-.Rollup .nk-ncr-price {
+	flex: none;
+	font-size: 11px;
+	font-weight: 600;
+	line-height: 15px;
+	color: var(--text-muted-color);
+	white-space: nowrap;
+}
+
+/* Smooth Activity post fade-in and layout containment (no content-visibility popping or Y-jumps) */
+@keyframes nk-act-in {
+	from { opacity: 0; }
+	to { opacity: 1; }
+}
+@keyframes nk-stat-in {
+	from { opacity: 0; }
+	to { opacity: 1; }
+}
+.ActivityFeedContainer {
+	contain: layout style;
+}
+.ActivityFeedContainer .Panel.Event,
+.ActivityFeedContainer .r4eyiEKMBTI-.Rollup {
+	animation: nk-act-in .24s ease-out both;
+}
+.GameStatsSection .GameStat,
+.RightColumn [data-nk-section="achievements"] {
+	animation: nk-stat-in .25s ease-out both;
+}
+.ActivityFeedContainer :is(.PartnerEventMediumImage_Image, .PartnerEventRowCapsule_MainImage, .PartnerEventLargeImage_Contents img, .ActivityPublishedScreenshot .ImageWrapper img)[data-nk-loaded] {
+	animation: nk-skeleton-in .28s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+	.ActivityFeedContainer .Panel.Event,
+	.ActivityFeedContainer .r4eyiEKMBTI-.Rollup,
+	.GameStatsSection .GameStat,
+	.RightColumn [data-nk-section="achievements"],
+	.ActivityFeedContainer :is(.PartnerEventMediumImage_Image, .PartnerEventRowCapsule_MainImage, .PartnerEventLargeImage_Contents img, .ActivityPublishedScreenshot .ImageWrapper img)[data-nk-loaded] {
+		animation: none !important;
+	}
+	.Ts7QPz3pNsA- .RatingBar {
+		transition: none !important;
+	}
 }

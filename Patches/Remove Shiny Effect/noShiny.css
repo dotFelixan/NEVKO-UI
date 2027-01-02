@@ -1,3 +1,11 @@
-.MyNb5dG3FsBnKdp8j_ntk {
-	display: none;
+:root {
+	--nk-cover-shine: off;
+}
+
+/* Hide Steam's native cover reflection/glare everywhere (legacy Webpack hash + readable Vite class) */
+.MyNb5dG3FsBnKdp8j_ntk,
+.LibraryItemBoxShine,
+.LibraryItemBox .Shine,
+.LibraryItemBox ._3k-7tOV7O_0MhjP-JHg-lR {
+	display: none !important;
 }
