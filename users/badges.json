@@ -6,7 +6,14 @@
       "description": "NEVKO-UI Supporter"
     }
   },
-  "developers": [],
+  "developers": [
+    {
+      "hash": "dccee362de939861c64f2f68b576db179797c0bc3eb375fe09b61fb8212fd6a3",
+      "icon": "standard/nevko-dev.svg",
+      "description": "NEVKO-UI Dev",
+      "tooltip": "dotProjects Team"
+    }
+  ],
   "custom_animated": [],
   "custom": [
     {
