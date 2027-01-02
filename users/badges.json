@@ -113,5 +113,10 @@
       "description": "котк"
     }
   ],
-  "nevko": []
+  "nevko": [
+    {
+      "hash": "583540ba263f8e446119386c1ab49daf8160c14378426e5346d7a617d9cd3dc7",
+      "icon": "standard/nevko-chan.svg"
+    }
+  ]
 }
